@@ -23,16 +23,16 @@ Decisions: region **fra**; Fly app + Supabase project both in Frankfurt; one Fly
 
 ## Phase 0 — Persist plan & repo prerequisites
 - [x] 🤖 Copy this plan to `context/deployment/deploy-plan.md`
-- [ ] 🤖 `git init`, root `.gitignore` (`.env*`, `node_modules`, `target`, `dist`), initial commit
-- [ ] 🧑 Create GitHub repo, add remote, push `main`
+- [x] 🤖 `git init`, root `.gitignore` (`.env*`, `node_modules`, `target`, `dist`), initial commit
+- [x] 🧑 Create GitHub repo, add remote, push `main`
 - [x] 🤖 Add `fly.io`, `docs.fly.io`, `supabase.com` to `.github/copilot/settings.json` allowlist
 
 ## Phase 1 — Tooling & accounts (🧑 where noted)
-- [ ] 🧑 `brew install flyctl` → `fly version`
-- [ ] 🧑 Create Fly account, `fly auth login`, add card (verify credit terms), set **spend alert** in dashboard
+- [x] 🧑 `brew install flyctl` → `fly version`
+- [x] 🧑 Create Fly account, `fly auth login`, add card (verify credit terms), set **spend alert** in dashboard
 - [ ] 🧑 Optional: `fly setup agent` (skills + MCP https://mcp.fly.io); keep tokens in env, not committed
-- [ ] 🧑 Create Supabase project in **Frankfurt (eu-central)**; save DB password in password manager
-- [ ] 🧑 Collect: pooler connection string (transaction mode, port 6543), project ref, JWKS/issuer URL (`https://<ref>.supabase.co/auth/v1`)
+- [x] 🧑 Create Supabase project in **Frankfurt (eu-central)**; save DB password in password manager
+- [x] 🧑 Collect: pooler connection string (transaction mode, port 6543), project ref, JWKS/issuer URL (`https://<ref>.supabase.co/auth/v1`)
 - [ ] 🤖 Verify: `fly auth whoami`, `java -version` (21 for builds), `node -v`
 
 ## Phase 2 — Make the app deployable (code changes, local verify)
@@ -48,23 +48,23 @@ Decisions: region **fra**; Fly app + Supabase project both in Frankfurt; one Fly
 - [x] 🤖 `Dockerfile` multi-stage: (1) `node:22` build `frontend` → `dist`; (2) `maven`/`temurin:21` copies `dist` into `backend/src/main/resources/static`, `./mvnw -DskipTests package`; (3) `eclipse-temurin:21-jre` runtime, non-root user, `ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=65 -XX:+ExitOnOutOfMemoryError"`
 - [x] 🤖 `.dockerignore` (node_modules, target, .git, context, .github)
 - [x] 🤖 `fly.toml`: `app`, `primary_region="fra"`, `kill_signal="SIGTERM"`, `kill_timeout=30`, `[http_service] internal_port=8080 force_https=true auto_stop_machines="off" auto_start_machines=false min_machines_running=1`, `[[http_service.checks]] path="/actuator/health" grace_period="60s" interval="15s"`, `[[vm]] size="shared-cpu-1x" memory="1gb"`
-- [ ] 🧑 `fly apps create <unique-name>` (or `fly launch --no-deploy --copy-config --region fra` then review diff)
-- [ ] 🤖 Validate: `fly config validate`
+- [x] 🧑 `fly apps create <unique-name>` (or `fly launch --no-deploy --copy-config --region fra` then review diff)
+- [x] 🤖 Validate: `fly config validate`
 
 ## Phase 4 — Secrets (🧑 runs, values never in repo/chat)
-- [ ] 🧑 `fly secrets set SPRING_DATASOURCE_URL=… SPRING_DATASOURCE_USERNAME=… SPRING_DATASOURCE_PASSWORD=… SUPABASE_JWT_ISSUER=… -a <app>` (add `--stage` to avoid a premature restart)
-- [ ] 🤖 `fly secrets list -a <app>` (names only) to confirm
+- [x] 🧑 `fly secrets set SPRING_DATASOURCE_URL=… SPRING_DATASOURCE_USERNAME=… SPRING_DATASOURCE_PASSWORD=… SUPABASE_JWT_ISSUER=… -a <app>` (add `--stage` to avoid a premature restart)
+- [x] 🤖 `fly secrets list -a <app>` (names only) to confirm
 
 ## Phase 5 — First manual deploy
-- [ ] 🤖 `fly deploy --remote-only --ha=false -a <app>`
-- [ ] 🤖 `fly status`, `fly machine list` → exactly **1** machine; `fly checks list` passing
-- [ ] 🤖 `fly logs` → Spring started, Hikari connected, no OOM
-- [ ] 🤖 `curl -i https://<app>.fly.dev/actuator/health` → 200; `/` serves the React app; `/api/...` without token → 401
-- [ ] 🧑 Supabase Auth: add Fly URL to Site URL / redirect URLs; test login → backend accepts JWT; expired/invalid token → 401
+- [x] 🤖 `fly deploy --remote-only --ha=false -a <app>`
+- [x] 🤖 `fly status`, `fly machine list` → exactly **1** machine; `fly checks list` passing
+- [x] 🤖 `fly logs` → Spring started, Hikari connected, no OOM
+- [x] 🤖 `curl -i https://<app>.fly.dev/actuator/health` → 200; `/` serves the React app; `/api/...` without token → 401
+- [x] 🧑 Supabase Auth: add Fly URL to Site URL / redirect URLs; test login → backend accepts JWT; expired/invalid token → 401
 - [ ] 🤖 Edge cases: kill machine and confirm restart; check SSE/WebSocket survives idle (Fly proxy) once implemented; memory via `fly machine status`
 
 ## Phase 6 — Auto-deploy on merge (GitHub Actions)
-- [ ] 🧑 `fly tokens create deploy -a <app>` → add as GitHub secret `FLY_API_TOKEN`
+- [x] 🧑 `fly tokens create deploy -a <app>` → add as GitHub secret `FLY_API_TOKEN`
 - [x] 🤖 `.github/workflows/deploy.yml`: on push to `main` → `actions/checkout`, `superfly/flyctl-actions/setup-flyctl`, `flyctl deploy --remote-only --ha=false`; `concurrency` group to avoid parallel deploys; optional PR job running `./mvnw test` (Java 21) + frontend lint/build before deploy
 - [ ] 🧑/🤖 Merge a trivial change; confirm Actions run green and the new release appears in `fly releases`
 

@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "skills": {
     "10x-cli-guide": {
       "commit": "294c7d73f7cd3b069c04aaa4c44ec7ad023b53f4",
@@ -14,6 +15,18 @@
       "source": "przeprogramowani/10x-cli",
       "sourceType": "github"
     },
+    "supabase": {
+      "source": "supabase/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/supabase/SKILL.md",
+      "computedHash": "211141fd078b4b3645803868528d54221bc7755d24d5c8af45a366785c151dba"
+    },
+    "supabase-postgres-best-practices": {
+      "source": "supabase/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "computedHash": "e14e276241805c97dbcfe40dcbea1a3035269cc7293cac4b1832dda41a835e60"
+    },
     "verify-10x-cli": {
       "commit": "294c7d73f7cd3b069c04aaa4c44ec7ad023b53f4",
       "computedHash": "45fe7526dc489a5cf1a8c6ac9f83c75da8ad05c9d5d475a1a5da5c6e3b17a324",
@@ -21,6 +34,5 @@
       "source": "przeprogramowani/10x-cli",
       "sourceType": "github"
     }
-  },
-  "version": 2
+  }
 }

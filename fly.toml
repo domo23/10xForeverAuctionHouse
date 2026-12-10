@@ -1,5 +1,4 @@
-# Replace the app name with the unique name chosen in `fly apps create`
-app = "10xforeverauctionhouse"
+app = "10x-forever-auction-house"
 primary_region = "fra"
 kill_signal = "SIGTERM"
 kill_timeout = 30
