@@ -1,0 +1,14 @@
+{
+  "defaultPermissionMode": "manual",
+  "allowedUrls": [
+    "start.spring.io",
+    "docs.spring.io",
+    "vite.dev",
+    "react.dev",
+    "registry.npmjs.org",
+    "fly.io",
+    "docs.fly.io",
+    "supabase.com"
+  ],
+  "deniedUrls": []
+}
