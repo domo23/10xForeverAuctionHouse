@@ -66,14 +66,14 @@ Decisions: region **fra**; Fly app + Supabase project both in Frankfurt; one Fly
 ## Phase 6 — Auto-deploy on merge (GitHub Actions)
 - [x] 🧑 `fly tokens create deploy -a <app>` → add as GitHub secret `FLY_API_TOKEN`
 - [x] 🤖 `.github/workflows/deploy.yml`: on push to `main` → `actions/checkout`, `superfly/flyctl-actions/setup-flyctl`, `flyctl deploy --remote-only --ha=false`; `concurrency` group to avoid parallel deploys; optional PR job running `./mvnw test` (Java 21) + frontend lint/build before deploy
-- [ ] 🧑/🤖 Merge a trivial change; confirm Actions run green and the new release appears in `fly releases`
+- [x] 🧑/🤖 Merge a trivial change; confirm Actions run green and the new release appears in `fly releases`
 
 ## Phase 7 — Operations & safety net
-- [ ] 🤖 Uptime check (external ping on `/actuator/health`) and log-based alert plan
-- [ ] 🤖 Rollback drill: `fly releases` → `fly deploy --image <previous-image>`; record command in `AGENTS.md`/README
+- [x] 🤖 Uptime check (external ping on `/actuator/health`) and log-based alert plan
+- [x] 🤖 Rollback drill: `fly releases` → `fly deploy --image <previous-image>`; record command in project docs
 - [ ] 🧑 Confirm Fly spend alert and Supabase usage (500 MB DB cap; Free project pauses after ~1 week inactivity — scheduler traffic keeps it active once DB is used)
-- [ ] 🤖 Document in project docs: env var names, secrets procedure, human-only actions (drop DB, rotate secrets, delete app, billing)
-- [ ] 🤖 Update `context/foundation/infrastructure.md` Getting Started: Dockerfile/fly.toml at repo root, resource-server swap, CI decision
+- [x] 🤖 Document in project docs: env var names, secrets procedure, human-only actions (drop DB, rotate secrets, delete app, billing)
+- [x] 🤖 Update `context/foundation/infrastructure.md` Getting Started: Dockerfile/fly.toml at repo root, resource-server swap, CI decision
 
 ## Rollback / abort criteria
 - Health check failing after grace → `fly logs`, fix forward or `fly deploy --image <prev>`.

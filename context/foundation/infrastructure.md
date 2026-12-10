@@ -106,8 +106,8 @@ Six months in, the market-fetch job stored history in Supabase Free and filled t
 1. Install and sign in: `brew install flyctl && fly auth login` (add a card to get the $5 monthly credit).
 2. Connect agents: `fly setup agent` (installs skills and the hosted MCP server).
 3. Create the Supabase project in the region closest to your chosen Fly region (e.g. Frankfurt / `fra`); copy the pooler connection string.
-4. In `backend/`: `fly launch --no-deploy`, then set `fly.toml` to `shared-cpu-1x` with 1024 MB memory, `auto_stop_machines = false`, `min_machines_running = 1`, and an HTTP health check; deploy with `fly deploy --ha=false`.
-5. Set secrets: `fly secrets set SPRING_DATASOURCE_URL=... SPRING_DATASOURCE_USERNAME=... SPRING_DATASOURCE_PASSWORD=...` (and Supabase JWT/JWKS settings). Build the Vite frontend into Spring's static resources (same origin, no CORS).
+4. From the repository root, review `fly.toml` and the multi-stage `Dockerfile`; deploy with `fly deploy --remote-only --ha=false -a 10x-forever-auction-house`. The config uses `shared-cpu-1x`, 1024 MB memory, `auto_stop_machines = false`, `min_machines_running = 1`, and an HTTP health check.
+5. Set secrets: `fly secrets set SPRING_DATASOURCE_URL=... SPRING_DATASOURCE_USERNAME=... SPRING_DATASOURCE_PASSWORD=... SUPABASE_JWT_ISSUER=... -a 10x-forever-auction-house`. The Vite frontend is packaged into Spring's static resources (same origin, no CORS). See `docs/deployment-operations.md` for verification, rollback, and monitoring procedures.
 
 Validate `fly.toml` keys and the Spring Boot 4.x / Java 21 JVM flags against the versions in `backend/pom.xml` before the first deploy.
 
