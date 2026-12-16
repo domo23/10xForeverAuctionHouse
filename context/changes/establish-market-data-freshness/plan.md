@@ -335,9 +335,9 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Automated
 
-- [x] 3.1 MVC tests verify successful fresh/stale/unknown responses, no-snapshot upstream-unavailable behavior, query validation, and structured error bodies.
-- [x] 3.2 Security tests verify the market read endpoint is public while provider credentials are never serialized.
-- [x] 3.3 The full backend test suite passes: `./mvnw test`.
+- [x] 3.1 MVC tests verify successful fresh/stale/unknown responses, no-snapshot upstream-unavailable behavior, query validation, and structured error bodies. — ac26b13
+- [x] 3.2 Security tests verify the market read endpoint is public while provider credentials are never serialized. — ac26b13
+- [x] 3.3 The full backend test suite passes: `./mvnw test`. — ac26b13
 
 #### Manual
 
@@ -348,9 +348,9 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Automated
 
-- [ ] 4.1 Provider, persistence, scheduler, controller, and security tests pass with `./mvnw test`.
-- [ ] 4.2 The verification fixtures demonstrate that conditional no-change cycles do not create snapshots and changed cycles do create exactly one persisted snapshot.
-- [ ] 4.3 A test proves missing source metadata produces `UNKNOWN`, while a source older than 2 hours produces `STALE`.
+- [x] 4.1 Provider, persistence, scheduler, controller, and security tests pass with `./mvnw test`.
+- [x] 4.2 The verification fixtures demonstrate that conditional no-change cycles do not create snapshots and changed cycles do create exactly one persisted snapshot.
+- [x] 4.3 A test proves missing source metadata produces `UNKNOWN`, while a source older than 2 hours produces `STALE`.
 
 #### Manual
 

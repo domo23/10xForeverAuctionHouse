@@ -1,5 +1,6 @@
 package com.x10.auction_house.market.persistence;
 
+import com.x10.auction_house.market.domain.RefreshOutcome;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -41,15 +42,21 @@ public class RefreshAttemptEntity {
 	public RefreshAttemptEntity(DiscoveredHouseEntity house, Instant startedAt) {
 		this.house = house;
 		this.startedAt = startedAt;
+		// IDENTITY inserts can happen during save(), before the terminal result is known.
+		this.outcome = RefreshOutcome.FAILED.name();
 	}
 
-	public void complete(Instant completedAt, String outcome, Integer providerStatus, String requestId,
+	public void complete(Instant completedAt, RefreshOutcome outcome, Integer providerStatus, String requestId,
 			String errorCode, String errorMessage) {
 		this.completedAt = completedAt;
-		this.outcome = outcome;
+		this.outcome = outcome.name();
 		this.providerStatus = providerStatus;
 		this.requestId = requestId;
 		this.errorCode = errorCode;
 		this.errorMessage = errorMessage;
+	}
+
+	String getOutcome() {
+		return outcome;
 	}
 }

@@ -63,7 +63,7 @@ public class MarketSnapshotPersistenceService {
 		Instant completedAt = Instant.now();
 		if (auctions.outcome() == RefreshOutcome.FAILED || commodities.outcome() == RefreshOutcome.FAILED) {
 			BlizzardFetchResult failure = auctions.outcome() == RefreshOutcome.FAILED ? auctions : commodities;
-			attempt.complete(completedAt, RefreshOutcome.FAILED.name(), failure.providerStatus(), failure.requestId(),
+			attempt.complete(completedAt, RefreshOutcome.FAILED, failure.providerStatus(), failure.requestId(),
 					failure.errorCode(), failure.errorMessage());
 			MarketSnapshotEntity latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
 					.orElse(null);
@@ -73,7 +73,7 @@ public class MarketSnapshotPersistenceService {
 		}
 		if (auctions.outcome() == RefreshOutcome.NOT_MODIFIED && commodities.outcome() == RefreshOutcome.NOT_MODIFIED) {
 			updateValidators(house, auctions.rows(), commodities.rows(), completedAt);
-			attempt.complete(completedAt, RefreshOutcome.NOT_MODIFIED.name(), 304, null, null, null);
+			attempt.complete(completedAt, RefreshOutcome.NOT_MODIFIED, 304, null, null, null);
 			MarketSnapshotEntity latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
 					.orElse(null);
 			operationalState.recordProbe(house, RefreshOutcome.NOT_MODIFIED, completedAt,
@@ -93,7 +93,7 @@ public class MarketSnapshotPersistenceService {
 				classification.status(), auctionRows, commodityRows);
 		snapshotRepository.save(new MarketSnapshotEntity(house, snapshot));
 		updateValidators(house, timestamps, completedAt);
-		attempt.complete(completedAt, RefreshOutcome.CHANGED.name(), 200, null, null, null);
+		attempt.complete(completedAt, RefreshOutcome.CHANGED, 200, null, null, null);
 		operationalState.recordProbe(house, RefreshOutcome.CHANGED, completedAt, classification.status(), completedAt);
 	}
 

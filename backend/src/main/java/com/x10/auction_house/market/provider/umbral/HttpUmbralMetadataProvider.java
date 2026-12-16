@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.x10.auction_house.market.config.MarketProperties.UmbralProperties;
+import java.io.IOException;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 
@@ -25,8 +26,9 @@ public class HttpUmbralMetadataProvider implements UmbralMetadataProvider {
 	@Override
 	public UmbralItemMetadata item(UmbralItemKey key) {
 		try {
-			JsonNode body = client.get().uri(uri -> uri.path("/api/forever/v1/item/{id}")
-					.queryParam("region", key.region().value()).build(key.itemId())).retrieve().body(JsonNode.class);
+			String payload = client.get().uri(uri -> uri.path("/api/forever/v1/item/{id}")
+					.queryParam("region", key.region().value()).build(key.itemId())).retrieve().body(String.class);
+			JsonNode body = parse(payload);
 			if (body == null || body.isNull()) {
 				return UmbralItemMetadata.unresolved(key, attribution, "Empty Umbral response");
 			}
@@ -40,9 +42,10 @@ public class HttpUmbralMetadataProvider implements UmbralMetadataProvider {
 	@Override
 	public UmbralVariantMetadata variant(UmbralVariantKey key) {
 		try {
-			JsonNode body = client.get().uri(uri -> uri.path("/api/forever/v1/item/{id}/tooltip")
+			String payload = client.get().uri(uri -> uri.path("/api/forever/v1/item/{id}/tooltip")
 					.queryParam("region", key.region().value()).queryParam("bkey", key.bonusKey())
-					.build(key.itemId())).retrieve().body(JsonNode.class);
+					.build(key.itemId())).retrieve().body(String.class);
+			JsonNode body = parse(payload);
 			if (body == null || body.isNull()) {
 				return UmbralVariantMetadata.unresolved(key, attribution, "Empty Umbral response");
 			}
@@ -56,5 +59,16 @@ public class HttpUmbralMetadataProvider implements UmbralMetadataProvider {
 	private static String text(JsonNode node, String field) {
 		JsonNode value = node.get(field);
 		return value == null || value.isNull() ? null : value.asText();
+	}
+
+	private JsonNode parse(String payload) {
+		if (payload == null || payload.isBlank()) {
+			return null;
+		}
+		try {
+			return objectMapper.readTree(payload);
+		} catch (IOException exception) {
+			throw new IllegalArgumentException("Malformed Umbral response", exception);
+		}
 	}
 }
