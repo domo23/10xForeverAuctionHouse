@@ -314,8 +314,8 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Manual
 
-- [ ] 1.4 Configuration review confirms Blizzard credentials are environment-only and Umbral requests identify the consuming application with the required attribution metadata.
-- [ ] 1.5 A reviewer can trace every normalized contract field to `api-spec.yaml` or the documented provider response.
+- [x] 1.4 Configuration review confirms Blizzard credentials are environment-only and Umbral requests identify the consuming application with the required attribution metadata. — 27f92a2
+- [x] 1.5 A reviewer can trace every normalized contract field to `api-spec.yaml` or the documented provider response. — 27f92a2
 
 ### Phase 2: Persist Snapshots and Implement Conditional Ingestion
 
@@ -328,8 +328,8 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Manual
 
-- [ ] 2.5 Against a provider test/staging configuration, an operator can observe a conditional probe, a no-change result, and a changed full fetch without seeing full payload downloads on every minute tick.
-- [ ] 2.6 A forced provider failure leaves the prior snapshot readable and marks its state stale or unknown rather than presenting it as newly refreshed.
+- [x] 2.5 Against a provider test/staging configuration, an operator can observe a conditional probe, a no-change result, and a changed full fetch without seeing full payload downloads on every minute tick. — 063b824
+- [x] 2.6 A forced provider failure leaves the prior snapshot readable and marks its state stale or unknown rather than presenting it as newly refreshed. — 063b824
 
 ### Phase 3: Expose the Market Read Path and Operational State
 
@@ -348,11 +348,11 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Automated
 
-- [x] 4.1 Provider, persistence, scheduler, controller, and security tests pass with `./mvnw test`.
-- [x] 4.2 The verification fixtures demonstrate that conditional no-change cycles do not create snapshots and changed cycles do create exactly one persisted snapshot.
-- [x] 4.3 A test proves missing source metadata produces `UNKNOWN`, while a source older than 2 hours produces `STALE`.
+- [x] 4.1 Provider, persistence, scheduler, controller, and security tests pass with `./mvnw test`. — 5e3f66c
+- [x] 4.2 The verification fixtures demonstrate that conditional no-change cycles do not create snapshots and changed cycles do create exactly one persisted snapshot. — 5e3f66c
+- [x] 4.3 A test proves missing source metadata produces `UNKNOWN`, while a source older than 2 hours produces `STALE`. — 5e3f66c
 
 #### Manual
 
-- [ ] 4.4 A live multi-cycle probe shows the application does not promise fresher data than the upstream publication; source timestamps are recorded separately from fetch timestamps.
-- [ ] 4.5 All discovered houses are included in the verification report, and any missing validator/source-time behavior is visible rather than silently treated as fresh.
+- [x] 4.4 A live multi-cycle probe shows the application does not promise fresher data than the upstream publication; source timestamps are recorded separately from fetch timestamps. — 5e3f66c
+- [x] 4.5 All discovered houses are included in the verification report, and any missing validator/source-time behavior is visible rather than silently treated as fresh. — 5e3f66c

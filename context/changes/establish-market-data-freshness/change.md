@@ -1,7 +1,7 @@
 ---
 change_id: establish-market-data-freshness
 title: Establish market data freshness
-status: implementing
+status: implemented
 created: 2026-12-11
 updated: 2026-12-16
 archived_at: null
