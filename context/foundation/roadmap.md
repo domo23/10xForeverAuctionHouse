@@ -3,7 +3,7 @@ project: 10xForeverAuctionHouse
 version: 1
 status: draft
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-14
 prd_version: 1
 main_goal: speed
 top_blocker: external
@@ -22,14 +22,14 @@ milestone_status: open
 
 **M-1: First watchlist flow** — Status: open
 
-- **Intent:** Prove the shortest complete path from public auction-house discovery to a signed-in user's watchlist, while preserving the freshness and notification constraints that make the product useful.
+- **Intent:** Prove the shortest complete path from public auction-house discovery to a signed-in user's watchlist, while respecting Blizzard's hourly market-data refresh and the notification constraints that make the product useful.
 - **Source materials:** `context/foundation/prd.md` (v1)
 - **Done when:** every F-NN and S-NN below is `done`.
 - **Scope anchors:** FR-001–FR-011, US-01–US-05
 
 ## Vision recap
 
-Players can already browse WoW Forever auction-house data outside the game, but current tools lack advanced filtering and notifications. This product aims to make item discovery more useful by combining fresh market data, basic price/stock analysis, personal watchlists, and live alerts when watched items change.
+Players can already browse WoW Forever auction-house data outside the game, but current tools lack advanced filtering and notifications. This product aims to make item discovery more useful by combining the latest approximately hourly Blizzard market refresh, basic price/stock analysis, personal watchlists, and live alerts when watched items change.
 
 ## North star
 
@@ -41,7 +41,7 @@ Players can already browse WoW Forever auction-house data outside the game, but 
 
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | establish-market-data-freshness | (foundation) establish a minimal market-data path with freshness verification | — | Non-Functional Requirements (freshness), FR-001 | blocked |
+| F-01 | establish-market-data-freshness | (foundation) establish a minimal market-data path with hourly upstream-refresh verification | — | Non-Functional Requirements (freshness), FR-001 | planning |
 | F-02 | establish-authenticated-identity | (foundation) establish the minimal authenticated identity contract needed for personal watchlists | — | Access Control, FR-005 | ready |
 | F-03 | verify-live-notification-delivery | (foundation) establish a verifiable in-browser event-delivery path for watched-item alerts | — | Non-Functional Requirements (live delivery), FR-008–FR-011 | ready |
 | S-01 | browse-and-search-market | browse, search, and select auction-house items with fresh basic market data | F-01 | US-01, FR-001, FR-002 | proposed |
@@ -77,18 +77,17 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 
 ### F-01: Establish market-data freshness
 
-- **Outcome:** (foundation) establish the smallest market-data contract and freshness verification needed for user-facing discovery.
+- **Outcome:** (foundation) establish the smallest market-data contract and hourly upstream-refresh verification needed for user-facing discovery.
 - **Change ID:** establish-market-data-freshness
 - **PRD refs:** Non-Functional Requirements (freshness), FR-001
 - **Unlocks:** S-01, S-02, S-03, and the freshness verification path for S-04.
 - **Prerequisites:** —
 - **Parallel with:** F-02, F-03
-- **Blockers:** External confirmation of a viable game market-data source.
+- **Blockers:** —
 - **Unknowns:**
-  - Which authoritative data source exposes the required item, market, and freshness fields? — Owner: user. Block: yes.
-  - Is reliable per-item quantity tracking at the required cadence feasible? — Owner: user. Block: yes for S-06.
-- **Risk:** This is first because every user-facing flow depends on fresh market data, and an unavailable source would invalidate the planned path.
-- **Status:** blocked
+  - How should upstream cache headers and missing freshness timestamps be represented in the application? — Owner: team. Block: no.
+- **Risk:** Blizzard auction endpoints are verified and expose listing quantities and prices, but observed cache headers can outlive the hourly publication cadence; the adapter must retain upstream metadata and distinguish source age from fetch age.
+- **Status:** planning
 
 ### F-02: Establish authenticated identity
 
@@ -200,7 +199,7 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 
 | Roadmap ID | Change ID | Suggested issue title | Ready for `/10x-plan` | Notes |
 | --- | --- | --- | --- | --- |
-| F-01 | establish-market-data-freshness | Establish market-data freshness path | no | Resolve the external data-source blocker first. |
+| F-01 | establish-market-data-freshness | Establish market-data freshness path | yes | Blizzard endpoints and the hourly upstream cadence are verified; plan the adapter and freshness metadata contract. |
 | F-02 | establish-authenticated-identity | Establish authenticated identity for watchlists | yes | Run `/10x-plan establish-authenticated-identity`. |
 | F-03 | verify-live-notification-delivery | Verify live notification delivery | yes | Run `/10x-plan verify-live-notification-delivery`. |
 | S-01 | browse-and-search-market | Build the public market browse and search flow | no | Depends on F-01. |
@@ -216,9 +215,8 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 2. **"Stocked enough" threshold** — define the comparison with historical average stock and the demand threshold. Owner: user. Block: S-03.
 3. **Acceptance criteria for US-01..US-05** — refine notification thresholds and the definition of favorable. Owner: user. Block: S-03, S-05, S-06.
 4. **Are item stats/enchants exposed by the game data source?** — Owner: user. Block: S-02.
-5. **Is reliable per-item quantity tracking each minute feasible?** — Owner: user. Block: F-01, S-06.
-6. **target_scale.qps** — capture the expected request rate. Owner: user. Block: roadmap-wide.
-7. **target_scale.data_volume** — capture the expected stored market-data volume. Owner: user. Block: roadmap-wide.
+5. **target_scale.qps** — capture the expected request rate. Owner: user. Block: roadmap-wide.
+6. **target_scale.data_volume** — capture the expected stored market-data volume. Owner: user. Block: roadmap-wide.
 
 ## Parked
 

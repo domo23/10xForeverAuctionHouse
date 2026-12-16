@@ -1,4 +1,4 @@
-package com.example.auction_house;
+package com.x10.auction_house;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;

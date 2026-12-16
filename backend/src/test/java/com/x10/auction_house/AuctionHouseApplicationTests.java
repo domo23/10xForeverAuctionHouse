@@ -1,4 +1,4 @@
-package com.example.auction_house;
+package com.x10.auction_house;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
