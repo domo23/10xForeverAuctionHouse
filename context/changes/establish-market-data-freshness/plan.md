@@ -308,9 +308,9 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Automated
 
-- [x] 1.1 `./mvnw -q -DskipTests compile` succeeds with the provider configuration and domain contracts.
-- [x] 1.2 Contract-focused tests verify freshness classification at exactly 2 hours, after 2 hours, and with missing source time.
-- [x] 1.3 Provider adapter tests verify `NOT_MODIFIED`, changed `200`, missing-validator, OAuth failure, and malformed-response outcomes without real network calls.
+- [x] 1.1 `./mvnw -q -DskipTests compile` succeeds with the provider configuration and domain contracts. — 27f92a2
+- [x] 1.2 Contract-focused tests verify freshness classification at exactly 2 hours, after 2 hours, and with missing source time. — 27f92a2
+- [x] 1.3 Provider adapter tests verify `NOT_MODIFIED`, changed `200`, missing-validator, OAuth failure, and malformed-response outcomes without real network calls. — 27f92a2
 
 #### Manual
 
@@ -321,10 +321,10 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Automated
 
-- [ ] 2.1 The migration applies against PostgreSQL with `spring.jpa.hibernate.ddl-auto=none` and creates all required constraints/indexes.
-- [ ] 2.2 Repository tests verify latest-snapshot selection, snapshot row ownership, validator persistence, metadata cache keys, and last-good retention after failed refreshes.
-- [ ] 2.3 Scheduler/service tests verify all discovered houses are probed, `304` avoids a full fetch, changed `200` creates a snapshot, and failed refreshes append an attempt without replacing the last-good snapshot.
-- [ ] 2.4 A persistence integration test reloads the latest snapshot after a simulated application restart.
+- [x] 2.1 The migration applies against PostgreSQL with `spring.jpa.hibernate.ddl-auto=none` and creates all required constraints/indexes.
+- [x] 2.2 Repository tests verify latest-snapshot selection, snapshot row ownership, validator persistence, metadata cache keys, and last-good retention after failed refreshes.
+- [x] 2.3 Scheduler/service tests verify all discovered houses are probed, `304` avoids a full fetch, changed `200` creates a snapshot, and failed refreshes append an attempt without replacing the last-good snapshot.
+- [x] 2.4 A persistence integration test reloads the latest snapshot after a simulated application restart.
 
 #### Manual
 
