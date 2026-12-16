@@ -2,6 +2,7 @@ package com.x10.auction_house.market.service;
 
 import com.x10.auction_house.market.domain.DiscoveredHouse;
 import com.x10.auction_house.market.domain.FreshnessClassifier.Classification;
+import com.x10.auction_house.market.domain.FreshnessStatus;
 import com.x10.auction_house.market.domain.MarketSnapshot;
 import com.x10.auction_house.market.domain.NormalizedAuction;
 import com.x10.auction_house.market.domain.NormalizedCommodity;
@@ -29,16 +30,19 @@ public class MarketSnapshotPersistenceService {
 	private final MarketSnapshotRepository snapshotRepository;
 	private final RefreshAttemptRepository attemptRepository;
 	private final RefreshStateService refreshState;
+	private final MarketOperationalState operationalState;
 
 	public MarketSnapshotPersistenceService(
 			DiscoveredHouseRepository houseRepository,
 			MarketSnapshotRepository snapshotRepository,
 			RefreshAttemptRepository attemptRepository,
-			RefreshStateService refreshState) {
+			RefreshStateService refreshState,
+			MarketOperationalState operationalState) {
 		this.houseRepository = houseRepository;
 		this.snapshotRepository = snapshotRepository;
 		this.attemptRepository = attemptRepository;
 		this.refreshState = refreshState;
+		this.operationalState = operationalState;
 	}
 
 	@Transactional
@@ -61,11 +65,19 @@ public class MarketSnapshotPersistenceService {
 			BlizzardFetchResult failure = auctions.outcome() == RefreshOutcome.FAILED ? auctions : commodities;
 			attempt.complete(completedAt, RefreshOutcome.FAILED.name(), failure.providerStatus(), failure.requestId(),
 					failure.errorCode(), failure.errorMessage());
+			MarketSnapshotEntity latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
+					.orElse(null);
+			operationalState.recordProbe(house, RefreshOutcome.FAILED, completedAt,
+					currentFreshness(latest, completedAt), latest == null ? null : latest.getFetchedAt());
 			return;
 		}
 		if (auctions.outcome() == RefreshOutcome.NOT_MODIFIED && commodities.outcome() == RefreshOutcome.NOT_MODIFIED) {
 			updateValidators(house, auctions.rows(), commodities.rows(), completedAt);
 			attempt.complete(completedAt, RefreshOutcome.NOT_MODIFIED.name(), 304, null, null, null);
+			MarketSnapshotEntity latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
+					.orElse(null);
+			operationalState.recordProbe(house, RefreshOutcome.NOT_MODIFIED, completedAt,
+					currentFreshness(latest, completedAt), latest == null ? null : latest.getFetchedAt());
 			return;
 		}
 
@@ -82,6 +94,12 @@ public class MarketSnapshotPersistenceService {
 		snapshotRepository.save(new MarketSnapshotEntity(house, snapshot));
 		updateValidators(house, timestamps, completedAt);
 		attempt.complete(completedAt, RefreshOutcome.CHANGED.name(), 200, null, null, null);
+		operationalState.recordProbe(house, RefreshOutcome.CHANGED, completedAt, classification.status(), completedAt);
+	}
+
+	private FreshnessStatus currentFreshness(MarketSnapshotEntity snapshot, Instant now) {
+		return snapshot == null ? FreshnessStatus.UNKNOWN
+				: refreshState.classify(snapshot.getSourceLastModifiedAt(), now).status();
 	}
 
 	private void updateValidators(DiscoveredHouseEntity house, BlizzardRows auctions, BlizzardRows commodities,

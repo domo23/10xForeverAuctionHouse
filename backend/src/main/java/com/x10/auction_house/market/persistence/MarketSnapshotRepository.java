@@ -9,10 +9,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface MarketSnapshotRepository extends JpaRepository<MarketSnapshotEntity, Long> {
-	@EntityGraph(attributePaths = {"auctions", "commodities", "house"})
+	@EntityGraph(attributePaths = {"auctions", "house"})
 	Optional<MarketSnapshotEntity> findFirstByHouseIdOrderByFetchedAtDesc(Long houseId);
 
-	@EntityGraph(attributePaths = {"auctions", "commodities", "house"})
+	@EntityGraph(attributePaths = {"auctions", "house"})
 	@Query("""
 			select s from MarketSnapshotEntity s
 			where s.house.region = :region

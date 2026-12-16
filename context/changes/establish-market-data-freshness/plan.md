@@ -321,10 +321,10 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Automated
 
-- [x] 2.1 The migration applies against PostgreSQL with `spring.jpa.hibernate.ddl-auto=none` and creates all required constraints/indexes.
-- [x] 2.2 Repository tests verify latest-snapshot selection, snapshot row ownership, validator persistence, metadata cache keys, and last-good retention after failed refreshes.
-- [x] 2.3 Scheduler/service tests verify all discovered houses are probed, `304` avoids a full fetch, changed `200` creates a snapshot, and failed refreshes append an attempt without replacing the last-good snapshot.
-- [x] 2.4 A persistence integration test reloads the latest snapshot after a simulated application restart.
+- [x] 2.1 The migration applies against PostgreSQL with `spring.jpa.hibernate.ddl-auto=none` and creates all required constraints/indexes. — 063b824
+- [x] 2.2 Repository tests verify latest-snapshot selection, snapshot row ownership, validator persistence, metadata cache keys, and last-good retention after failed refreshes. — 063b824
+- [x] 2.3 Scheduler/service tests verify all discovered houses are probed, `304` avoids a full fetch, changed `200` creates a snapshot, and failed refreshes append an attempt without replacing the last-good snapshot. — 063b824
+- [x] 2.4 A persistence integration test reloads the latest snapshot after a simulated application restart. — 063b824
 
 #### Manual
 
@@ -335,9 +335,9 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Automated
 
-- [ ] 3.1 MVC tests verify successful fresh/stale/unknown responses, no-snapshot upstream-unavailable behavior, query validation, and structured error bodies.
-- [ ] 3.2 Security tests verify the market read endpoint is public while provider credentials are never serialized.
-- [ ] 3.3 The full backend test suite passes: `./mvnw test`.
+- [x] 3.1 MVC tests verify successful fresh/stale/unknown responses, no-snapshot upstream-unavailable behavior, query validation, and structured error bodies.
+- [x] 3.2 Security tests verify the market read endpoint is public while provider credentials are never serialized.
+- [x] 3.3 The full backend test suite passes: `./mvnw test`.
 
 #### Manual
 

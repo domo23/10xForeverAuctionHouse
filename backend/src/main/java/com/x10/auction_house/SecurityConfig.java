@@ -17,8 +17,9 @@ class SecurityConfig {
 			.csrf(csrf -> csrf.disable())
 			.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(auth -> auth
+				.requestMatchers(HttpMethod.GET, "/api/market/snapshots").permitAll()
 				.requestMatchers("/api/**", "/ws/**").authenticated()
-				.requestMatchers(HttpMethod.GET, "/actuator/health/**").permitAll()
+				.requestMatchers(HttpMethod.GET, "/actuator/health/**", "/actuator/info").permitAll()
 				.anyRequest().permitAll())
 			.oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()));
 		return http.build();

@@ -62,8 +62,10 @@ public class MarketSnapshotEntity {
 
 	public Long getId() { return id; }
 	public DiscoveredHouseEntity getHouse() { return house; }
+	public String getSource() { return source; }
 	public Instant getFetchedAt() { return fetchedAt; }
 	public Instant getSourceLastModifiedAt() { return sourceLastModifiedAt; }
+	public Long getFreshnessSeconds() { return freshnessSeconds; }
 	public FreshnessStatus getFreshnessStatus() { return freshnessStatus; }
 	public List<AuctionRowEntity> getAuctions() { return List.copyOf(auctions); }
 	public List<CommodityRowEntity> getCommodities() { return List.copyOf(commodities); }
