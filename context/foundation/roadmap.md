@@ -41,7 +41,7 @@ Players can already browse WoW Forever auction-house data outside the game, but 
 
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | establish-market-data-freshness | (foundation) establish a minimal market-data path with hourly upstream-refresh verification | — | Non-Functional Requirements (freshness), FR-001 | planning |
+| F-01 | establish-market-data-freshness | (foundation) establish a minimal market-data path with hourly upstream-refresh verification | — | Non-Functional Requirements (freshness), FR-001 | in-progress |
 | F-02 | establish-authenticated-identity | (foundation) establish the minimal authenticated identity contract needed for personal watchlists | — | Access Control, FR-005 | ready |
 | F-03 | verify-live-notification-delivery | (foundation) establish a verifiable in-browser event-delivery path for watched-item alerts | — | Non-Functional Requirements (live delivery), FR-008–FR-011 | ready |
 | S-01 | browse-and-search-market | browse, search, and select auction-house items with fresh basic market data | F-01 | US-01, FR-001, FR-002 | proposed |
@@ -87,7 +87,7 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 - **Unknowns:**
   - How should upstream cache headers and missing freshness timestamps be represented in the application? — Owner: team. Block: no.
 - **Risk:** Blizzard auction endpoints are verified and expose listing quantities and prices, but observed cache headers can outlive the hourly publication cadence; the adapter must retain upstream metadata and distinguish source age from fetch age.
-- **Status:** planning
+- **Status:** in-progress
 
 ### F-02: Establish authenticated identity
 

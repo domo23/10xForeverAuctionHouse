@@ -308,9 +308,9 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Automated
 
-- [ ] 1.1 `./mvnw -q -DskipTests compile` succeeds with the provider configuration and domain contracts.
-- [ ] 1.2 Contract-focused tests verify freshness classification at exactly 2 hours, after 2 hours, and with missing source time.
-- [ ] 1.3 Provider adapter tests verify `NOT_MODIFIED`, changed `200`, missing-validator, OAuth failure, and malformed-response outcomes without real network calls.
+- [x] 1.1 `./mvnw -q -DskipTests compile` succeeds with the provider configuration and domain contracts.
+- [x] 1.2 Contract-focused tests verify freshness classification at exactly 2 hours, after 2 hours, and with missing source time.
+- [x] 1.3 Provider adapter tests verify `NOT_MODIFIED`, changed `200`, missing-validator, OAuth failure, and malformed-response outcomes without real network calls.
 
 #### Manual
 
