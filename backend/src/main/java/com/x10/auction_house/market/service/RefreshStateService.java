@@ -17,12 +17,11 @@ public class RefreshStateService {
 	}
 
 	public Validators auctionValidators(DiscoveredHouseEntity house) {
-		return new Validators(Optional.ofNullable(house.getEtag()), Optional.ofNullable(house.getLastModifiedHeader()));
+		return new Validators(Optional.ofNullable(house.getLastModifiedHeader()));
 	}
 
 	public Validators commodityValidators(DiscoveredHouseEntity house) {
-		return new Validators(Optional.ofNullable(house.getCommodityEtag()),
-				Optional.ofNullable(house.getCommodityLastModifiedHeader()));
+		return new Validators(Optional.ofNullable(house.getCommodityLastModifiedHeader()));
 	}
 
 	public FreshnessClassifier.Classification classify(Instant sourceLastModifiedAt, Instant now) {
@@ -33,6 +32,6 @@ public class RefreshStateService {
 		return priorStatus == FreshnessStatus.FRESH ? FreshnessStatus.STALE : priorStatus;
 	}
 
-	public record Validators(Optional<String> etag, Optional<String> lastModified) {
+	public record Validators(Optional<String> lastModified) {
 	}
 }

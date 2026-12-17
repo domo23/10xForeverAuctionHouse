@@ -38,11 +38,8 @@ public class DiscoveredHouseEntity {
 	private long houseId;
 	@Column(name = "house_name")
 	private String houseName;
-	private String etag;
 	@Column(name = "last_modified_header")
 	private String lastModifiedHeader;
-	@Column(name = "commodity_etag")
-	private String commodityEtag;
 	@Column(name = "commodity_last_modified_header")
 	private String commodityLastModifiedHeader;
 	@Column(name = "source_last_modified_at")
@@ -71,13 +68,11 @@ public class DiscoveredHouseEntity {
 		if (sourceLastModifiedAt != null) this.sourceLastModifiedAt = sourceLastModifiedAt;
 	}
 
-	public void recordAuctionValidators(String etag, String lastModifiedHeader) {
-		if (etag != null) this.etag = etag;
+	public void recordAuctionValidators(String lastModifiedHeader) {
 		if (lastModifiedHeader != null) this.lastModifiedHeader = lastModifiedHeader;
 	}
 
-	public void recordCommodityValidators(String etag, String lastModifiedHeader) {
-		if (etag != null) this.commodityEtag = etag;
+	public void recordCommodityValidators(String lastModifiedHeader) {
 		if (lastModifiedHeader != null) this.commodityLastModifiedHeader = lastModifiedHeader;
 	}
 }

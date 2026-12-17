@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public class FakeBlizzardProvider implements BlizzardAuctionProvider {
-	public record Call(long houseId, boolean commodity, Optional<String> etag, Optional<String> lastModified) {
+	public record Call(long houseId, boolean commodity, Optional<String> lastModified) {
 	}
 
 	public final List<DiscoveredHouse> houses = new ArrayList<>();
@@ -32,15 +32,14 @@ public class FakeBlizzardProvider implements BlizzardAuctionProvider {
 	}
 
 	@Override
-	public BlizzardFetchResult fetchAuctions(DiscoveredHouse house, Optional<String> etag, Optional<String> lastModified) {
-		calls.add(new Call(house.houseId(), false, etag, lastModified));
+	public BlizzardFetchResult fetchAuctions(DiscoveredHouse house, Optional<String> lastModified) {
+		calls.add(new Call(house.houseId(), false, lastModified));
 		return auctionResults.get(house.houseId());
 	}
 
 	@Override
-	public BlizzardFetchResult fetchCommodities(DiscoveredHouse house, Optional<String> etag,
-			Optional<String> lastModified) {
-		calls.add(new Call(house.houseId(), true, etag, lastModified));
+	public BlizzardFetchResult fetchCommodities(DiscoveredHouse house, Optional<String> lastModified) {
+		calls.add(new Call(house.houseId(), true, lastModified));
 		return commodityResults.get(house.houseId());
 	}
 }

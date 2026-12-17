@@ -7,6 +7,5 @@ public record ProviderTimestamps(
 		Instant sourceLastModifiedAt,
 		String dateHeader,
 		String cacheControl,
-		String etag,
 		String lastModifiedHeader) {
 }

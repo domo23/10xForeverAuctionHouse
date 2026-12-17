@@ -6,7 +6,7 @@ import java.util.Optional;
 public interface BlizzardAuctionProvider {
 	BlizzardDiscovery discover();
 
-	BlizzardFetchResult fetchAuctions(DiscoveredHouse house, Optional<String> etag, Optional<String> lastModified);
+	BlizzardFetchResult fetchAuctions(DiscoveredHouse house, Optional<String> lastModified);
 
-	BlizzardFetchResult fetchCommodities(DiscoveredHouse house, Optional<String> etag, Optional<String> lastModified);
+	BlizzardFetchResult fetchCommodities(DiscoveredHouse house, Optional<String> lastModified);
 }

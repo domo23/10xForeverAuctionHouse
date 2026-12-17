@@ -113,7 +113,7 @@ class MarketSnapshotEndpointTest {
 		var auctions = List.of(new NormalizedAuction(100, 2589, null, 5, 1000L, null, "LONG", List.of()));
 		var header = sourceLastModified == null ? null : sourceLastModified.toString();
 		provider.auctionResults.put(1L, BlizzardFetchResult.changed(new BlizzardRows(auctions, List.of(),
-				new ProviderTimestamps(Instant.now(), sourceLastModified, null, null, "\"a1\"", header))));
+				new ProviderTimestamps(Instant.now(), sourceLastModified, null, null, header))));
 		provider.commodityResults.put(1L, BlizzardFetchResult.notModified(null));
 		ingestion.refreshAllHouses();
 	}
