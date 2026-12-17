@@ -25,7 +25,17 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.oauth2.client.AuthorizedClientServiceOAuth2AuthorizedClientManager;
+import org.springframework.security.oauth2.client.InMemoryOAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProviderBuilder;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.support.RestClientAdapter;
+import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 class BlizzardHttpProviderFixtureTest {
 	private static final String LAST_MODIFIED = "Wed, 16 Dec 2026 10:00:00 GMT";
@@ -33,15 +43,19 @@ class BlizzardHttpProviderFixtureTest {
 	private HttpServer server;
 	private ExecutorService executor;
 	private AtomicInteger auctionCycle;
+	private AtomicInteger tokenRequests;
 	private AtomicReference<String> receivedIfNoneMatch;
 	private AtomicReference<String> receivedIfModifiedSince;
+	private AtomicReference<String> receivedAuthorization;
 	private HttpBlizzardAuctionProvider provider;
 
 	@BeforeEach
 	void setUp() throws IOException {
 		auctionCycle = new AtomicInteger();
+		tokenRequests = new AtomicInteger();
 		receivedIfNoneMatch = new AtomicReference<>();
 		receivedIfModifiedSince = new AtomicReference<>();
+		receivedAuthorization = new AtomicReference<>();
 		server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
 		server.createContext("/", this::handle);
 		executor = Executors.newSingleThreadExecutor();
@@ -52,9 +66,35 @@ class BlizzardHttpProviderFixtureTest {
 		var properties = new BlizzardProperties(
 				baseUrl + "/oauth/token", "fixture-client", "fixture-secret", "eu",
 				"dynamic-eu", "en_US", baseUrl);
-		provider = new HttpBlizzardAuctionProvider(
-				RestClient.builder(), new ObjectMapper(),
-				new BlizzardOAuthClient(RestClient.builder(), properties), properties,
+		var registration = ClientRegistration.withRegistrationId("blizzard")
+				.clientId(properties.clientId())
+				.clientSecret(properties.clientSecret())
+				.clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+				.authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
+				.tokenUri(properties.oauthTokenUrl())
+				.build();
+		var registrations = new InMemoryClientRegistrationRepository(registration);
+		var authorizedClients = new InMemoryOAuth2AuthorizedClientService(registrations);
+		var manager = new AuthorizedClientServiceOAuth2AuthorizedClientManager(registrations, authorizedClients);
+		manager.setAuthorizedClientProvider(OAuth2AuthorizedClientProviderBuilder.builder()
+				.clientCredentials()
+				.build());
+		var auctionHttpClient = HttpServiceProxyFactory
+				.builderFor(RestClientAdapter.create(RestClient.builder()
+						.baseUrl(baseUrl)
+						.requestInterceptor((request, body, execution) -> {
+							var authorizedClient = manager.authorize(OAuth2AuthorizeRequest
+									.withClientRegistrationId("blizzard")
+									.principal("auction-house")
+									.build());
+							request.getHeaders().setBearerAuth(authorizedClient.getAccessToken().getTokenValue());
+							receivedAuthorization.set(request.getHeaders().getFirst("Authorization"));
+							return execution.execute(request, body);
+						})
+						.build()))
+				.build()
+				.createClient(BlizzardAuctionHttpClient.class);
+		provider = new HttpBlizzardAuctionProvider(auctionHttpClient, new ObjectMapper(), properties,
 				new DiscoveryProperties("classic", "matching"));
 	}
 
@@ -67,6 +107,8 @@ class BlizzardHttpProviderFixtureTest {
 	@Test
 	void discoveryAndConditionalCyclesExposeProviderEvidence() {
 		var discovery = provider.discover();
+		assertEquals("Bearer fixture-token", receivedAuthorization.get());
+		assertEquals(1, tokenRequests.get());
 		var house = discovery.houses().getFirst();
 
 		var first = provider.fetchAuctions(house, Optional.empty(), Optional.empty());
@@ -86,6 +128,7 @@ class BlizzardHttpProviderFixtureTest {
 		assertEquals(RefreshOutcome.CHANGED, changed.outcome());
 		assertEquals("fixture-v2", changed.rows().metadata().etag());
 		assertEquals(2, changed.rows().auctions().getFirst().quantity());
+		assertEquals(1, tokenRequests.get());
 	}
 
 	@Test
@@ -122,6 +165,7 @@ class BlizzardHttpProviderFixtureTest {
 	private void handle(HttpExchange exchange) throws IOException {
 		var path = exchange.getRequestURI().getPath();
 		if ("/oauth/token".equals(path)) {
+			tokenRequests.incrementAndGet();
 			respond(exchange, 200, "{\"access_token\":\"fixture-token\",\"token_type\":\"bearer\",\"expires_in\":3600}", null);
 			return;
 		}

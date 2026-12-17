@@ -5,19 +5,15 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.x10.auction_house.market.config.MarketProperties.UmbralProperties;
 import java.io.IOException;
-import org.springframework.http.MediaType;
-import org.springframework.web.client.RestClient;
 
 public class HttpUmbralMetadataProvider implements UmbralMetadataProvider {
-	private final RestClient client;
+	private final UmbralMetadataHttpClient httpClient;
 	private final ObjectMapper objectMapper;
 	private final UmbralAttribution attribution;
 
-	public HttpUmbralMetadataProvider(RestClient.Builder builder, ObjectMapper objectMapper, UmbralProperties properties) {
-		this.client = builder.baseUrl(properties.baseUrl())
-				.defaultHeader("User-Agent", properties.userAgent())
-				.defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
-				.build();
+	public HttpUmbralMetadataProvider(
+			UmbralMetadataHttpClient httpClient, ObjectMapper objectMapper, UmbralProperties properties) {
+		this.httpClient = httpClient;
 		this.objectMapper = objectMapper;
 		this.attribution = new UmbralAttribution(properties.attributionText(), properties.attributionUrl(),
 				properties.itemUrlTemplate());
@@ -26,9 +22,7 @@ public class HttpUmbralMetadataProvider implements UmbralMetadataProvider {
 	@Override
 	public UmbralItemMetadata item(UmbralItemKey key) {
 		try {
-			var payload = client.get().uri(uri -> uri.path("/api/forever/v1/item/{id}")
-					.queryParam("region", key.region().value()).build(key.itemId())).retrieve().body(String.class);
-			var body = parse(payload);
+			var body = parse(httpClient.item(key.itemId(), key.region().value()));
 			if (body == null || body.isNull()) {
 				return UmbralItemMetadata.unresolved(key, attribution, "Empty Umbral response");
 			}
@@ -42,10 +36,7 @@ public class HttpUmbralMetadataProvider implements UmbralMetadataProvider {
 	@Override
 	public UmbralVariantMetadata variant(UmbralVariantKey key) {
 		try {
-			var payload = client.get().uri(uri -> uri.path("/api/forever/v1/item/{id}/tooltip")
-					.queryParam("region", key.region().value()).queryParam("bkey", key.bonusKey())
-					.build(key.itemId())).retrieve().body(String.class);
-			var body = parse(payload);
+			var body = parse(httpClient.variant(key.itemId(), key.region().value(), key.bonusKey()));
 			if (body == null || body.isNull()) {
 				return UmbralVariantMetadata.unresolved(key, attribution, "Empty Umbral response");
 			}

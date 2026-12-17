@@ -1,7 +1,7 @@
 package com.x10.auction_house.market.provider.blizzard;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.x10.auction_house.market.config.MarketProperties.BlizzardProperties;
 import com.x10.auction_house.market.config.MarketProperties.DiscoveryProperties;
 import com.x10.auction_house.market.domain.DiscoveredHouse;
@@ -16,47 +16,34 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+@RequiredArgsConstructor
 public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
-	private final RestClient client;
+
+	private final BlizzardAuctionHttpClient httpClient;
 	private final ObjectMapper objectMapper;
-	private final BlizzardOAuthClient oauthClient;
 	private final BlizzardProperties properties;
 	private final DiscoveryProperties discoveryProperties;
 
-	public HttpBlizzardAuctionProvider(
-			RestClient.Builder builder,
-			ObjectMapper objectMapper,
-			BlizzardOAuthClient oauthClient,
-			BlizzardProperties properties,
-			DiscoveryProperties discoveryProperties) {
-		this.client = builder.baseUrl(properties.baseUrl()).build();
-		this.objectMapper = objectMapper;
-		this.oauthClient = oauthClient;
-		this.properties = properties;
-		this.discoveryProperties = discoveryProperties;
-	}
-
 	@Override
 	public BlizzardDiscovery discover() {
-		var token = oauthClient.accessToken();
 		try {
-			var index = exchange("/data/wow/ruleset/index", token, null, null);
+			var index = parse(httpClient.rulesets(properties.namespace(), properties.locale()));
 			var rulesets = new ArrayList<BlizzardRuleset>();
 			var houses = new ArrayList<DiscoveredHouse>();
 			for (var ref : children(index.getBody(), "rulesets")) {
 				var id = requiredLong(ref, "id");
-				var rulesetResponse = exchange("/data/wow/ruleset/" + id, token, null, null);
+				var rulesetResponse = parse(httpClient.ruleset(id, properties.namespace(), properties.locale()));
 				var ruleset = rulesetResponse.getBody();
 				var name = text(ruleset, "name");
 				rulesets.add(new BlizzardRuleset(id, name, text(ruleset, "status")));
 				if (includeRuleset(name)) {
-					var houseResponse = exchange(
-							"/data/wow/ruleset/" + id + "/auctions/", token, null, null);
+					var houseResponse = parse(httpClient.houses(id, properties.namespace(), properties.locale()));
 					for (var house : children(houseResponse.getBody(), "auctions")) {
 						houses.add(new DiscoveredHouse(region(), id, name, requiredLong(house, "id"),
 								text(house, "name")));
@@ -72,21 +59,24 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 	@Override
 	public BlizzardFetchResult fetchAuctions(
 			DiscoveredHouse house, Optional<String> etag, Optional<String> lastModified) {
-		return fetch(house, "", etag, lastModified, false);
+		return fetch(house, etag, lastModified, false);
 	}
 
 	@Override
 	public BlizzardFetchResult fetchCommodities(
 			DiscoveredHouse house, Optional<String> etag, Optional<String> lastModified) {
-		return fetch(house, "/commodities", etag, lastModified, true);
+		return fetch(house, etag, lastModified, true);
 	}
 
 	private BlizzardFetchResult fetch(
-			DiscoveredHouse house, String suffix, Optional<String> etag, Optional<String> lastModified, boolean commodity) {
+			DiscoveredHouse house, Optional<String> etag, Optional<String> lastModified, boolean commodity) {
 		try {
-			var response = exchange(
-					"/data/wow/ruleset/" + house.rulesetId() + "/auctions/" + house.houseId() + suffix,
-					oauthClient.accessToken(), etag.orElse(null), lastModified.orElse(null));
+			var rawResponse = commodity
+					? httpClient.commodities(house.rulesetId(), house.houseId(), etag.orElse(null),
+							lastModified.orElse(null), properties.namespace(), properties.locale())
+					: httpClient.auctions(house.rulesetId(), house.houseId(), etag.orElse(null),
+							lastModified.orElse(null), properties.namespace(), properties.locale());
+			var response = parse(rawResponse);
 			if (response.getStatusCode().value() == 304) {
 				return BlizzardFetchResult.notModified(rows(response, List.of(), List.of()));
 			}
@@ -106,22 +96,13 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 		}
 	}
 
-	private ResponseEntity<JsonNode> exchange(String path, String token, String etag, String lastModified) {
-		return client.get().uri(uri -> uri.path(path).queryParam("namespace", properties.namespace())
-				.queryParam("locale", properties.locale()).build())
-				.headers(headers -> {
-					headers.setBearerAuth(token);
-					if (etag != null && !etag.isBlank()) {
-						headers.setIfNoneMatch(etag);
-					}
-					if (lastModified != null && !lastModified.isBlank()) {
-						headers.set(HttpHeaders.IF_MODIFIED_SINCE, lastModified);
-					}
-				})
-				.exchange((request, response) -> {
-					var body = response.getBody() == null ? null : objectMapper.readTree(response.getBody());
-					return new ResponseEntity<>(body, response.getHeaders(), response.getStatusCode());
-				});
+	private ResponseEntity<JsonNode> parse(ResponseEntity<String> response) {
+		try {
+			var body = response.getBody() == null ? null : objectMapper.readTree(response.getBody());
+			return new ResponseEntity<>(body, response.getHeaders(), response.getStatusCode());
+		} catch (IOException exception) {
+			throw new IllegalArgumentException("Malformed Blizzard response", exception);
+		}
 	}
 
 	private static BlizzardRows rows(ResponseEntity<JsonNode> response, List<NormalizedAuction> auctions,

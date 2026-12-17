@@ -19,6 +19,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.support.RestClientAdapter;
+import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 class UmbralHttpProviderFixtureTest {
 	private HttpServer server;
@@ -33,7 +35,14 @@ class UmbralHttpProviderFixtureTest {
 		server.setExecutor(executor);
 		server.start();
 		var baseUrl = "http://localhost:" + server.getAddress().getPort();
-		provider = new HttpUmbralMetadataProvider(RestClient.builder(), new ObjectMapper(),
+		var httpClient = HttpServiceProxyFactory
+				.builderFor(RestClientAdapter.create(RestClient.builder().baseUrl(baseUrl)
+						.defaultHeader("User-Agent", "auction-house-test/1.0")
+						.defaultHeader("Accept", "application/json")
+						.build()))
+				.build()
+				.createClient(UmbralMetadataHttpClient.class);
+		provider = new HttpUmbralMetadataProvider(httpClient, new ObjectMapper(),
 				new UmbralProperties(baseUrl, "auction-house-test/1.0", "Auction House", "https://example.test",
 						"https://example.test/items/{id}"));
 	}
