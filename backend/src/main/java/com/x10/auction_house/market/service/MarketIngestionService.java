@@ -1,7 +1,6 @@
 package com.x10.auction_house.market.service;
 
 import com.x10.auction_house.market.domain.DiscoveredHouse;
-import com.x10.auction_house.market.persistence.DiscoveredHouseEntity;
 import com.x10.auction_house.market.provider.blizzard.BlizzardAuctionProvider;
 import com.x10.auction_house.market.provider.blizzard.BlizzardDiscovery;
 import com.x10.auction_house.market.provider.blizzard.BlizzardFetchResult;

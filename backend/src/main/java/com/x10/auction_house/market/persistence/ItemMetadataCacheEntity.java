@@ -5,8 +5,6 @@ import com.x10.auction_house.market.provider.umbral.UmbralAttribution;
 import com.x10.auction_house.market.provider.umbral.UmbralItemKey;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;

@@ -1,15 +1,12 @@
 package com.x10.auction_house.market.service;
 
 import com.x10.auction_house.market.domain.DiscoveredHouse;
-import com.x10.auction_house.market.domain.FreshnessClassifier.Classification;
 import com.x10.auction_house.market.domain.FreshnessStatus;
 import com.x10.auction_house.market.domain.MarketSnapshot;
 import com.x10.auction_house.market.domain.NormalizedAuction;
 import com.x10.auction_house.market.domain.NormalizedCommodity;
 import com.x10.auction_house.market.domain.ProviderTimestamps;
 import com.x10.auction_house.market.domain.RefreshOutcome;
-import com.x10.auction_house.market.persistence.AuctionRowEntity;
-import com.x10.auction_house.market.persistence.CommodityRowEntity;
 import com.x10.auction_house.market.persistence.DiscoveredHouseEntity;
 import com.x10.auction_house.market.persistence.DiscoveredHouseRepository;
 import com.x10.auction_house.market.persistence.MarketSnapshotEntity;

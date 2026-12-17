@@ -3,7 +3,6 @@ package com.x10.auction_house.market.provider.blizzard;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.x10.auction_house.market.config.MarketProperties.BlizzardProperties;
 import com.x10.auction_house.market.config.MarketProperties.DiscoveryProperties;
 import com.x10.auction_house.market.domain.DiscoveredHouse;

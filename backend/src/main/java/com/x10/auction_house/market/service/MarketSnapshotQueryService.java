@@ -2,16 +2,13 @@ package com.x10.auction_house.market.service;
 
 import com.x10.auction_house.market.api.MarketQueryException;
 import com.x10.auction_house.market.api.MarketSnapshotResponse;
-import com.x10.auction_house.market.domain.FreshnessClassifier.Classification;
 import com.x10.auction_house.market.domain.Region;
 import com.x10.auction_house.market.domain.NormalizedAuction;
 import com.x10.auction_house.market.domain.NormalizedCommodity;
 import com.x10.auction_house.market.persistence.AuctionRowEntity;
 import com.x10.auction_house.market.persistence.CommodityRowEntity;
-import com.x10.auction_house.market.persistence.MarketSnapshotEntity;
 import com.x10.auction_house.market.persistence.MarketSnapshotRepository;
 import java.time.Instant;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
