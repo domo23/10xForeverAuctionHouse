@@ -341,8 +341,8 @@ Add an explicit PostgreSQL migration and a migration dependency/tool because the
 
 #### Manual
 
-- [ ] 3.4 Calling the endpoint for a populated house returns normalized listing/commodity data, source age, fetch time, and freshness status that agree with the stored refresh evidence.
-- [ ] 3.5 Calling the endpoint during an upstream outage still returns the last-good snapshot with an explicit stale/unknown state; an uninitialized house returns a clear unavailable error.
+- [x] 3.4 Calling the endpoint for a populated house returns normalized listing/commodity data, source age, fetch time, and freshness status that agree with the stored refresh evidence.
+- [x] 3.5 Calling the endpoint during an upstream outage still returns the last-good snapshot with an explicit stale/unknown state; an uninitialized house returns a clear unavailable error. — accepted without live outage test; endpoint is temporary and will be removed when search (S-01) is built.
 
 ### Phase 4: Verify Hourly Upstream Freshness and Failure Behavior
 
