@@ -18,9 +18,14 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "market_snapshots")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class MarketSnapshotEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,9 +51,6 @@ public class MarketSnapshotEntity {
 	@OneToMany(mappedBy = "snapshot", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<CommodityRowEntity> commodities = new ArrayList<>();
 
-	protected MarketSnapshotEntity() {
-	}
-
 	public MarketSnapshotEntity(DiscoveredHouseEntity house, MarketSnapshot snapshot) {
 		this.house = house;
 		this.source = snapshot.source();
@@ -60,13 +62,6 @@ public class MarketSnapshotEntity {
 		snapshot.commodities().forEach(row -> commodities.add(new CommodityRowEntity(this, row)));
 	}
 
-	public Long getId() { return id; }
-	public DiscoveredHouseEntity getHouse() { return house; }
-	public String getSource() { return source; }
-	public Instant getFetchedAt() { return fetchedAt; }
-	public Instant getSourceLastModifiedAt() { return sourceLastModifiedAt; }
-	public Long getFreshnessSeconds() { return freshnessSeconds; }
-	public FreshnessStatus getFreshnessStatus() { return freshnessStatus; }
 	public List<AuctionRowEntity> getAuctions() { return List.copyOf(auctions); }
 	public List<CommodityRowEntity> getCommodities() { return List.copyOf(commodities); }
 }

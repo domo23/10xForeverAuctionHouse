@@ -12,19 +12,16 @@ import com.x10.auction_house.market.persistence.MarketSnapshotEntity;
 import com.x10.auction_house.market.persistence.MarketSnapshotRepository;
 import java.time.Instant;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class MarketSnapshotQueryService {
 	private final MarketSnapshotRepository snapshotRepository;
 	private final RefreshStateService refreshState;
-
-	public MarketSnapshotQueryService(MarketSnapshotRepository snapshotRepository, RefreshStateService refreshState) {
-		this.snapshotRepository = snapshotRepository;
-		this.refreshState = refreshState;
-	}
 
 	@Transactional(readOnly = true)
 	public MarketSnapshotResponse getSnapshot(Region region, long rulesetId, long houseId) {

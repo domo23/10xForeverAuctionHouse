@@ -4,6 +4,7 @@ import com.x10.auction_house.market.domain.Region;
 import com.x10.auction_house.market.service.MarketSnapshotQueryService;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,12 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @Validated
+@RequiredArgsConstructor
 public class MarketSnapshotController {
 	private final MarketSnapshotQueryService queryService;
-
-	public MarketSnapshotController(MarketSnapshotQueryService queryService) {
-		this.queryService = queryService;
-	}
 
 	@GetMapping("/api/market/snapshots")
 	public ResponseEntity<MarketSnapshotResponse> getSnapshot(

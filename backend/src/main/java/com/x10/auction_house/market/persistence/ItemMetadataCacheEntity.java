@@ -14,12 +14,15 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "item_metadata_cache", uniqueConstraints = @UniqueConstraint(
 		name = "uq_item_metadata_cache", columnNames = {"region", "item_id"}))
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ItemMetadataCacheEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,9 +47,6 @@ public class ItemMetadataCacheEntity {
 	private String itemUrl;
 	@Column(name = "fetched_at", nullable = false)
 	private Instant fetchedAt;
-
-	protected ItemMetadataCacheEntity() {
-	}
 
 	public ItemMetadataCacheEntity(UmbralItemMetadata metadata, Instant fetchedAt) {
 		this.region = metadata.key().region().value();

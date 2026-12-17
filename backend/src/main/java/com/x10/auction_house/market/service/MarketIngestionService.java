@@ -6,29 +6,20 @@ import com.x10.auction_house.market.provider.blizzard.BlizzardAuctionProvider;
 import com.x10.auction_house.market.provider.blizzard.BlizzardDiscovery;
 import com.x10.auction_house.market.provider.blizzard.BlizzardFetchResult;
 import java.time.Instant;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class MarketIngestionService {
-	private static final Logger log = LoggerFactory.getLogger(MarketIngestionService.class);
-
 	private final BlizzardAuctionProvider provider;
 	private final MarketSnapshotPersistenceService persistence;
 	private final RefreshStateService refreshState;
-
-	public MarketIngestionService(
-			BlizzardAuctionProvider provider,
-			MarketSnapshotPersistenceService persistence,
-			RefreshStateService refreshState) {
-		this.provider = provider;
-		this.persistence = persistence;
-		this.refreshState = refreshState;
-	}
 
 	@EventListener(ApplicationReadyEvent.class)
 	public void refreshOnStartup() {

@@ -22,28 +22,17 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class MarketSnapshotPersistenceService {
 	private final DiscoveredHouseRepository houseRepository;
 	private final MarketSnapshotRepository snapshotRepository;
 	private final RefreshAttemptRepository attemptRepository;
 	private final RefreshStateService refreshState;
 	private final MarketOperationalState operationalState;
-
-	public MarketSnapshotPersistenceService(
-			DiscoveredHouseRepository houseRepository,
-			MarketSnapshotRepository snapshotRepository,
-			RefreshAttemptRepository attemptRepository,
-			RefreshStateService refreshState,
-			MarketOperationalState operationalState) {
-		this.houseRepository = houseRepository;
-		this.snapshotRepository = snapshotRepository;
-		this.attemptRepository = attemptRepository;
-		this.refreshState = refreshState;
-		this.operationalState = operationalState;
-	}
 
 	@Transactional
 	public DiscoveredHouseEntity upsertHouse(DiscoveredHouse house) {

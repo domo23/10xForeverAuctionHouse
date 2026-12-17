@@ -12,10 +12,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "discovered_houses", uniqueConstraints = @UniqueConstraint(
 		name = "uq_discovered_house", columnNames = {"region", "ruleset_id", "house_id"}))
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DiscoveredHouseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,9 +50,6 @@ public class DiscoveredHouseEntity {
 	@Column(name = "last_read_at")
 	private Instant lastReadAt;
 
-	protected DiscoveredHouseEntity() {
-	}
-
 	public DiscoveredHouseEntity(DiscoveredHouse house) {
 		this.region = house.region();
 		this.rulesetId = house.rulesetId();
@@ -55,19 +57,6 @@ public class DiscoveredHouseEntity {
 		this.houseId = house.houseId();
 		this.houseName = house.houseName();
 	}
-
-	public Long getId() { return id; }
-	public Region getRegion() { return region; }
-	public long getRulesetId() { return rulesetId; }
-	public String getRulesetName() { return rulesetName; }
-	public long getHouseId() { return houseId; }
-	public String getHouseName() { return houseName; }
-	public String getEtag() { return etag; }
-	public String getLastModifiedHeader() { return lastModifiedHeader; }
-	public String getCommodityEtag() { return commodityEtag; }
-	public String getCommodityLastModifiedHeader() { return commodityLastModifiedHeader; }
-	public Instant getSourceLastModifiedAt() { return sourceLastModifiedAt; }
-	public Instant getLastReadAt() { return lastReadAt; }
 
 	public void update(DiscoveredHouse house) {
 		this.region = house.region();

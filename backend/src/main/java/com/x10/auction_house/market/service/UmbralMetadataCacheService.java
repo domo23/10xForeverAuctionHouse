@@ -14,22 +14,15 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class UmbralMetadataCacheService {
 	private final UmbralMetadataProvider provider;
 	private final ItemMetadataCacheRepository itemRepository;
 	private final ItemVariantMetadataCacheRepository variantRepository;
-
-	public UmbralMetadataCacheService(
-			UmbralMetadataProvider provider,
-			ItemMetadataCacheRepository itemRepository,
-			ItemVariantMetadataCacheRepository variantRepository) {
-		this.provider = provider;
-		this.itemRepository = itemRepository;
-		this.variantRepository = variantRepository;
-	}
 
 	@Transactional
 	public UmbralItemMetadata item(UmbralItemKey key) {

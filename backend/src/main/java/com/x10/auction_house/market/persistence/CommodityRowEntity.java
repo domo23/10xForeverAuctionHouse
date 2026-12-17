@@ -10,13 +10,20 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "commodity_rows")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class CommodityRowEntity {
+	@Getter(AccessLevel.NONE)
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
+	@Getter(AccessLevel.NONE)
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "snapshot_id", nullable = false)
 	private MarketSnapshotEntity snapshot;
@@ -31,9 +38,6 @@ public class CommodityRowEntity {
 	@Column(name = "time_left")
 	private String timeLeft;
 
-	protected CommodityRowEntity() {
-	}
-
 	CommodityRowEntity(MarketSnapshotEntity snapshot, NormalizedCommodity row) {
 		this.snapshot = snapshot;
 		this.auctionId = row.auctionId();
@@ -42,10 +46,4 @@ public class CommodityRowEntity {
 		this.unitPriceCopper = row.unitPriceCopper();
 		this.timeLeft = row.timeLeft();
 	}
-
-	public long getAuctionId() { return auctionId; }
-	public long getItemId() { return itemId; }
-	public long getQuantity() { return quantity; }
-	public long getUnitPriceCopper() { return unitPriceCopper; }
-	public String getTimeLeft() { return timeLeft; }
 }

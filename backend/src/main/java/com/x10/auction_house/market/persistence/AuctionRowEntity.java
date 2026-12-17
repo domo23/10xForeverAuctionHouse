@@ -11,15 +11,22 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "auction_rows")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AuctionRowEntity {
+	@Getter(AccessLevel.NONE)
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
+	@Getter(AccessLevel.NONE)
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "snapshot_id", nullable = false)
 	private MarketSnapshotEntity snapshot;
@@ -41,9 +48,6 @@ public class AuctionRowEntity {
 	@Column(name = "bonus_lists", nullable = false, columnDefinition = "jsonb")
 	private List<Long> bonusLists;
 
-	protected AuctionRowEntity() {
-	}
-
 	AuctionRowEntity(MarketSnapshotEntity snapshot, NormalizedAuction row) {
 		this.snapshot = snapshot;
 		this.auctionId = row.auctionId();
@@ -56,12 +60,5 @@ public class AuctionRowEntity {
 		this.bonusLists = row.bonusLists();
 	}
 
-	public long getAuctionId() { return auctionId; }
-	public long getItemId() { return itemId; }
-	public String getVariantKey() { return variantKey; }
-	public long getQuantity() { return quantity; }
-	public Long getBuyoutCopper() { return buyoutCopper; }
-	public Long getBidCopper() { return bidCopper; }
-	public String getTimeLeft() { return timeLeft; }
 	public List<Long> getBonusLists() { return bonusLists == null ? List.of() : List.copyOf(bonusLists); }
 }

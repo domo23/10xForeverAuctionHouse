@@ -11,9 +11,13 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "refresh_attempts")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class RefreshAttemptEntity {
 	private static final int MAX_ERROR_MESSAGE = 200;
 
@@ -27,6 +31,7 @@ public class RefreshAttemptEntity {
 	private Instant startedAt;
 	@Column(name = "completed_at")
 	private Instant completedAt;
+	@Getter(AccessLevel.PACKAGE)
 	@Column(nullable = false, length = 32)
 	private String outcome;
 	@Column(name = "provider_status")
@@ -37,9 +42,6 @@ public class RefreshAttemptEntity {
 	private String errorCode;
 	@Column(name = "error_message")
 	private String errorMessage;
-
-	protected RefreshAttemptEntity() {
-	}
 
 	public RefreshAttemptEntity(DiscoveredHouseEntity house, Instant startedAt) {
 		this.house = house;
@@ -60,9 +62,5 @@ public class RefreshAttemptEntity {
 
 	private static String truncate(String message) {
 		return message == null || message.length() <= MAX_ERROR_MESSAGE ? message : message.substring(0, MAX_ERROR_MESSAGE);
-	}
-
-	String getOutcome() {
-		return outcome;
 	}
 }
