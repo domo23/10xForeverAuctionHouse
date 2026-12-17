@@ -7,8 +7,6 @@ import com.x10.auction_house.market.provider.blizzard.BlizzardFetchResult;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -20,13 +18,8 @@ public class MarketIngestionService {
 	private final MarketSnapshotPersistenceService persistence;
 	private final RefreshStateService refreshState;
 
-	@EventListener(ApplicationReadyEvent.class)
-	public void refreshOnStartup() {
-		log.debug("Application ready - running initial market refresh");
-		refreshAllHouses();
-	}
-
-	@Scheduled(fixedDelayString = "${market.polling.probe-interval-ms:60000}")
+	@Scheduled(fixedDelayString = "${market.polling.probe-interval-ms:60000}",
+			initialDelayString = "${market.polling.initial-delay-ms:300000}")
 	public synchronized void refreshAllHouses() {
 		log.debug("Market refresh triggered");
 		BlizzardDiscovery discovery;
