@@ -11,6 +11,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    environment: prod
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -35,6 +36,8 @@ jobs:
       - uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Validate Fly configuration
         run: flyctl config validate
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       - name: Build deployment image
         run: docker build --target backend --tag 10x-auction-house-check .
 
