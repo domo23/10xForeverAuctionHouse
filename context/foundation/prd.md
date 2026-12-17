@@ -31,7 +31,7 @@ WoW Forever player who trades on the auction house (scope: guild/traders). The a
 
 ### Primary
 - First flow works end to end: user opens the site, sees the auction house dashboard (search bar at top, simple market analysis), searches for items or selects categories, signs in, and creates a watchlist after searching an item.
-- Market data shown is no more than 1 minute stale.
+- Market data reflects Blizzard's approximately hourly refresh cadence; the application does not promise fresher data than the upstream source provides.
 - User can filter equipment items by statistics and enchants.
 - User can sign in and create a watchlist of desired items.
 - User receives live notification when a watchlisted item: occurs in the market; price drops below a given threshold; price rises above a given threshold; stock drops below a given quantity.
@@ -41,7 +41,7 @@ WoW Forever player who trades on the auction house (scope: guild/traders). The a
 - User can act on market changes quickly: 90% of valid watchlist notifications are delivered within 2 minutes of the data refresh.
 
 ### Guardrails
-- Market data must be relatively fresh (target: no more than 1 minute stale).
+- Market data freshness is bounded by Blizzard's approximately hourly publication cadence; freshness is measured from the upstream snapshot rather than from the application's fetch time.
 
 ## User Stories
 
@@ -49,7 +49,7 @@ WoW Forever player who trades on the auction house (scope: guild/traders). The a
 
 - **Given** a visitor on the auction house dashboard
 - **When** they type an item name in the search bar or select a category
-- **Then** they see matching items with current market data no more than 1 minute old and simple market analysis
+- **Then** they see matching items with market data from the latest available Blizzard refresh and simple market analysis
 
 ### US-02: Visitor filters equipment by stats and enchants
 
@@ -98,11 +98,11 @@ WoW Forever player who trades on the auction house (scope: guild/traders). The a
 - FR-010: Logged-in user receives a live notification when a watched item's price rises above a threshold. Priority: must-have
   > Socrates: No counter-argument; it stands as written.
 - FR-011: Logged-in user receives a live notification when a watched item's stock drops below a given quantity. Priority: must-have
-  > Socrates: Counter-argument considered: "stock-drop needs reliable per-item quantity tracking every minute." Resolution: kept as written; tracking reliability is an open question.
+  > Socrates: Counter-argument considered: "stock-drop needs reliable per-item quantity tracking at a minute-level cadence." Resolution: removed the minute-level cadence assumption; tracking is evaluated on each available Blizzard refresh.
 
 ## Non-Functional Requirements
 
-- Market data shown to the user is no more than 1 minute stale.
+- Market data shown to the user comes from the latest available Blizzard refresh, which is approximately hourly.
 - A watched-item event reaches the user live in less than 10 seconds.
 
 ## Business Logic
@@ -133,6 +133,6 @@ Sign-in with an existing third-party account for the MVP. Flat user model — al
 2. **"Stocked enough" threshold** — compare current stock with historical average stock; threshold not pinned. The 2x demand factor is an example, not fixed. Owner: user.
 3. **Acceptance criteria for US-01..US-05** — notification thresholds and the definition of "favorable" still to be refined. Owner: user.
 4. **Are item stats/enchants exposed by the game data source?** — Owner: user. Affects FR-003.
-5. **Is reliable per-item quantity tracking each minute feasible?** — Owner: user. Affects FR-011.
+5. **Is reliable per-item quantity tracking on each hourly Blizzard refresh feasible?** — Owner: user. Affects FR-011.
 6. **target_scale.qps** — not captured during shaping. Owner: user.
 7. **target_scale.data_volume** — not captured during shaping. Owner: user.

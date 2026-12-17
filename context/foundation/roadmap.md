@@ -3,7 +3,7 @@ project: 10xForeverAuctionHouse
 version: 1
 status: draft
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-17
 prd_version: 1
 main_goal: speed
 top_blocker: external
@@ -22,14 +22,14 @@ milestone_status: open
 
 **M-1: First watchlist flow** — Status: open
 
-- **Intent:** Prove the shortest complete path from public auction-house discovery to a signed-in user's watchlist, while preserving the freshness and notification constraints that make the product useful.
+- **Intent:** Prove the shortest complete path from public auction-house discovery to a signed-in user's watchlist, while respecting Blizzard's hourly market-data refresh and the notification constraints that make the product useful.
 - **Source materials:** `context/foundation/prd.md` (v1)
 - **Done when:** every F-NN and S-NN below is `done`.
 - **Scope anchors:** FR-001–FR-011, US-01–US-05
 
 ## Vision recap
 
-Players can already browse WoW Forever auction-house data outside the game, but current tools lack advanced filtering and notifications. This product aims to make item discovery more useful by combining fresh market data, basic price/stock analysis, personal watchlists, and live alerts when watched items change.
+Players can already browse WoW Forever auction-house data outside the game, but current tools lack advanced filtering and notifications. This product aims to make item discovery more useful by combining the latest approximately hourly Blizzard market refresh, basic price/stock analysis, personal watchlists, and live alerts when watched items change.
 
 ## North star
 
@@ -41,10 +41,11 @@ Players can already browse WoW Forever auction-house data outside the game, but 
 
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | establish-market-data-freshness | (foundation) establish a minimal market-data path with freshness verification | — | Non-Functional Requirements (freshness), FR-001 | blocked |
+| F-01 | establish-market-data-freshness | (foundation) establish a minimal market-data path with hourly upstream-refresh verification | — | Non-Functional Requirements (freshness), FR-001 | in-progress |
 | F-02 | establish-authenticated-identity | (foundation) establish the minimal authenticated identity contract needed for personal watchlists | — | Access Control, FR-005 | ready |
 | F-03 | verify-live-notification-delivery | (foundation) establish a verifiable in-browser event-delivery path for watched-item alerts | — | Non-Functional Requirements (live delivery), FR-008–FR-011 | ready |
-| S-01 | browse-and-search-market | browse, search, and select auction-house items with fresh basic market data | F-01 | US-01, FR-001, FR-002 | proposed |
+| S-07 | enrich-market-items-with-metadata | see item names, categories, variants, and Umbral attribution joined onto market rows | F-01 | US-01, FR-002, FR-003 | proposed |
+| S-01 | browse-and-search-market | browse, search, and select auction-house items with fresh basic market data | F-01, S-07 | US-01, FR-001, FR-002 | proposed |
 | S-02 | filter-equipment-by-properties | filter equipment by statistics and enchants | S-01 | US-02, FR-003 | proposed |
 | S-03 | inspect-item-market-statistics | inspect an item's stock, demand, prices, sell rate, and favorable/unfavorable status | S-01 | US-03, FR-004 | proposed |
 | S-04 | create-item-watchlist | sign in and add a searched item to a personal watchlist | S-01, F-02 | US-04, FR-005, FR-006 | proposed |
@@ -57,7 +58,7 @@ Navigation aid — groups items that share a prerequisite chain. Canonical order
 
 | Stream | Theme | Chain | Note |
 | --- | --- | --- | --- |
-| A | Market discovery | `F-01` → `S-01` → `S-02` | Keeps the data-source risk close to the first user-visible search path. |
+| A | Market discovery | `F-01` → `S-07` → `S-01` → `S-02` | Keeps the data-source risk close to the first user-visible search path; `S-07` joins Blizzard rows with Umbral metadata so search by name and category is possible. |
 | B | Item analysis | `S-03` | Joins the market-discovery stream at `S-01`; basic analysis remains intentionally narrow. |
 | C | Watchlist workflow | `F-02` → `S-04` → `S-05` | Advances the north star as soon as public discovery and identity are available. |
 | D | Live alerts | `F-03` → `S-06` | Joins the watchlist stream at `S-05`; delivery latency is verified separately. |
@@ -77,18 +78,18 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 
 ### F-01: Establish market-data freshness
 
-- **Outcome:** (foundation) establish the smallest market-data contract and freshness verification needed for user-facing discovery.
+- **Outcome:** (foundation) establish the smallest market-data contract and hourly upstream-refresh verification needed for user-facing discovery.
 - **Change ID:** establish-market-data-freshness
 - **PRD refs:** Non-Functional Requirements (freshness), FR-001
-- **Unlocks:** S-01, S-02, S-03, and the freshness verification path for S-04.
+- **Unlocks:** S-07, S-01, S-02, S-03, and the freshness verification path for S-04.
 - **Prerequisites:** —
 - **Parallel with:** F-02, F-03
-- **Blockers:** External confirmation of a viable game market-data source.
+- **Blockers:** —
 - **Unknowns:**
-  - Which authoritative data source exposes the required item, market, and freshness fields? — Owner: user. Block: yes.
-  - Is reliable per-item quantity tracking at the required cadence feasible? — Owner: user. Block: yes for S-06.
-- **Risk:** This is first because every user-facing flow depends on fresh market data, and an unavailable source would invalidate the planned path.
-- **Status:** blocked
+  - How should upstream cache headers and missing freshness timestamps be represented in the application? — Owner: team. Block: no.
+- **Risk:** Blizzard auction endpoints are verified and expose listing quantities and prices, but observed cache headers can outlive the hourly publication cadence; the adapter must retain upstream metadata and distinguish source age from fetch age.
+- **Note:** The Umbral adapter and `UmbralMetadataCacheService` are delivered here but intentionally not wired into the market response (impl-review F5); joining is owned by S-07.
+- **Status:** in-progress
 
 ### F-02: Establish authenticated identity
 
@@ -118,16 +119,30 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 
 ## Slices
 
+### S-07: Enrich market items with metadata
+
+- **Outcome:** market rows are joined with cached Umbral item metadata (name, category, variants/bonus properties), with unresolved IDs preserved and the required Umbral attribution and item link attached, so downstream slices can search by name and category.
+- **Change ID:** enrich-market-items-with-metadata
+- **PRD refs:** US-01, FR-002, FR-003
+- **Prerequisites:** F-01
+- **Parallel with:** F-02, F-03
+- **Blockers:** —
+- **Unknowns:**
+  - What category taxonomy does Umbral expose, and is a bulk/provider-supported path available for the item volume? — Owner: team. Block: no.
+  - What expiry/retry policy applies to cached unresolved metadata (currently cached with no TTL)? — Owner: team. Block: no.
+- **Risk:** The existing `UmbralMetadataCacheService` is unwired, performs one provider call per key, and caches failures indefinitely; it must be made bulk-friendly and refreshable without discarding market rows when metadata fails or Umbral rate limits apply.
+- **Status:** proposed
+
 ### S-01: Browse and search the market
 
-- **Outcome:** user can browse auction-house items, search by name, select a category, and see fresh basic market data.
+- **Outcome:** user can browse auction-house items (with names and categories from S-07), search by name, select a category, and see fresh basic market data.
 - **Change ID:** browse-and-search-market
 - **PRD refs:** US-01, FR-001, FR-002, Non-Functional Requirements (freshness)
-- **Prerequisites:** F-01
+- **Prerequisites:** F-01, S-07
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - What category taxonomy is available from the selected data source? — Owner: user. Block: no.
+  - What category taxonomy is available from the selected data source? — Owner: user. Block: no. (Item-metadata join is delivered by S-07.)
 - **Risk:** This is the first public vertical slice, but it cannot be planned responsibly until the external data path is confirmed.
 - **Status:** proposed
 
@@ -140,7 +155,7 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 - **Parallel with:** S-03, S-04
 - **Blockers:** —
 - **Unknowns:**
-  - Are the required equipment statistics and enchants exposed consistently by the selected data source? — Owner: user. Block: yes.
+  - Are the required equipment statistics and enchants exposed consistently by the selected data source (Umbral variant/tooltip data joined in S-07)? — Owner: user. Block: yes.
 - **Risk:** This slice is valuable only if the external data contains the requested properties; otherwise planning would invent a filter contract.
 - **Status:** proposed
 
@@ -200,11 +215,12 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 
 | Roadmap ID | Change ID | Suggested issue title | Ready for `/10x-plan` | Notes |
 | --- | --- | --- | --- | --- |
-| F-01 | establish-market-data-freshness | Establish market-data freshness path | no | Resolve the external data-source blocker first. |
+| F-01 | establish-market-data-freshness | Establish market-data freshness path | yes | Implemented and impl-reviewed; Umbral cache service intentionally left unwired for S-07. |
 | F-02 | establish-authenticated-identity | Establish authenticated identity for watchlists | yes | Run `/10x-plan establish-authenticated-identity`. |
 | F-03 | verify-live-notification-delivery | Verify live notification delivery | yes | Run `/10x-plan verify-live-notification-delivery`. |
-| S-01 | browse-and-search-market | Build the public market browse and search flow | no | Depends on F-01. |
-| S-02 | filter-equipment-by-properties | Add equipment stat and enchant filters | no | Depends on S-01 and data availability. |
+| S-07 | enrich-market-items-with-metadata | Join market rows with Umbral item metadata | yes | Depends only on F-01 (implemented); run `/10x-new-plan enrich-market-items-with-metadata`. |
+| S-01 | browse-and-search-market | Build the public market browse and search flow | no | Depends on F-01 and S-07. |
+| S-02 | filter-equipment-by-properties | Add equipment stat and enchant filters | no | Depends on S-01 (and S-07 metadata) and data availability. |
 | S-03 | inspect-item-market-statistics | Add item market statistics | no | Depends on S-01 and a chosen business rule. |
 | S-04 | create-item-watchlist | Add sign-in and personal item watchlists | no | North star; depends on S-01 and F-02. |
 | S-05 | configure-watch-thresholds | Add watched-item price and stock thresholds | no | Depends on S-04 and threshold decisions. |
@@ -216,9 +232,8 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 2. **"Stocked enough" threshold** — define the comparison with historical average stock and the demand threshold. Owner: user. Block: S-03.
 3. **Acceptance criteria for US-01..US-05** — refine notification thresholds and the definition of favorable. Owner: user. Block: S-03, S-05, S-06.
 4. **Are item stats/enchants exposed by the game data source?** — Owner: user. Block: S-02.
-5. **Is reliable per-item quantity tracking each minute feasible?** — Owner: user. Block: F-01, S-06.
-6. **target_scale.qps** — capture the expected request rate. Owner: user. Block: roadmap-wide.
-7. **target_scale.data_volume** — capture the expected stored market-data volume. Owner: user. Block: roadmap-wide.
+5. **target_scale.qps** — capture the expected request rate. Owner: user. Block: roadmap-wide.
+6. **target_scale.data_volume** — capture the expected stored market-data volume. Owner: user. Block: roadmap-wide.
 
 ## Parked
 

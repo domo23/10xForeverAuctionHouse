@@ -1,0 +1,64 @@
+package com.x10.auction_house.market.service;
+
+import com.x10.auction_house.market.provider.umbral.UmbralItemKey;
+import com.x10.auction_house.market.provider.umbral.UmbralItemMetadata;
+import com.x10.auction_house.market.provider.umbral.UmbralMetadataProvider;
+import com.x10.auction_house.market.provider.umbral.UmbralVariantKey;
+import com.x10.auction_house.market.provider.umbral.UmbralVariantMetadata;
+import com.x10.auction_house.market.persistence.ItemMetadataCacheEntity;
+import com.x10.auction_house.market.persistence.ItemMetadataCacheRepository;
+import com.x10.auction_house.market.persistence.ItemVariantMetadataCacheEntity;
+import com.x10.auction_house.market.persistence.ItemVariantMetadataCacheRepository;
+import jakarta.transaction.Transactional;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class UmbralMetadataCacheService {
+	private final UmbralMetadataProvider provider;
+	private final ItemMetadataCacheRepository itemRepository;
+	private final ItemVariantMetadataCacheRepository variantRepository;
+
+	@Transactional
+	public UmbralItemMetadata item(UmbralItemKey key) {
+		return itemRepository.findByRegionAndItemId(key.region().value(), key.itemId())
+				.map(ItemMetadataCacheEntity::toMetadata)
+				.orElseGet(() -> cacheItem(key));
+	}
+
+	@Transactional
+	public UmbralVariantMetadata variant(UmbralVariantKey key) {
+		return variantRepository.findByRegionAndItemIdAndBonusKey(key.region().value(), key.itemId(), key.bonusKey())
+				.map(ItemVariantMetadataCacheEntity::toMetadata)
+				.orElseGet(() -> cacheVariant(key));
+	}
+
+	public Map<UmbralItemKey, UmbralItemMetadata> items(Collection<UmbralItemKey> keys) {
+		var result = new LinkedHashMap<UmbralItemKey, UmbralItemMetadata>();
+		keys.stream().distinct().forEach(key -> result.put(key, item(key)));
+		return result;
+	}
+
+	public Map<UmbralVariantKey, UmbralVariantMetadata> variants(Collection<UmbralVariantKey> keys) {
+		var result = new LinkedHashMap<UmbralVariantKey, UmbralVariantMetadata>();
+		keys.stream().distinct().forEach(key -> result.put(key, variant(key)));
+		return result;
+	}
+
+	private UmbralItemMetadata cacheItem(UmbralItemKey key) {
+		var metadata = provider.item(key);
+		itemRepository.save(new ItemMetadataCacheEntity(metadata, Instant.now()));
+		return metadata;
+	}
+
+	private UmbralVariantMetadata cacheVariant(UmbralVariantKey key) {
+		var metadata = provider.variant(key);
+		variantRepository.save(new ItemVariantMetadataCacheEntity(metadata, Instant.now()));
+		return metadata;
+	}
+}

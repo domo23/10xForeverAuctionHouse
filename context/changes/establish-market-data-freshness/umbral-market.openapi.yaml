@@ -1,0 +1,561 @@
+openapi: 3.1.0
+info:
+  title: Umbral Market WoW Forever API
+  version: '1'
+  summary: Read-only WoW Forever market, item, tooltip, and history API
+  description: |
+    Subset of the published Umbral Market API required for market discovery,
+    item descriptions, bonus variants, and basic history.
+
+    The API is free, requires no key, is GET-only, and returns JSON.
+    Prices are copper per unit.
+
+    Attribution is mandatory wherever prices are shown:
+    "Data by Umbral Market" linking to https://umbralmarket.com/forever.
+    Item names must link to https://umbralmarket.com/forever/item/{id}.
+
+    Be gentle: one request per house per hour is enough. The provider documents
+    a limit of 200 requests per minute per IP address and endpoint. Send a
+    User-Agent that names the consuming tool. Do not sell or republish this
+    data as an independent price feed or API.
+  license:
+    name: Free with attribution
+    url: https://umbralmarket.com/forever/developers#terms
+externalDocs:
+  description: Published Umbral Market API documentation
+  url: https://umbralmarket.com/forever/developers.txt
+servers:
+  - url: https://umbralmarket.com
+    description: Umbral Market
+x-attribution:
+  required: true
+  text: Data by Umbral Market
+  url: https://umbralmarket.com/forever
+  itemUrl: https://umbralmarket.com/forever/item/{id}
+  terms: https://umbralmarket.com/forever/developers#terms
+tags:
+  - name: Houses
+  - name: Items
+  - name: History
+paths:
+  /api/forever/v1/houses:
+    get:
+      tags: [Houses]
+      operationId: getHouses
+      summary: List auction houses for a region
+      parameters:
+        - $ref: '#/components/parameters/Region'
+      responses:
+        '200':
+          description: Realm types, house IDs, listing counts, and provider timestamps.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HousesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/forever/v1/items:
+    get:
+      tags: [Items]
+      operationId: getHouseItems
+      summary: Get every item and variant in one auction house
+      description: |
+        Preferred bulk endpoint. Use this instead of calling /item/{id} repeatedly.
+        The rows are compact arrays whose columns are named by the fields property.
+      parameters:
+        - $ref: '#/components/parameters/Region'
+        - $ref: '#/components/parameters/Set'
+        - $ref: '#/components/parameters/Faction'
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Latest house scan with item and variant prices.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseItemsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/forever/v1/item/{id}:
+    get:
+      tags: [Items]
+      operationId: getItem
+      summary: Get item metadata, variants, and prices
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+        - $ref: '#/components/parameters/Region'
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Item metadata and one price row per house and variant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/forever/v1/search:
+    get:
+      tags: [Items]
+      operationId: searchItems
+      summary: Find item IDs by name or ID
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Item name, part of a name, or item ID.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+        - name: limit
+          in: query
+          description: Maximum number of hits.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Matching items ordered by the provider's relevance rules.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/forever/v1/item/{id}/tooltip:
+    get:
+      tags: [Items]
+      operationId: getItemTooltip
+      summary: Get the rendered item tooltip
+      description: |
+        Use bkey to resolve a bonus-list variant. The provider may mark computed
+        or estimated stats in notes.
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+        - $ref: '#/components/parameters/RegionOptional'
+        - $ref: '#/components/parameters/HouseOptional'
+        - $ref: '#/components/parameters/Locale'
+        - $ref: '#/components/parameters/BonusKey'
+      responses:
+        '200':
+          description: Tooltip lines and optional house price.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TooltipResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/forever/v1/history/{id}:
+    get:
+      tags: [History]
+      operationId: getItemHistory
+      summary: Get one item's history in one house
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+        - $ref: '#/components/parameters/Region'
+        - $ref: '#/components/parameters/HouseRequired'
+        - $ref: '#/components/parameters/Period'
+        - $ref: '#/components/parameters/BonusKey'
+      responses:
+        '200':
+          description: Hourly or daily history points.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemHistoryResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/forever/v1/history:
+    get:
+      tags: [History]
+      operationId: getHouseHistory
+      summary: Get daily history for every item in one house
+      parameters:
+        - $ref: '#/components/parameters/Region'
+        - $ref: '#/components/parameters/HouseRequired'
+      responses:
+        '200':
+          description: Compact daily history for the selected house.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseHistoryResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+components:
+  parameters:
+    Region:
+      name: region
+      in: query
+      description: Provider region.
+      schema:
+        type: string
+        enum: [eu, us]
+        default: eu
+    RegionOptional:
+      $ref: '#/components/parameters/Region'
+    Set:
+      name: set
+      in: query
+      description: Realm type from the houses response.
+      schema:
+        type: string
+        enum: [A, B, C, D, E]
+        default: B
+    Faction:
+      name: faction
+      in: query
+      description: Auction-house faction; neutral is Blackwater.
+      schema:
+        type: string
+        enum: [alliance, horde, neutral]
+        default: alliance
+    Locale:
+      name: loc
+      in: query
+      description: Optional localized item or tooltip text.
+      schema:
+        type: string
+        enum: [en, de]
+    ItemId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    HouseRequired:
+      name: house
+      in: query
+      required: true
+      description: House ID from the houses endpoint.
+      schema:
+        type: integer
+        minimum: 1
+    HouseOptional:
+      name: house
+      in: query
+      description: House ID; requires region when supplied.
+      schema:
+        type: integer
+        minimum: 1
+    BonusKey:
+      name: bkey
+      in: query
+      description: Bonus-list key for an item variant; omit or leave empty for the base item.
+      schema:
+        type: string
+    Period:
+      name: period
+      in: query
+      description: Hourly periods are 24h and 7d; 30d and all are daily.
+      schema:
+        type: string
+        enum: [24h, 7d, 30d, all]
+        default: 7d
+  schemas:
+    Attribution:
+      type: object
+      properties:
+        credit:
+          type: string
+        home:
+          type: string
+          format: uri
+        attribution:
+          type: string
+        terms:
+          type: string
+          format: uri
+      required: [credit, home, attribution, terms]
+    House:
+      type: object
+      properties:
+        alliance:
+          type: integer
+          nullable: true
+        horde:
+          type: integer
+          nullable: true
+        neutral:
+          type: integer
+          nullable: true
+      additionalProperties: false
+    HouseSet:
+      type: object
+      properties:
+        set:
+          type: string
+        label:
+          type: string
+        ruleset:
+          type: string
+        houses:
+          $ref: '#/components/schemas/House'
+        listings:
+          type: integer
+        n_items:
+          type: integer
+        empty:
+          type: boolean
+      required: [set, label, ruleset, houses]
+    HousesResponse:
+      allOf:
+        - $ref: '#/components/schemas/Attribution'
+        - type: object
+          properties:
+            region:
+              type: string
+              enum: [eu, us]
+            default_set:
+              type: string
+            sets:
+              type: array
+              items:
+                $ref: '#/components/schemas/HouseSet'
+            updated:
+              type: integer
+              description: Unix timestamp of Blizzard's latest publication.
+            scanned:
+              type: integer
+              description: Unix timestamp of the provider's read.
+          required: [region, sets, updated, scanned]
+    HouseItemsResponse:
+      allOf:
+        - $ref: '#/components/schemas/Attribution'
+        - type: object
+          properties:
+            region:
+              type: string
+              enum: [eu, us]
+            set:
+              type: string
+            faction:
+              type: string
+            fields:
+              type: array
+              items:
+                type: string
+            rows:
+              type: array
+              description: Compact rows in the order declared by fields.
+              items:
+                type: array
+                items: {}
+          required: [fields, rows]
+    ItemMetadata:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        q:
+          type: integer
+          minimum: 0
+          maximum: 7
+        ilvl:
+          type: integer
+        req:
+          type: integer
+        cls:
+          type: integer
+        sub:
+          type: integer
+        inv:
+          type: integer
+        icon:
+          type: string
+      required: [id, name]
+    ItemPrice:
+      type: object
+      properties:
+        set:
+          type: string
+        label:
+          type: string
+        faction:
+          type: string
+        house:
+          type: integer
+        bkey:
+          type: string
+        sfx:
+          type: string
+        ts:
+          type: integer
+        scanned:
+          type: integer
+        minp:
+          type: integer
+        mkt:
+          type: integer
+        med:
+          type: integer
+        qty:
+          type: integer
+        n:
+          type: integer
+      required: [house, bkey, sfx]
+    ItemResponse:
+      allOf:
+        - $ref: '#/components/schemas/Attribution'
+        - type: object
+          properties:
+            region:
+              type: string
+              enum: [eu, us]
+            item:
+              $ref: '#/components/schemas/ItemMetadata'
+            prices:
+              type: array
+              items:
+                $ref: '#/components/schemas/ItemPrice'
+            tsm:
+              type: object
+              nullable: true
+              additionalProperties: true
+            url:
+              type: string
+              format: uri
+          required: [item, prices]
+    SearchItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        q:
+          type: integer
+        url:
+          type: string
+          format: uri
+      required: [id, name]
+    SearchResponse:
+      allOf:
+        - $ref: '#/components/schemas/Attribution'
+        - type: object
+          properties:
+            q:
+              type: string
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/SearchItem'
+          required: [q, items]
+    TooltipLine:
+      type: object
+      properties:
+        t:
+          type: string
+        c:
+          type: string
+          description: Colour key such as y, g, gr, r, or b.
+        r:
+          type: string
+        k:
+          type: string
+          description: Semantic key such as sp, hr, money, desc, or set.
+        m:
+          type: integer
+      required: [t]
+    TooltipResponse:
+      allOf:
+        - $ref: '#/components/schemas/Attribution'
+        - type: object
+          properties:
+            name:
+              type: string
+            q:
+              type: integer
+            icon:
+              type: string
+            lines:
+              type: array
+              items:
+                $ref: '#/components/schemas/TooltipLine'
+            price:
+              type: object
+              nullable: true
+              additionalProperties: true
+            notes:
+              type: array
+              items:
+                type: string
+            url:
+              type: string
+              format: uri
+          required: [name, lines, notes]
+    ItemHistoryResponse:
+      allOf:
+        - $ref: '#/components/schemas/Attribution'
+        - type: object
+          properties:
+            fields:
+              type: array
+              items:
+                type: string
+                enum: [ts, minp, mkt, med, qty]
+            points:
+              type: array
+              items:
+                type: array
+                items: {}
+            res:
+              type: string
+              enum: [1h, 1d]
+            url:
+              type: string
+              format: uri
+          required: [fields, points, res]
+    HouseHistoryResponse:
+      allOf:
+        - $ref: '#/components/schemas/Attribution'
+        - type: object
+          properties:
+            days:
+              type: array
+              items:
+                type: integer
+            fields:
+              type: array
+              items:
+                type: string
+                enum: [minp, mkt, med, qty]
+            items:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: array
+                  items: {}
+          required: [days, fields, items]
+  responses:
+    BadRequest:
+      description: Missing or invalid parameter.
+    NotFound:
+      description: Unknown item or house.
+    RateLimited:
+      description: More than 200 requests per minute per IP and endpoint.
+      headers:
+        Retry-After:
+          schema:
+            type: integer

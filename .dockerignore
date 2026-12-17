@@ -6,4 +6,4 @@ context
 **/dist
 backend/target
 **/.DS_Store
-.env*
+local.env

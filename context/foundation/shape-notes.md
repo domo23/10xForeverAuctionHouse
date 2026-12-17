@@ -44,7 +44,7 @@ Login with a Google account (OAuth) for the MVP. Flat user model — all logged-
 
 ### Primary
 - First flow works end to end: user opens the site, sees the auction house dashboard (search bar at top, simple market analysis), searches for items or selects categories, logs in, and creates a watchlist after searching an item.
-- Market data shown is no more than 1 minute stale.
+- Market data reflects Blizzard's approximately hourly refresh cadence; the application does not promise fresher data than the upstream source provides.
 - User can filter equipment items by statistics and enchants.
 - User can log in (Google) and create a watchlist of desired items.
 - User receives live notification when a watchlisted item: occurs in the market; price drops below a given threshold; price rises above a given threshold; stock drops below a given quantity.
@@ -54,7 +54,7 @@ Login with a Google account (OAuth) for the MVP. Flat user model — all logged-
 - User can act on market changes quickly: 90% of valid watchlist notifications are delivered within 2 minutes of the data refresh.
 
 ### Guardrails
-- Market data must be relatively fresh (target: no more than 1 minute stale).
+- Market data freshness is bounded by Blizzard's approximately hourly publication cadence; freshness is measured from the upstream snapshot rather than from the application's fetch time.
 
 ## Timeline acknowledgment
 
@@ -88,7 +88,7 @@ Acknowledged on 2026-12-03: 4-week MVP requires sustained dedication; user accep
 - FR-010: Logged-in user receives a live notification when a watched item's price rises above a threshold. Priority: must-have
   > Socrates: No counter-argument; it stands as written.
 - FR-011: Logged-in user receives a live notification when a watched item's stock drops below a given quantity. Priority: must-have
-  > Socrates: Counter-argument considered: "stock-drop needs reliable per-item quantity tracking every minute." Resolution: kept as written; tracking reliability is an open question.
+  > Socrates: Counter-argument considered: "stock-drop needs reliable per-item quantity tracking at a minute-level cadence." Resolution: removed the minute-level cadence assumption; tracking is evaluated on each available Blizzard refresh.
 
 ## User Stories
 
@@ -96,7 +96,7 @@ Acknowledged on 2026-12-03: 4-week MVP requires sustained dedication; user accep
 
 - **Given** a visitor on the auction house dashboard
 - **When** they type an item name in the search bar or select a category
-- **Then** they see matching items with current market data no more than 1 minute old and simple market analysis
+- **Then** they see matching items with market data from the latest available Blizzard refresh and simple market analysis
 
 ### US-02: Visitor filters equipment by stats and enchants
 
@@ -132,7 +132,7 @@ The application collects market data and, based on history, decides what the dem
 
 ## Non-Functional Requirements
 
-- Market data shown to the user is no more than 1 minute stale.
+- Market data shown to the user comes from the latest available Blizzard refresh, which is approximately hourly.
 - A watched-item event reaches the user live in less than 10 seconds.
 
 ## Non-Goals
@@ -153,7 +153,7 @@ The application collects market data and, based on history, decides what the dem
 2. **"Demand" and "stocked enough" definitions** — Demand: average items bought per hour or per data fetch; high if e.g. 2x the average (example, threshold not fixed). "Stocked enough": compare current stock with historical average stock; threshold not pinned. Owner: user.
 3. **US-01 resolved** — US-01..US-05 added; acceptance criteria sub-bullets (e.g. notification thresholds, "favorable" definition) still to be refined. Owner: user.
 4. **Are item stats/enchants exposed by the game data source?** — Owner: user. Affects FR-003.
-5. **Is reliable per-item quantity tracking each minute feasible?** — Owner: user. Affects FR-011.
+5. **Is reliable per-item quantity tracking on each hourly Blizzard refresh feasible?** — Owner: user. Affects FR-011.
 6. **Business rule restated declaratively** — resolved; "demand" and "stocked enough" definitions remain open (see 2).
 
 ## Forward: tech-stack

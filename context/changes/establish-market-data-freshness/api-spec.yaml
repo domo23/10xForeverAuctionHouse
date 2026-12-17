@@ -1,0 +1,492 @@
+openapi: 3.1.0
+info:
+  title: 10x Forever Auction House Market API
+  version: 0.1.0
+  summary: Blizzard-backed WoW Forever market data contract
+  description: |
+    Server-side provider and application API for WoW Forever market data.
+    Blizzard credentials are server-side only and must never be exposed to the frontend.
+    The provider client uses BATTLENET_CLIENT_ID and BATTLENET_CLIENT_SECRET
+    with the OAuth client-credentials flow at https://oauth.battle.net/token.
+servers:
+  - url: https://eu.api.blizzard.com
+    description: Blizzard EU API
+  - url: http://localhost:8080
+    description: Local application API
+tags:
+  - name: Blizzard provider
+  - name: Market
+security:
+  - BlizzardOAuth: []
+paths:
+  /data/wow/ruleset/index:
+    get:
+      tags: [Blizzard provider]
+      operationId: listRulesets
+      servers:
+        - url: https://eu.api.blizzard.com
+      parameters:
+        - $ref: '#/components/parameters/DynamicNamespace'
+        - $ref: '#/components/parameters/LocaleEnGb'
+      responses:
+        '200':
+          description: Available Forever rulesets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RulesetIndex'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /data/wow/ruleset/{rulesetId}:
+    get:
+      tags: [Blizzard provider]
+      operationId: getRuleset
+      servers:
+        - url: https://eu.api.blizzard.com
+      parameters:
+        - $ref: '#/components/parameters/RulesetId'
+        - $ref: '#/components/parameters/DynamicNamespace'
+        - $ref: '#/components/parameters/LocaleEnGb'
+      responses:
+        '200':
+          description: Ruleset details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ruleset'
+  /data/wow/ruleset/{rulesetId}/auctions/:
+    get:
+      tags: [Blizzard provider]
+      operationId: listAuctionHouses
+      servers:
+        - url: https://eu.api.blizzard.com
+      parameters:
+        - $ref: '#/components/parameters/RulesetId'
+        - $ref: '#/components/parameters/DynamicNamespace'
+        - $ref: '#/components/parameters/LocaleEnGb'
+      responses:
+        '200':
+          description: Auction-house mappings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuctionHouseIndex'
+  /data/wow/ruleset/{rulesetId}/auctions/{houseId}:
+    get:
+      tags: [Blizzard provider]
+      operationId: getAuctionHouseSnapshot
+      servers:
+        - url: https://eu.api.blizzard.com
+      parameters:
+        - $ref: '#/components/parameters/RulesetId'
+        - $ref: '#/components/parameters/HouseId'
+        - $ref: '#/components/parameters/DynamicNamespace'
+        - $ref: '#/components/parameters/LocaleEnGb'
+      responses:
+        '200':
+          description: Full auction-house snapshot.
+          headers:
+            Last-Modified:
+              schema:
+                type: string
+                format: http-date
+            Cache-Control:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuctionHouseSnapshot'
+  /data/wow/ruleset/{rulesetId}/auctions/{houseId}/commodities:
+    get:
+      tags: [Blizzard provider]
+      operationId: getCommoditySnapshot
+      servers:
+        - url: https://eu.api.blizzard.com
+      parameters:
+        - $ref: '#/components/parameters/RulesetId'
+        - $ref: '#/components/parameters/HouseId'
+        - $ref: '#/components/parameters/DynamicNamespace'
+        - $ref: '#/components/parameters/LocaleEnGb'
+      responses:
+        '200':
+          description: Commodity auction snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommoditySnapshot'
+  /api/market/snapshots:
+    get:
+      tags: [Market]
+      operationId: getMarketSnapshot
+      security: []
+      servers:
+        - url: http://localhost:8080
+      parameters:
+        - $ref: '#/components/parameters/Region'
+        - $ref: '#/components/parameters/RulesetId'
+        - $ref: '#/components/parameters/HouseId'
+      responses:
+        '200':
+          description: Normalized market snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketSnapshot'
+        '502':
+          $ref: '#/components/responses/UpstreamUnavailable'
+  /api/market/items/{itemId}:
+    get:
+      tags: [Market]
+      operationId: getMarketItem
+      security: []
+      servers:
+        - url: http://localhost:8080
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+        - $ref: '#/components/parameters/Region'
+        - $ref: '#/components/parameters/RulesetId'
+        - $ref: '#/components/parameters/HouseId'
+      responses:
+        '200':
+          description: Normalized item market data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketItem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    BlizzardOAuth:
+      type: oauth2
+      description: OAuth client-credentials token from oauth.battle.net.
+      flows:
+        clientCredentials:
+          tokenUrl: https://oauth.battle.net/token
+          scopes: {}
+  parameters:
+    DynamicNamespace:
+      name: namespace
+      in: query
+      required: true
+      schema:
+        type: string
+        const: dynamic-forever-eu
+    LocaleEnGb:
+      name: locale
+      in: query
+      schema:
+        type: string
+        default: en_GB
+    Region:
+      name: region
+      in: query
+      required: true
+      schema:
+        type: string
+        enum: [eu, us]
+    RulesetId:
+      name: rulesetId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    HouseId:
+      name: houseId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  schemas:
+    Link:
+      type: object
+      properties:
+        href:
+          type: string
+          format: uri
+      required: [href]
+    RulesetRef:
+      type: object
+      properties:
+        id:
+          type: integer
+        key:
+          $ref: '#/components/schemas/Link'
+      required: [id]
+    Ruleset:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+        auctions:
+          $ref: '#/components/schemas/Link'
+      required: [id, name]
+    RulesetIndex:
+      type: object
+      properties:
+        _links:
+          type: object
+        rulesets:
+          type: array
+          items:
+            $ref: '#/components/schemas/RulesetRef'
+      required: [rulesets]
+    AuctionHouseRef:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        key:
+          $ref: '#/components/schemas/Link'
+      required: [id, name]
+    AuctionHouseIndex:
+      type: object
+      properties:
+        _links:
+          type: object
+        auctions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuctionHouseRef'
+      required: [auctions]
+    ItemRef:
+      type: object
+      properties:
+        id:
+          type: integer
+        bonus_lists:
+          type: array
+          items:
+            type: integer
+      required: [id]
+    Auction:
+      type: object
+      properties:
+        id:
+          type: integer
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        buyout:
+          type: integer
+          minimum: 0
+          nullable: true
+        bid:
+          type: integer
+          minimum: 0
+          nullable: true
+        quantity:
+          type: integer
+          minimum: 1
+        time_left:
+          type: string
+      required: [id, item, quantity, time_left]
+    Commodity:
+      type: object
+      properties:
+        id:
+          type: integer
+        item:
+          type: object
+          properties:
+            id:
+              type: integer
+          required: [id]
+        quantity:
+          type: integer
+          minimum: 1
+        unit_price:
+          type: integer
+          minimum: 0
+        time_left:
+          type: string
+      required: [id, item, quantity, unit_price, time_left]
+    AuctionHouseSnapshot:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        ruleset:
+          $ref: '#/components/schemas/Ruleset'
+        auctions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Auction'
+        commodities:
+          $ref: '#/components/schemas/Link'
+      required: [id, name, auctions]
+    CommoditySnapshot:
+      type: object
+      properties:
+        _links:
+          type: object
+        auctions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Commodity'
+      required: [auctions]
+    NormalizedAuction:
+      type: object
+      properties:
+        auctionId:
+          type: integer
+        itemId:
+          type: integer
+        variantKey:
+          type: string
+          nullable: true
+        quantity:
+          type: integer
+        buyoutCopper:
+          type: integer
+          nullable: true
+        bidCopper:
+          type: integer
+          nullable: true
+        timeLeft:
+          type: string
+        bonusLists:
+          type: array
+          items:
+            type: integer
+      required: [auctionId, itemId, quantity, timeLeft]
+    NormalizedCommodity:
+      type: object
+      properties:
+        auctionId:
+          type: integer
+        itemId:
+          type: integer
+        quantity:
+          type: integer
+        unitPriceCopper:
+          type: integer
+        timeLeft:
+          type: string
+      required: [auctionId, itemId, quantity, unitPriceCopper, timeLeft]
+    MarketSnapshot:
+      type: object
+      properties:
+        region:
+          type: string
+          enum: [eu, us]
+        rulesetId:
+          type: integer
+        rulesetName:
+          type: string
+        houseId:
+          type: integer
+        houseName:
+          type: string
+        source:
+          type: string
+          const: blizzard
+        fetchedAt:
+          type: string
+          format: date-time
+        sourceLastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        freshnessSeconds:
+          type: integer
+          minimum: 0
+          nullable: true
+        freshnessStatus:
+          type: string
+          enum: [FRESH, STALE, UNKNOWN]
+        auctions:
+          type: array
+          items:
+            $ref: '#/components/schemas/NormalizedAuction'
+        commodities:
+          type: array
+          items:
+            $ref: '#/components/schemas/NormalizedCommodity'
+      required: [region, rulesetId, houseId, source, fetchedAt, freshnessStatus]
+    MarketItem:
+      type: object
+      properties:
+        itemId:
+          type: integer
+        region:
+          type: string
+          enum: [eu, us]
+        rulesetId:
+          type: integer
+        houseId:
+          type: integer
+        freshnessStatus:
+          type: string
+          enum: [FRESH, STALE, UNKNOWN]
+        freshnessSeconds:
+          type: integer
+          minimum: 0
+          nullable: true
+        quantity:
+          type: integer
+          minimum: 0
+        lowestBuyoutCopper:
+          type: integer
+          minimum: 0
+          nullable: true
+        averageBuyoutCopper:
+          type: number
+          minimum: 0
+          nullable: true
+        auctions:
+          type: array
+          items:
+            $ref: '#/components/schemas/NormalizedAuction'
+      required: [itemId, region, rulesetId, houseId, freshnessStatus, quantity, auctions]
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        retryable:
+          type: boolean
+        providerStatus:
+          type: integer
+          nullable: true
+        requestId:
+          type: string
+      required: [code, message, retryable]
+  responses:
+    Unauthorized:
+      description: Blizzard OAuth token missing or invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Market resource not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UpstreamUnavailable:
+      description: Provider unavailable or response could not be read.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

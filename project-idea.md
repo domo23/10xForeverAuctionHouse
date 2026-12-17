@@ -17,7 +17,7 @@ I want to browse WOW Forever market outside of the game. There are two sites whi
 - I don't want to integrate this with ingame addon
 
 ### Success criteria
-- User can browse market data that is stalled no longer then 1 minute
+- User can browse market data refreshed by Blizzard approximately each hour
 - User can filter equipment items by statistics and enchants
 - User can log in to application and create watchlist for desired items
 - User will receive live notification when watchlisted item:
