@@ -23,18 +23,22 @@ public class MarketIngestionService {
 
 	@EventListener(ApplicationReadyEvent.class)
 	public void refreshOnStartup() {
+		log.debug("Application ready - running initial market refresh");
 		refreshAllHouses();
 	}
 
 	@Scheduled(fixedDelayString = "${market.polling.probe-interval-ms:60000}")
 	public synchronized void refreshAllHouses() {
+		log.debug("Market refresh triggered");
 		BlizzardDiscovery discovery;
 		try {
 			discovery = provider.discover();
 		} catch (RuntimeException exception) {
-			log.warn("Market house discovery failed: {}", exception.getClass().getSimpleName());
+			log.warn("Market house discovery failed: {}: {}", exception.getClass().getSimpleName(),
+					exception.getMessage());
 			return;
 		}
+		log.debug("Refresh cycle started: {} house(s) discovered", discovery.houses().size());
 		for (var house : discovery.houses()) {
 			refreshHouse(house);
 		}
@@ -45,12 +49,14 @@ public class MarketIngestionService {
 		var auctionValidators = refreshState.auctionValidators(persistedHouse);
 		var commodityValidators = refreshState.commodityValidators(persistedHouse);
 		var startedAt = Instant.now();
+		log.debug("Fetching house={} ({}) auctionLastModified={} commodityLastModified={}", house.houseId(),
+				house.houseName(), auctionValidators.lastModified().orElse(null),
+				commodityValidators.lastModified().orElse(null));
 		BlizzardFetchResult auctions;
 		BlizzardFetchResult commodities;
 		try {
-			auctions = provider.fetchAuctions(house, auctionValidators.etag(), auctionValidators.lastModified());
-			commodities = provider.fetchCommodities(house, commodityValidators.etag(),
-					commodityValidators.lastModified());
+			auctions = provider.fetchAuctions(house, auctionValidators.lastModified());
+			commodities = provider.fetchCommodities(house, commodityValidators.lastModified());
 		} catch (RuntimeException exception) {
 			var failure = BlizzardFetchResult.failed(true, null, "PROVIDER_EXCEPTION",
 					exception.getClass().getSimpleName());

@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import java.util.List;
 import lombok.AccessLevel;
@@ -24,7 +25,8 @@ import org.hibernate.type.SqlTypes;
 public class AuctionRowEntity {
 	@Getter(AccessLevel.NONE)
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "auction_rows_seq")
+	@SequenceGenerator(name = "auction_rows_seq", sequenceName = "auction_rows_id_seq", allocationSize = 50)
 	private Long id;
 	@Getter(AccessLevel.NONE)
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)

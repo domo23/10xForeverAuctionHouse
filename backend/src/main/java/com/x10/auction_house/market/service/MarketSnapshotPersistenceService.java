@@ -21,12 +21,14 @@ import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class MarketSnapshotPersistenceService {
 	private final DiscoveredHouseRepository houseRepository;
 	private final MarketSnapshotRepository snapshotRepository;
@@ -40,7 +42,10 @@ public class MarketSnapshotPersistenceService {
 				.findByRegionAndRulesetIdAndHouseId(house.region(), house.rulesetId(), house.houseId())
 				.orElseGet(() -> new DiscoveredHouseEntity(house));
 		entity.update(house);
-		return houseRepository.save(entity);
+		var saved = houseRepository.save(entity);
+		log.debug("DB save discovered_houses: id={} region={} ruleset={} house={} ('{}') - reason: upsert on discovery",
+				saved.getId(), house.region(), house.rulesetId(), house.houseId(), house.houseName());
+		return saved;
 	}
 
 	@Transactional
@@ -49,11 +54,16 @@ public class MarketSnapshotPersistenceService {
 		house = houseRepository.getReferenceById(house.getId());
 		var attempt = new RefreshAttemptEntity(house, startedAt);
 		attemptRepository.save(attempt);
+		log.debug("DB save refresh_attempts: house={} startedAt={} - reason: every refresh cycle is recorded "
+				+ "(auctions={}, commodities={})", house.getId(), startedAt, auctions.outcome(), commodities.outcome());
 		var completedAt = Instant.now();
 		if (auctions.outcome() == RefreshOutcome.FAILED || commodities.outcome() == RefreshOutcome.FAILED) {
 			var failure = auctions.outcome() == RefreshOutcome.FAILED ? auctions : commodities;
 			attempt.complete(completedAt, RefreshOutcome.FAILED, failure.providerStatus(), failure.requestId(),
 					failure.errorCode(), failure.errorMessage());
+			log.debug("DB save refresh_attempts (complete): house={} outcome=FAILED status={} code={} msg={} - "
+					+ "reason: fetch failed; NO snapshot saved, previous data kept", house.getId(),
+					failure.providerStatus(), failure.errorCode(), failure.errorMessage());
 			var latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
 					.orElse(null);
 			operationalState.recordProbe(house, RefreshOutcome.FAILED, completedAt,
@@ -63,6 +73,8 @@ public class MarketSnapshotPersistenceService {
 		if (auctions.outcome() == RefreshOutcome.NOT_MODIFIED && commodities.outcome() == RefreshOutcome.NOT_MODIFIED) {
 			updateValidators(house, auctions, commodities, completedAt);
 			attempt.complete(completedAt, RefreshOutcome.NOT_MODIFIED, 304, null, null, null);
+			log.debug("DB save discovered_houses (validators/last_read_at) + refresh_attempts: house={} "
+					+ "outcome=NOT_MODIFIED - reason: both endpoints returned 304; NO snapshot saved", house.getId());
 			var latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
 					.orElse(null);
 			operationalState.recordProbe(house, RefreshOutcome.NOT_MODIFIED, completedAt,
@@ -74,13 +86,24 @@ public class MarketSnapshotPersistenceService {
 		var auctionRows = rowsFrom(auctions, previous);
 		var commodityRows = commodityRowsFrom(commodities, previous);
 		var timestamps = sourceTimestamps(auctions, commodities, previous);
+		log.debug("Change detected for house={}: auctions={} (rows={}), commodities={} (rows={}), previousSnapshot={}",
+				house.getId(), auctions.outcome(), auctionRows.size(), commodities.outcome(), commodityRows.size(),
+				previous == null ? "none" : previous.getId());
 		var classification = refreshState.classify(timestamps == null ? null : timestamps.sourceLastModifiedAt(),
 				completedAt);
 		var snapshot = new MarketSnapshot(house.getRegion(), house.getRulesetId(), house.getRulesetName(),
 				house.getHouseId(), house.getHouseName(), "blizzard", completedAt,
 				timestamps == null ? null : timestamps.sourceLastModifiedAt(), classification.freshnessSeconds(),
 				classification.status(), auctionRows, commodityRows);
-		snapshotRepository.save(new MarketSnapshotEntity(house, snapshot));
+		var savedSnapshot = snapshotRepository.save(new MarketSnapshotEntity(house, snapshot));
+		log.debug("DB save market_snapshots id={} + auction_rows={} + commodity_rows={}: house={} fetchedAt={} "
+				+ "sourceLastModified={} freshness={} - reason: at least one endpoint returned new data "
+				+ "(unchanged endpoint rows are copied from previous snapshot)", savedSnapshot.getId(),
+				auctionRows.size(), commodityRows.size(), house.getId(), completedAt,
+				snapshot.sourceLastModifiedAt(), classification.status());
+		var removed = snapshotRepository.deleteByHouseIdAndIdNot(house.getId(), savedSnapshot.getId());
+		log.debug("DB delete market_snapshots: house={} removed={} - reason: retention keeps only the latest snapshot",
+				house.getId(), removed);
 		updateValidators(house, auctions, commodities, completedAt);
 		attempt.complete(completedAt, RefreshOutcome.CHANGED, 200, null, null, null);
 		operationalState.recordProbe(house, RefreshOutcome.CHANGED, completedAt, classification.status(), completedAt);
@@ -98,11 +121,14 @@ public class MarketSnapshotPersistenceService {
 		recordValidators(auctions, house::recordAuctionValidators);
 		recordValidators(commodities, house::recordCommodityValidators);
 		houseRepository.save(house);
+		log.debug("DB save discovered_houses validators: house={} auctionLastModified={} commodityLastModified={} "
+				+ "lastReadAt={}", house.getId(), house.getLastModifiedHeader(), house.getCommodityLastModifiedHeader(),
+				readAt);
 	}
 
-	private static void recordValidators(BlizzardFetchResult result, BiConsumer<String, String> recorder) {
+	private static void recordValidators(BlizzardFetchResult result, Consumer<String> recorder) {
 		if (result.rows() != null && result.rows().metadata() != null) {
-			recorder.accept(result.rows().metadata().etag(), result.rows().metadata().lastModifiedHeader());
+			recorder.accept(result.rows().metadata().lastModifiedHeader());
 		}
 	}
 
@@ -122,7 +148,7 @@ public class MarketSnapshotPersistenceService {
 		}
 		if (best != null) return best;
 		if (previous == null) return null;
-		return new ProviderTimestamps(previous.getFetchedAt(), previous.getSourceLastModifiedAt(), null, null, null, null);
+		return new ProviderTimestamps(previous.getFetchedAt(), previous.getSourceLastModifiedAt(), null, null, null);
 	}
 
 	private static List<NormalizedAuction> rowsFrom(BlizzardFetchResult result, MarketSnapshotEntity previous) {

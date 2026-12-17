@@ -1,7 +1,5 @@
 package com.x10.auction_house.market.provider.blizzard;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.x10.auction_house.market.config.MarketProperties.BlizzardProperties;
 import com.x10.auction_house.market.config.MarketProperties.DiscoveryProperties;
 import com.x10.auction_house.market.domain.DiscoveredHouse;
@@ -9,13 +7,20 @@ import com.x10.auction_house.market.domain.NormalizedAuction;
 import com.x10.auction_house.market.domain.NormalizedCommodity;
 import com.x10.auction_house.market.domain.ProviderTimestamps;
 import com.x10.auction_house.market.domain.Region;
-import java.io.IOException;
+import com.x10.auction_house.market.provider.blizzard.dto.Auction;
+import com.x10.auction_house.market.provider.blizzard.dto.AuctionHouseRef;
+import com.x10.auction_house.market.provider.blizzard.dto.Commodity;
+import com.x10.auction_house.market.provider.blizzard.dto.RulesetRef;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.function.Predicate;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -26,27 +31,27 @@ import org.springframework.web.client.RestClientResponseException;
 public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 
 	private final BlizzardAuctionHttpClient httpClient;
-	private final ObjectMapper objectMapper;
 	private final BlizzardProperties properties;
 	private final DiscoveryProperties discoveryProperties;
 
 	@Override
 	public BlizzardDiscovery discover() {
 		try {
-			var index = parse(httpClient.rulesets(properties.namespace(), properties.locale()));
+			var index = httpClient.rulesets(properties.namespace(), properties.locale()).getBody();
 			var rulesets = new ArrayList<BlizzardRuleset>();
 			var houses = new ArrayList<DiscoveredHouse>();
-			for (var ref : children(index.getBody(), "rulesets")) {
-				var id = requiredLong(ref, "id");
-				var rulesetResponse = parse(httpClient.ruleset(id, properties.namespace(), properties.locale()));
-				var ruleset = rulesetResponse.getBody();
-				var name = text(ruleset, "name");
-				rulesets.add(new BlizzardRuleset(id, name, text(ruleset, "status")));
-				if (includeRuleset(name)) {
-					var houseResponse = parse(httpClient.houses(id, properties.namespace(), properties.locale()));
-					for (var house : children(houseResponse.getBody(), "auctions")) {
-						houses.add(new DiscoveredHouse(region(), id, name, requiredLong(house, "id"),
-								text(house, "name")));
+			for (var ref : index == null ? List.<RulesetRef>of() : orEmpty(index.rulesets())) {
+				var id = required(ref.id(), "id");
+				var ruleset = httpClient.ruleset(id, properties.namespace(), properties.locale()).getBody();
+				var name = ruleset == null ? null : ruleset.name();
+				rulesets.add(new BlizzardRuleset(id, name, ruleset == null || ruleset.status() == null ? null : ruleset.status().type()));
+				if (includeRuleset(id, name)) {
+					var houseIndex = httpClient.houses(id, properties.namespace(), properties.locale()).getBody();
+					for (var house : houseIndex == null ? List.<AuctionHouseRef>of() : orEmpty(houseIndex.auctions())) {
+						var houseId = required(house.id(), "id");
+						if (includeHouse(houseId)) {
+							houses.add(new DiscoveredHouse(region(), id, name, houseId, house.name()));
+						}
 					}
 				}
 			}
@@ -58,35 +63,36 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 
 	@Override
 	public BlizzardFetchResult fetchAuctions(
-			DiscoveredHouse house, Optional<String> etag, Optional<String> lastModified) {
-		return fetch(house, etag, lastModified, false);
+			DiscoveredHouse house, Optional<String> lastModified) {
+		return fetch(() -> httpClient.auctions(house.rulesetId(), house.houseId(),
+				lastModified.orElse(null), properties.namespace(), properties.locale()),
+				body -> parseAuctions(body.auctions()), body -> List.of());
 	}
 
 	@Override
 	public BlizzardFetchResult fetchCommodities(
-			DiscoveredHouse house, Optional<String> etag, Optional<String> lastModified) {
-		return fetch(house, etag, lastModified, true);
+			DiscoveredHouse house, Optional<String> lastModified) {
+		return fetch(() -> httpClient.commodities(house.rulesetId(), house.houseId(),
+				lastModified.orElse(null), properties.namespace(), properties.locale()),
+				body -> List.of(), body -> parseCommodities(body.auctions()));
 	}
 
-	private BlizzardFetchResult fetch(
-			DiscoveredHouse house, Optional<String> etag, Optional<String> lastModified, boolean commodity) {
+	private <T> BlizzardFetchResult fetch(
+			Supplier<ResponseEntity<T>> request,
+			Function<T, List<NormalizedAuction>> auctionMapper,
+			Function<T, List<NormalizedCommodity>> commodityMapper) {
 		try {
-			var rawResponse = commodity
-					? httpClient.commodities(house.rulesetId(), house.houseId(), etag.orElse(null),
-							lastModified.orElse(null), properties.namespace(), properties.locale())
-					: httpClient.auctions(house.rulesetId(), house.houseId(), etag.orElse(null),
-							lastModified.orElse(null), properties.namespace(), properties.locale());
-			var response = parse(rawResponse);
+			var response = request.get();
 			if (response.getStatusCode().value() == 304) {
-				return BlizzardFetchResult.notModified(rows(response, List.of(), List.of()));
+				return BlizzardFetchResult.notModified(rows(response.getHeaders(), List.of(), List.of()));
 			}
 			if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
 				return BlizzardFetchResult.failed(true, response.getStatusCode().value(), "EMPTY_RESPONSE",
 						"Blizzard returned no auction payload");
 			}
-			var auctions = commodity ? List.<NormalizedAuction>of() : parseAuctions(response.getBody());
-			var commodities = commodity ? parseCommodities(response.getBody()) : List.<NormalizedCommodity>of();
-			return BlizzardFetchResult.changed(rows(response, auctions, commodities));
+			var body = response.getBody();
+			return BlizzardFetchResult.changed(
+					rows(response.getHeaders(), auctionMapper.apply(body), commodityMapper.apply(body)));
 		} catch (RestClientResponseException exception) {
 			var status = exception.getStatusCode().value();
 			return BlizzardFetchResult.failed(status == 408 || status == 429 || status >= 500, status,
@@ -96,45 +102,33 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 		}
 	}
 
-	private ResponseEntity<JsonNode> parse(ResponseEntity<String> response) {
-		try {
-			var body = response.getBody() == null ? null : objectMapper.readTree(response.getBody());
-			return new ResponseEntity<>(body, response.getHeaders(), response.getStatusCode());
-		} catch (IOException exception) {
-			throw new IllegalArgumentException("Malformed Blizzard response", exception);
-		}
-	}
-
-	private static BlizzardRows rows(ResponseEntity<JsonNode> response, List<NormalizedAuction> auctions,
+	private static BlizzardRows rows(HttpHeaders headers, List<NormalizedAuction> auctions,
 			List<NormalizedCommodity> commodities) {
-		var headers = response.getHeaders();
 		var lastModified = parseDate(headers.getFirst(HttpHeaders.LAST_MODIFIED));
 		return new BlizzardRows(auctions, commodities, new ProviderTimestamps(
 				Instant.now(), lastModified, headers.getFirst(HttpHeaders.DATE), headers.getFirst(HttpHeaders.CACHE_CONTROL),
-				headers.getFirst(HttpHeaders.ETAG), headers.getFirst(HttpHeaders.LAST_MODIFIED)));
+				headers.getFirst(HttpHeaders.LAST_MODIFIED)));
 	}
 
-	private static List<NormalizedAuction> parseAuctions(JsonNode body) {
+	private static List<NormalizedAuction> parseAuctions(List<Auction> rows) {
 		var result = new ArrayList<NormalizedAuction>();
-		for (var row : children(body, "auctions")) {
-			var item = row.path("item");
-			var bonuses = new ArrayList<Long>();
-			for (var bonus : item.path("bonus_lists")) {
-				bonuses.add(bonus.asLong());
-			}
+		for (var row : orEmpty(rows)) {
+			var item = required(row.item(), "item");
+			var bonuses = new ArrayList<>(orEmpty(item.bonusLists()));
 			var variant = bonuses.isEmpty() ? null : bonuses.toString();
-			result.add(new NormalizedAuction(requiredLong(row, "id"), requiredLong(item, "id"), variant,
-					requiredLong(row, "quantity"), nullableLong(row, "buyout"), nullableLong(row, "bid"),
-					text(row, "time_left"), bonuses));
+			result.add(new NormalizedAuction(required(row.id(), "id"), required(item.id(), "item.id"), variant,
+					required(row.quantity(), "quantity"), row.buyout(), row.bid(), row.timeLeft(), bonuses));
 		}
 		return result;
 	}
 
-	private static List<NormalizedCommodity> parseCommodities(JsonNode body) {
+	private static List<NormalizedCommodity> parseCommodities(List<Commodity> rows) {
 		var result = new ArrayList<NormalizedCommodity>();
-		for (var row : children(body, "auctions")) {
-			result.add(new NormalizedCommodity(requiredLong(row, "id"), requiredLong(row.path("item"), "id"),
-					requiredLong(row, "quantity"), requiredLong(row, "unit_price"), text(row, "time_left")));
+		for (var row : orEmpty(rows)) {
+			result.add(new NormalizedCommodity(required(row.id(), "id"),
+					required(required(row.item(), "item").id(), "item.id"),
+					required(row.quantity(), "quantity"), required(row.unitPrice(), "unit_price"),
+					row.timeLeft()));
 		}
 		return result;
 	}
@@ -143,38 +137,34 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 		return Region.valueOf(properties.region().toUpperCase());
 	}
 
-	private boolean includeRuleset(String name) {
-		if ("all".equalsIgnoreCase(discoveryProperties.houseScope())) {
+	// ruleset-key: "all" or comma-separated ruleset ids / name fragments.
+	private boolean includeRuleset(long id, String name) {
+		return matchesAny(discoveryProperties.rulesetKey(), token -> String.valueOf(id).equals(token)
+				|| (name != null && name.toLowerCase().contains(token.toLowerCase())));
+	}
+
+	// house-scope: "all" or comma-separated house ids.
+	private boolean includeHouse(long houseId) {
+		return matchesAny(discoveryProperties.houseScope(), token -> String.valueOf(houseId).equals(token));
+	}
+
+	private static boolean matchesAny(String setting, Predicate<String> matcher) {
+		if (setting == null || setting.isBlank() || "all".equalsIgnoreCase(setting.trim())) {
 			return true;
 		}
-		return name != null && discoveryProperties.rulesetKey() != null
-				&& name.toLowerCase().contains(discoveryProperties.rulesetKey().toLowerCase());
+		return Arrays.stream(setting.split(",")).map(String::trim).filter(token -> !token.isEmpty())
+				.anyMatch(matcher);
 	}
 
-	private static List<JsonNode> children(JsonNode node, String field) {
-		var result = new ArrayList<JsonNode>();
-		if (node != null && node.path(field).isArray()) {
-			node.path(field).forEach(result::add);
+	private static <T> List<T> orEmpty(List<T> list) {
+		return list == null ? List.of() : list;
+	}
+
+	private static <T> T required(T value, String field) {
+		if (value == null) {
+			throw new IllegalArgumentException("Missing field: " + field);
 		}
-		return result;
-	}
-
-	private static String text(JsonNode node, String field) {
-		var value = node == null ? null : node.get(field);
-		return value == null || value.isNull() ? null : value.asText();
-	}
-
-	private static long requiredLong(JsonNode node, String field) {
-		var value = node == null ? null : node.get(field);
-		if (value == null || !value.canConvertToLong()) {
-			throw new IllegalArgumentException("Missing numeric field: " + field);
-		}
-		return value.asLong();
-	}
-
-	private static Long nullableLong(JsonNode node, String field) {
-		var value = node == null ? null : node.get(field);
-		return value == null || value.isNull() ? null : value.asLong();
+		return value;
 	}
 
 	private static Instant parseDate(String value) {

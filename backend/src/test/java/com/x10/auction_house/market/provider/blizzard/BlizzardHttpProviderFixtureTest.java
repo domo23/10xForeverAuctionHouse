@@ -44,7 +44,6 @@ class BlizzardHttpProviderFixtureTest {
 	private ExecutorService executor;
 	private AtomicInteger auctionCycle;
 	private AtomicInteger tokenRequests;
-	private AtomicReference<String> receivedIfNoneMatch;
 	private AtomicReference<String> receivedIfModifiedSince;
 	private AtomicReference<String> receivedAuthorization;
 	private HttpBlizzardAuctionProvider provider;
@@ -53,7 +52,6 @@ class BlizzardHttpProviderFixtureTest {
 	void setUp() throws IOException {
 		auctionCycle = new AtomicInteger();
 		tokenRequests = new AtomicInteger();
-		receivedIfNoneMatch = new AtomicReference<>();
 		receivedIfModifiedSince = new AtomicReference<>();
 		receivedAuthorization = new AtomicReference<>();
 		server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
@@ -94,8 +92,8 @@ class BlizzardHttpProviderFixtureTest {
 						.build()))
 				.build()
 				.createClient(BlizzardAuctionHttpClient.class);
-		provider = new HttpBlizzardAuctionProvider(auctionHttpClient, new ObjectMapper(), properties,
-				new DiscoveryProperties("classic", "matching"));
+		provider = new HttpBlizzardAuctionProvider(auctionHttpClient, properties,
+				new DiscoveryProperties("classic", "all"));
 	}
 
 	@AfterEach
@@ -111,22 +109,19 @@ class BlizzardHttpProviderFixtureTest {
 		assertEquals(1, tokenRequests.get());
 		var house = discovery.houses().getFirst();
 
-		var first = provider.fetchAuctions(house, Optional.empty(), Optional.empty());
+		var first = provider.fetchAuctions(house, Optional.empty());
 		assertEquals(RefreshOutcome.CHANGED, first.outcome());
-		assertEquals("fixture-v1", first.rows().metadata().etag());
 		assertEquals(LAST_MODIFIED, first.rows().metadata().lastModifiedHeader());
 		assertEquals(1, first.rows().auctions().size());
 
 		var unchanged = provider.fetchAuctions(
-				house, Optional.of("fixture-v1"), Optional.of(LAST_MODIFIED));
+				house, Optional.of(LAST_MODIFIED));
 		assertEquals(RefreshOutcome.NOT_MODIFIED, unchanged.outcome());
-		assertEquals("fixture-v1", receivedIfNoneMatch.get());
 		assertEquals(LAST_MODIFIED, receivedIfModifiedSince.get());
 
 		var changed = provider.fetchAuctions(
-				house, Optional.of("fixture-v1"), Optional.of(LAST_MODIFIED));
+				house, Optional.of(LAST_MODIFIED));
 		assertEquals(RefreshOutcome.CHANGED, changed.outcome());
-		assertEquals("fixture-v2", changed.rows().metadata().etag());
 		assertEquals(2, changed.rows().auctions().getFirst().quantity());
 		assertEquals(1, tokenRequests.get());
 	}
@@ -134,13 +129,13 @@ class BlizzardHttpProviderFixtureTest {
 	@Test
 	void rateLimitAndMalformedPayloadsBecomeRetryableFailures() {
 		var rateLimited = new DiscoveredHouse(Region.EU, 1, "Classic", 429, "Rate limited");
-		var rateLimit = provider.fetchAuctions(rateLimited, Optional.empty(), Optional.empty());
+		var rateLimit = provider.fetchAuctions(rateLimited, Optional.empty());
 		assertEquals(RefreshOutcome.FAILED, rateLimit.outcome());
 		assertEquals(429, rateLimit.providerStatus());
 		assertTrue(rateLimit.retryable());
 
 		var malformed = new DiscoveredHouse(Region.EU, 1, "Classic", 500, "Malformed");
-		var malformedResult = provider.fetchAuctions(malformed, Optional.empty(), Optional.empty());
+		var malformedResult = provider.fetchAuctions(malformed, Optional.empty());
 		assertEquals(RefreshOutcome.FAILED, malformedResult.outcome());
 		assertEquals("MALFORMED_RESPONSE", malformedResult.errorCode());
 	}
@@ -148,14 +143,14 @@ class BlizzardHttpProviderFixtureTest {
 	@Test
 	void sourceHeadersRemainDistinctFromFetchTime() {
 		var stale = new DiscoveredHouse(Region.EU, 1, "Classic", 501, "Stale");
-		var staleResult = provider.fetchAuctions(stale, Optional.empty(), Optional.empty());
+		var staleResult = provider.fetchAuctions(stale, Optional.empty());
 		assertEquals("Wed, 16 Dec 2026 07:00:00 GMT", staleResult.rows().metadata().lastModifiedHeader());
 		assertEquals(FreshnessStatus.STALE,
 				FreshnessClassifier.classify(staleResult.rows().metadata().sourceLastModifiedAt(),
 						java.time.Instant.parse("2026-12-16T10:00:01Z"), java.time.Duration.ofHours(2)).status());
 
 		var missing = new DiscoveredHouse(Region.EU, 1, "Classic", 502, "Missing headers");
-		var missingResult = provider.fetchAuctions(missing, Optional.empty(), Optional.empty());
+		var missingResult = provider.fetchAuctions(missing, Optional.empty());
 		assertEquals(null, missingResult.rows().metadata().sourceLastModifiedAt());
 		assertEquals(FreshnessStatus.UNKNOWN,
 				FreshnessClassifier.classify(null, java.time.Instant.parse("2026-12-16T10:00:01Z"),
@@ -166,51 +161,50 @@ class BlizzardHttpProviderFixtureTest {
 		var path = exchange.getRequestURI().getPath();
 		if ("/oauth/token".equals(path)) {
 			tokenRequests.incrementAndGet();
-			respond(exchange, 200, "{\"access_token\":\"fixture-token\",\"token_type\":\"bearer\",\"expires_in\":3600}", null);
+			respond(exchange, 200, "{\"access_token\":\"fixture-token\",\"token_type\":\"bearer\",\"expires_in\":3600}");
 			return;
 		}
 		if ("/data/wow/ruleset/index".equals(path)) {
-			respond(exchange, 200, "{\"rulesets\":[{\"id\":1}]}", null);
+			respond(exchange, 200, "{\"rulesets\":[{\"id\":1}]}");
 			return;
 		}
 		if ("/data/wow/ruleset/1".equals(path)) {
-			respond(exchange, 200, "{\"name\":\"Classic Era\",\"status\":\"active\"}", null);
+			respond(exchange, 200, "{\"name\":\"Classic Era\",\"status\":{\"type\":\"UP\",\"name\":\"Up\"}}");
 			return;
 		}
 		if ("/data/wow/ruleset/1/auctions/".equals(path)) {
-			respond(exchange, 200, "{\"auctions\":[{\"id\":123,\"name\":\"Fixture House\"}]}", null);
+			respond(exchange, 200, "{\"auctions\":[{\"id\":123,\"name\":\"Fixture House\"}]}");
 			return;
 		}
 		if (path.endsWith("/auctions/123")) {
-			receivedIfNoneMatch.set(exchange.getRequestHeaders().getFirst("If-None-Match"));
 			receivedIfModifiedSince.set(exchange.getRequestHeaders().getFirst("If-Modified-Since"));
 			var cycle = auctionCycle.getAndIncrement();
 			if (cycle == 1) {
-				respond(exchange, 304, "", "fixture-v1");
+				respond(exchange, 304, "", LAST_MODIFIED);
 			} else if (cycle == 2) {
-				respond(exchange, 200, auctionPayload(2), "fixture-v2");
+				respond(exchange, 200, auctionPayload(2), LAST_MODIFIED);
 			} else {
-				respond(exchange, 200, auctionPayload(1), "fixture-v1");
+				respond(exchange, 200, auctionPayload(1), LAST_MODIFIED);
 			}
 			return;
 		}
 		if (path.endsWith("/auctions/429")) {
-			respond(exchange, 429, "{\"error\":\"slow down\"}", null);
+			respond(exchange, 429, "{\"error\":\"slow down\"}");
 			return;
 		}
 		if (path.endsWith("/auctions/500")) {
-			respond(exchange, 200, "{\"auctions\":[", null);
+			respond(exchange, 200, "{\"auctions\":[");
 			return;
 		}
 		if (path.endsWith("/auctions/501")) {
-			respond(exchange, 200, auctionPayload(1), "stale-v1", "Wed, 16 Dec 2026 07:00:00 GMT");
+			respond(exchange, 200, auctionPayload(1), "Wed, 16 Dec 2026 07:00:00 GMT");
 			return;
 		}
 		if (path.endsWith("/auctions/502")) {
-			respond(exchange, 200, auctionPayload(1), null, null);
+			respond(exchange, 200, auctionPayload(1), null);
 			return;
 		}
-		respond(exchange, 404, "{\"error\":\"not found\"}", null);
+		respond(exchange, 404, "{\"error\":\"not found\"}");
 	}
 
 	private static String auctionPayload(int quantity) {
@@ -218,18 +212,15 @@ class BlizzardHttpProviderFixtureTest {
 				+ "\"quantity\":" + quantity + ",\"buyout\":100,\"bid\":90,\"time_left\":\"LONG\"}]}";
 	}
 
-	private static void respond(HttpExchange exchange, int status, String body, String etag) throws IOException {
-		respond(exchange, status, body, etag, etag == null ? null : LAST_MODIFIED);
+	private static void respond(HttpExchange exchange, int status, String body) throws IOException {
+		respond(exchange, status, body, null);
 	}
 
-	private static void respond(HttpExchange exchange, int status, String body, String etag, String lastModified)
+	private static void respond(HttpExchange exchange, int status, String body, String lastModified)
 			throws IOException {
 		exchange.getResponseHeaders().set("Content-Type", "application/json");
 		exchange.getResponseHeaders().set("Date", LAST_MODIFIED);
 		exchange.getResponseHeaders().set("Cache-Control", "max-age=60");
-		if (etag != null) {
-			exchange.getResponseHeaders().set("ETag", etag);
-		}
 		if (lastModified != null) {
 			exchange.getResponseHeaders().set("Last-Modified", lastModified);
 		}

@@ -55,8 +55,8 @@ class MarketIngestionIntegrationTest {
 
 	@Test
 	void changedFetchCreatesOneSnapshotAndNotModifiedCreatesNone() {
-		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), "\"a1\"", Instant.now().minus(30, ChronoUnit.MINUTES)));
-		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c1\"", Instant.now().minus(30, ChronoUnit.MINUTES)));
+		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), Instant.now().minus(30, ChronoUnit.MINUTES)));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), Instant.now().minus(30, ChronoUnit.MINUTES)));
 
 		ingestion.refreshAllHouses();
 
@@ -72,8 +72,8 @@ class MarketIngestionIntegrationTest {
 
 		assertEquals(1, snapshots.count());
 		assertEquals(2, count("refresh_attempts"));
-		assertEquals("a1", stripQuotes(provider.calls.get(0).etag().orElseThrow()));
-		assertEquals("c1", stripQuotes(provider.calls.get(1).etag().orElseThrow()));
+		assertTrue(provider.calls.get(0).lastModified().isPresent());
+		assertTrue(provider.calls.get(1).lastModified().isPresent());
 	}
 
 	@Test
@@ -94,8 +94,8 @@ class MarketIngestionIntegrationTest {
 	@Test
 	void failedRefreshKeepsLastGoodSnapshotAndAppendsAttempt() {
 		var source = Instant.now().minus(10, ChronoUnit.MINUTES);
-		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), "\"a1\"", source));
-		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c1\"", source));
+		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), source));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), source));
 		ingestion.refreshAllHouses();
 
 		provider.auctionResults.put(1L, BlizzardFetchResult.failed(true, 503, "PROVIDER_HTTP_ERROR", "unavailable"));
@@ -113,16 +113,16 @@ class MarketIngestionIntegrationTest {
 	@Test
 	void commodityOnlyChangeKeepsPreviousAuctionRowsAndUsesChangedSourceTime() {
 		var first = Instant.now().minus(90, ChronoUnit.MINUTES);
-		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), "\"a1\"", first));
-		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c1\"", first));
+		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), first));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), first));
 		ingestion.refreshAllHouses();
 
 		var second = Instant.now().minus(5, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
 		provider.auctionResults.put(1L, BlizzardFetchResult.notModified(null));
-		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c2\"", second));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), second));
 		ingestion.refreshAllHouses();
 
-		assertEquals(2, snapshots.count());
+		assertEquals(1, snapshots.count());
 		var latest = query().getSnapshot(Region.EU, 10, 1);
 		assertEquals(1, latest.auctions().size());
 		assertEquals(second, latest.sourceLastModifiedAt());
@@ -131,8 +131,8 @@ class MarketIngestionIntegrationTest {
 
 	@Test
 	void latestSnapshotIsReadBackFromDatabaseRows() {
-		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), "\"a1\"", Instant.now()));
-		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c1\"", Instant.now()));
+		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), Instant.now()));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), Instant.now()));
 		ingestion.refreshAllHouses();
 
 		var reloaded = query().getSnapshot(Region.EU, 10, 1);
@@ -144,16 +144,16 @@ class MarketIngestionIntegrationTest {
 
 	@Test
 	void missingSourceTimeIsUnknownAndOldSourceIsStale() {
-		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), "\"a1\"", null));
-		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c1\"", null));
+		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), null));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), null));
 		ingestion.refreshAllHouses();
 		var unknown = query().getSnapshot(Region.EU, 10, 1);
 		assertEquals(FreshnessStatus.UNKNOWN, unknown.freshnessStatus());
 		assertNull(unknown.freshnessSeconds());
 
 		var old = Instant.now().minus(3, ChronoUnit.HOURS);
-		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), "\"a2\"", old));
-		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c2\"", old));
+		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), old));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), old));
 		ingestion.refreshAllHouses();
 		var stale = query().getSnapshot(Region.EU, 10, 1);
 		assertEquals(FreshnessStatus.STALE, stale.freshnessStatus());
@@ -168,10 +168,6 @@ class MarketIngestionIntegrationTest {
 		return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
 	}
 
-	private static String stripQuotes(String value) {
-		return value.replace("\"", "");
-	}
-
 	private static List<NormalizedAuction> auctionRows() {
 		return List.of(new NormalizedAuction(100, 2589, null, 5, 1000L, null, "LONG", List.of()));
 	}
@@ -181,9 +177,9 @@ class MarketIngestionIntegrationTest {
 	}
 
 	private static BlizzardFetchResult changed(List<NormalizedAuction> auctions, List<NormalizedCommodity> commodities,
-			String etag, Instant sourceLastModified) {
+			Instant sourceLastModified) {
 		var header = sourceLastModified == null ? null : sourceLastModified.toString();
 		return BlizzardFetchResult.changed(new BlizzardRows(auctions, commodities,
-				new ProviderTimestamps(Instant.now(), sourceLastModified, null, null, etag, header)));
+				new ProviderTimestamps(Instant.now(), sourceLastModified, null, null, header)));
 	}
 }

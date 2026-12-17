@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -21,7 +22,8 @@ import lombok.NoArgsConstructor;
 public class CommodityRowEntity {
 	@Getter(AccessLevel.NONE)
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "commodity_rows_seq")
+	@SequenceGenerator(name = "commodity_rows_seq", sequenceName = "commodity_rows_id_seq", allocationSize = 50)
 	private Long id;
 	@Getter(AccessLevel.NONE)
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)

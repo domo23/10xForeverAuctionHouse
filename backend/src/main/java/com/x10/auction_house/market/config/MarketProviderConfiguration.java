@@ -94,9 +94,8 @@ public class MarketProviderConfiguration {
 	@Bean
 	BlizzardAuctionProvider blizzardAuctionProvider(
 			BlizzardAuctionHttpClient httpClient,
-			ObjectMapper objectMapper,
 			MarketProperties properties) {
-		return new HttpBlizzardAuctionProvider(httpClient, objectMapper, properties.blizzard(),
+		return new HttpBlizzardAuctionProvider(httpClient, properties.blizzard(),
 				properties.discovery());
 	}
 
