@@ -16,28 +16,28 @@ public interface BlizzardAuctionHttpClient {
 
 	@GetExchange("/data/wow/ruleset/{id}")
 	ResponseEntity<Ruleset> ruleset(
-			@PathVariable("id") long id,
+            @PathVariable long id,
 			@RequestParam("namespace") String namespace,
 			@RequestParam("locale") String locale);
 
 	@GetExchange("/data/wow/ruleset/{id}/auctions/")
 	ResponseEntity<AuctionHouseIndex> houses(
-			@PathVariable("id") long id,
+            @PathVariable long id,
 			@RequestParam("namespace") String namespace,
 			@RequestParam("locale") String locale);
 
 	@GetExchange("/data/wow/ruleset/{rulesetId}/auctions/{houseId}")
 	ResponseEntity<AuctionHouseSnapshot> auctions(
-			@PathVariable("rulesetId") long rulesetId,
-			@PathVariable("houseId") long houseId,
+            @PathVariable long rulesetId,
+            @PathVariable long houseId,
 			@RequestHeader(name = HttpHeaders.IF_MODIFIED_SINCE, required = false) String lastModified,
 			@RequestParam("namespace") String namespace,
 			@RequestParam("locale") String locale);
 
 	@GetExchange("/data/wow/ruleset/{rulesetId}/auctions/{houseId}/commodities")
 	ResponseEntity<CommoditySnapshot> commodities(
-			@PathVariable("rulesetId") long rulesetId,
-			@PathVariable("houseId") long houseId,
+            @PathVariable long rulesetId,
+            @PathVariable long houseId,
 			@RequestHeader(name = HttpHeaders.IF_MODIFIED_SINCE, required = false) String lastModified,
 			@RequestParam("namespace") String namespace,
 			@RequestParam("locale") String locale);
