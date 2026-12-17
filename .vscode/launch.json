@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-AuctionHouseApplication<com.example-auction-house>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.x10.auction_house.AuctionHouseApplication",
+            "projectName": "com.example-auction-house",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

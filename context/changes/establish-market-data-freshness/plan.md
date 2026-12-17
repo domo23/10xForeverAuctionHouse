@@ -257,6 +257,15 @@ Prove the end-to-end path against controlled provider responses and a repeatable
 
 **Implementation Note**: This phase is complete only after both the automated checks and the manual multi-cycle evidence are reviewed.
 
+## Required Repository Checks
+
+Before merging or deploying this change, all repository checks must pass:
+
+- `cd backend && ./mvnw test`
+- `cd frontend && npm run lint && npm run build`
+- `docker build --target backend .`
+- `fly config validate`
+
 ## Testing Strategy
 
 ### Unit Tests:

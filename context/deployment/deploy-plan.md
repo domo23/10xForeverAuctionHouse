@@ -17,7 +17,7 @@ Decisions: region **fra**; Fly app + Supabase project both in Frankfurt; one Fly
 - ⚠️ JVM flags: `-XX:MaxRAMPercentage=65`, `-XX:+ExitOnOutOfMemoryError` not set; Dockerfile must set `JAVA_TOOL_OPTIONS`. Also `server.shutdown=graceful`, `kill_signal=SIGTERM`.
 - ⚠️ Spring Boot 4.2.0 / Java 21: build image on `eclipse-temurin:21` (JDK build, JRE runtime); local JDK is 24, CI must pin 21.
 - ⚠️ Infra doc says `fly deploy --ha=false`; also add `[[vm]]` size, `auto_stop_machines = "off"`, `min_machines_running = 1`, 1 machine volume-less.
-- ⚠️ Missing from infra doc: spend alert (🧑 dashboard), Supabase IPv6/pooler note, uptime monitor, rollback drill, `.env`/secrets hygiene (`.gitignore`), prod vs local profile, WebSocket/SSE idle timeout check, CORS (none needed—same origin; Supabase redirect URLs must include the Fly URL).
+- ⚠️ Missing from infra doc: spend alert (🧑 dashboard), Supabase IPv6/pooler note, rollback drill, `.env`/secrets hygiene (`.gitignore`), prod vs local profile, WebSocket/SSE idle timeout check, CORS (none needed—same origin; Supabase redirect URLs must include the Fly URL).
 - ⚠️ Doc contradictions: infra says "Fly Free plan"; verify current plan/credits at https://fly.io/pricing.md before adding a card.
 - Network allowlist (`.github/copilot/settings.json`) lacks fly.io, supabase.com, docs.fly.io, github docs → add if agent needs to browse them.
 
@@ -42,14 +42,14 @@ Decisions: region **fra**; Fly app + Supabase project both in Frankfurt; one Fly
 - [x] 🤖 Add SPA fallback controller/config
 - [x] 🤖 Local `application-local` profile / test profile so `./mvnw test` passes without a DB (`contextLoads`)
 - [x] 🤖 Frontend: confirm `npm run build` outputs `frontend/dist`; no hard-coded API host (relative `/api`)
-- [x] 🤖 Verify: `./mvnw test`; `npm run lint && npm run build`
+- [x] 🤖 Required checks: `cd backend && ./mvnw test`; `cd frontend && npm run lint && npm run build`
 
 ## Phase 3 — Container & Fly config (repo root)
 - [x] 🤖 `Dockerfile` multi-stage: (1) `node:22` build `frontend` → `dist`; (2) `maven`/`temurin:21` copies `dist` into `backend/src/main/resources/static`, `./mvnw -DskipTests package`; (3) `eclipse-temurin:21-jre` runtime, non-root user, `ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=65 -XX:+ExitOnOutOfMemoryError"`
 - [x] 🤖 `.dockerignore` (node_modules, target, .git, context, .github)
 - [x] 🤖 `fly.toml`: `app`, `primary_region="fra"`, `kill_signal="SIGTERM"`, `kill_timeout=30`, `[http_service] internal_port=8080 force_https=true auto_stop_machines="off" auto_start_machines=false min_machines_running=1`, `[[http_service.checks]] path="/actuator/health" grace_period="60s" interval="15s"`, `[[vm]] size="shared-cpu-1x" memory="1gb"`
 - [x] 🧑 `fly apps create <unique-name>` (or `fly launch --no-deploy --copy-config --region fra` then review diff)
-- [x] 🤖 Validate: `fly config validate`
+- [x] 🤖 Required container/config checks: `docker build --target backend .`; `fly config validate`
 
 ## Phase 4 — Secrets (🧑 runs, values never in repo/chat)
 - [x] 🧑 `fly secrets set SPRING_DATASOURCE_URL=… SPRING_DATASOURCE_USERNAME=… SPRING_DATASOURCE_PASSWORD=… SUPABASE_JWT_ISSUER=… -a <app>` (add `--stage` to avoid a premature restart)
@@ -65,11 +65,11 @@ Decisions: region **fra**; Fly app + Supabase project both in Frankfurt; one Fly
 
 ## Phase 6 — Auto-deploy on merge (GitHub Actions)
 - [x] 🧑 `fly tokens create deploy -a <app>` → add as GitHub secret `FLY_API_TOKEN`
-- [x] 🤖 `.github/workflows/deploy.yml`: on push to `main` → `actions/checkout`, `superfly/flyctl-actions/setup-flyctl`, `flyctl deploy --remote-only --ha=false`; `concurrency` group to avoid parallel deploys; optional PR job running `./mvnw test` (Java 21) + frontend lint/build before deploy
+- [x] 🤖 `.github/workflows/deploy.yml`: on push to `main` → run the required backend, frontend, container, and Fly config checks before `flyctl deploy --remote-only --ha=false`; `concurrency` group avoids parallel deploys
 - [x] 🧑/🤖 Merge a trivial change; confirm Actions run green and the new release appears in `fly releases`
 
 ## Phase 7 — Operations & safety net
-- [x] 🤖 Uptime check (external ping on `/actuator/health`) and log-based alert plan
+- [x] 🤖 Fly health check and log-based alert plan
 - [x] 🤖 Rollback drill: `fly releases` → `fly deploy --image <previous-image>`; record command in project docs
 - [ ] 🧑 Confirm Fly spend alert and Supabase usage (500 MB DB cap; Free project pauses after ~1 week inactivity — scheduler traffic keeps it active once DB is used)
 - [x] 🤖 Document in project docs: env var names, secrets procedure, human-only actions (drop DB, rotate secrets, delete app, billing)

@@ -71,12 +71,8 @@ by an image rollback, so future migrations must be backwards-compatible.
 
 ## Monitoring and alerts
 
-`.github/workflows/uptime.yml` performs an external HTTPS probe of the health
-endpoint every five minutes and can also be started manually. A failed
-workflow run is the baseline uptime alert; configure GitHub notifications for
-the repository if they are not already enabled.
-
-For application-level failures, inspect:
+Fly's HTTP health check is the baseline availability signal. For
+application-level failures, inspect:
 
 ```sh
 fly checks list -a 10x-forever-auction-house
@@ -84,8 +80,7 @@ fly logs -a 10x-forever-auction-house --no-tail
 ```
 
 Escalate repeated health-check failures, restart loops, OOM messages, database
-connection failures, or sustained 5xx responses. Fly's health check is
-necessary but does not replace an external uptime monitor.
+connection failures, or sustained 5xx responses.
 
 ## Human-only operations
 

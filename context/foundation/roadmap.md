@@ -71,7 +71,7 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 - **Backend / API:** partial — Spring Boot, Java 21, Maven, JPA, security, validation, and WebSocket dependencies are present; no user-facing API is wired.
 - **Data:** partial — PostgreSQL/Supabase is selected and the PostgreSQL/JPA dependencies exist; no schema or migrations are present.
 - **Auth:** partial — Supabase Auth with JWT validation is selected and resource-server dependencies exist; integration is not wired.
-- **Deploy / infra:** present — Fly.io configuration, Dockerfile, and GitHub Actions deploy/uptime workflows are present.
+- **Deploy / infra:** present — Fly.io configuration, Dockerfile, and GitHub Actions deployment workflow are present.
 - **Observability:** partial — Actuator health checks are present; no separate error tracking, metrics, or dashboards were found.
 
 ## Foundations

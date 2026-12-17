@@ -94,7 +94,7 @@ Six months in, the market-fetch job stored history in Supabase Free and filled t
 | Duplicate machine doubles the bill | Devil's advocate | H | M | `fly deploy --ha=false`, `min_machines_running = 1`; check `fly machine list` |
 | Scheduler stops due to auto-stop | Unknown unknowns | M | H | `auto_stop_machines = false` in `fly.toml` |
 | Supabase Free 500 MB cap reached / project paused / no backups | Pre-mortem | M | H | Prune or aggregate market history; keep the 1-minute job active; move to Pro ($25) when data matters |
-| Silent failure with no monitoring | Pre-mortem | M | H | Health check in `fly.toml`, log-based alert, uptime ping |
+| Silent failure with no monitoring | Pre-mortem | M | H | Health check in `fly.toml` and log-based alert |
 | Supabase IPv6 / connection limits | Unknown unknowns | M | M | Use the pooler (6543), small Hikari pool, same region as Fly |
 | Supabase JWT validation misconfigured in Spring (issuer/JWKS, key rotation) | Unknown unknowns | M | M | Configure Spring `issuer-uri`/JWKS from Supabase; test expired/rotated tokens; document in `AGENTS.md` |
 | Fly outage / community-only support | Devil's advocate | L | M | Keep the Dockerfile portable; Railway is the runner-up |

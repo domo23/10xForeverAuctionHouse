@@ -10,6 +10,7 @@ FROM eclipse-temurin:21-jdk AS backend
 WORKDIR /app/backend
 COPY backend/mvnw backend/pom.xml ./
 COPY backend/.mvn .mvn
+COPY backend/checkstyle.xml ./
 RUN chmod +x mvnw && ./mvnw -q dependency:go-offline
 COPY backend/src src
 COPY --from=frontend /app/frontend/dist src/main/resources/static
