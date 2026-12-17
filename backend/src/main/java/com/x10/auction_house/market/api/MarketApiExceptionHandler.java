@@ -35,7 +35,7 @@ public class MarketApiExceptionHandler {
 	}
 
 	private static String requestId(HttpServletRequest request) {
-		String requestId = request.getHeader("X-Request-Id");
+		var requestId = request.getHeader("X-Request-Id");
 		return requestId == null || requestId.isBlank() ? UUID.randomUUID().toString() : requestId;
 	}
 }

@@ -34,13 +34,13 @@ public class MarketOperationalState {
 	}
 
 	public List<Map<String, Object>> details() {
-		List<Map<String, Object>> details = new ArrayList<>();
+		var details = new ArrayList<Map<String, Object>>();
 		states.values().stream()
 				.sorted(Comparator.comparing(State::region)
 						.thenComparingLong(State::rulesetId)
 						.thenComparingLong(State::houseId))
 				.forEach(state -> {
-					Map<String, Object> detail = new LinkedHashMap<>();
+					var detail = new LinkedHashMap<String, Object>();
 					detail.put("region", state.region());
 					detail.put("rulesetId", state.rulesetId());
 					detail.put("rulesetName", state.rulesetName());

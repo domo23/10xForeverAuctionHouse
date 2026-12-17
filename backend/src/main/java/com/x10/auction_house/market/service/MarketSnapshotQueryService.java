@@ -25,15 +25,15 @@ public class MarketSnapshotQueryService {
 
 	@Transactional(readOnly = true)
 	public MarketSnapshotResponse getSnapshot(Region region, long rulesetId, long houseId) {
-		List<MarketSnapshotEntity> snapshots = snapshotRepository.findLatestByMarketKey(
+		var snapshots = snapshotRepository.findLatestByMarketKey(
 				region, rulesetId, houseId, PageRequest.of(0, 1));
 		if (snapshots.isEmpty()) {
 			throw new MarketQueryException("UPSTREAM_UNAVAILABLE",
 					"No successful market snapshot is available for the requested house", true, null);
 		}
 
-		MarketSnapshotEntity snapshot = snapshots.getFirst();
-		Classification freshness = refreshState.classify(snapshot.getSourceLastModifiedAt(), Instant.now());
+		var snapshot = snapshots.getFirst();
+		var freshness = refreshState.classify(snapshot.getSourceLastModifiedAt(), Instant.now());
 		return new MarketSnapshotResponse(
 				snapshot.getHouse().getRegion().value(),
 				snapshot.getHouse().getRulesetId(),

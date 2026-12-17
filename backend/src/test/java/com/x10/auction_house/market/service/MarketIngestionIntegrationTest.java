@@ -79,7 +79,7 @@ class MarketIngestionIntegrationTest {
 	@Test
 	void everyDiscoveredHouseIsProbed() {
 		provider.houses.add(HOUSE_2);
-		for (long id : new long[] {1, 2}) {
+		for (var id : new long[] {1, 2}) {
 			provider.auctionResults.put(id, BlizzardFetchResult.notModified(null));
 			provider.commodityResults.put(id, BlizzardFetchResult.notModified(null));
 		}
@@ -93,7 +93,7 @@ class MarketIngestionIntegrationTest {
 
 	@Test
 	void failedRefreshKeepsLastGoodSnapshotAndAppendsAttempt() {
-		Instant source = Instant.now().minus(10, ChronoUnit.MINUTES);
+		var source = Instant.now().minus(10, ChronoUnit.MINUTES);
 		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), "\"a1\"", source));
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c1\"", source));
 		ingestion.refreshAllHouses();
@@ -105,25 +105,25 @@ class MarketIngestionIntegrationTest {
 		assertEquals(1, snapshots.count());
 		assertEquals(2, count("refresh_attempts"));
 		assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM refresh_attempts WHERE outcome = 'FAILED'", Integer.class));
-		MarketSnapshotResponse latest = query().getSnapshot(Region.EU, 10, 1);
+		var latest = query().getSnapshot(Region.EU, 10, 1);
 		assertEquals(FreshnessStatus.FRESH, latest.freshnessStatus());
 		assertEquals(1, latest.auctions().size());
 	}
 
 	@Test
 	void commodityOnlyChangeKeepsPreviousAuctionRowsAndUsesChangedSourceTime() {
-		Instant first = Instant.now().minus(90, ChronoUnit.MINUTES);
+		var first = Instant.now().minus(90, ChronoUnit.MINUTES);
 		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), "\"a1\"", first));
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c1\"", first));
 		ingestion.refreshAllHouses();
 
-		Instant second = Instant.now().minus(5, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+		var second = Instant.now().minus(5, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
 		provider.auctionResults.put(1L, BlizzardFetchResult.notModified(null));
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c2\"", second));
 		ingestion.refreshAllHouses();
 
 		assertEquals(2, snapshots.count());
-		MarketSnapshotResponse latest = query().getSnapshot(Region.EU, 10, 1);
+		var latest = query().getSnapshot(Region.EU, 10, 1);
 		assertEquals(1, latest.auctions().size());
 		assertEquals(second, latest.sourceLastModifiedAt());
 		assertEquals(FreshnessStatus.FRESH, latest.freshnessStatus());
@@ -135,7 +135,7 @@ class MarketIngestionIntegrationTest {
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c1\"", Instant.now()));
 		ingestion.refreshAllHouses();
 
-		MarketSnapshotResponse reloaded = query().getSnapshot(Region.EU, 10, 1);
+		var reloaded = query().getSnapshot(Region.EU, 10, 1);
 
 		assertEquals("House One", reloaded.houseName());
 		assertEquals(1, reloaded.auctions().size());
@@ -147,15 +147,15 @@ class MarketIngestionIntegrationTest {
 		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), "\"a1\"", null));
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c1\"", null));
 		ingestion.refreshAllHouses();
-		MarketSnapshotResponse unknown = query().getSnapshot(Region.EU, 10, 1);
+		var unknown = query().getSnapshot(Region.EU, 10, 1);
 		assertEquals(FreshnessStatus.UNKNOWN, unknown.freshnessStatus());
 		assertNull(unknown.freshnessSeconds());
 
-		Instant old = Instant.now().minus(3, ChronoUnit.HOURS);
+		var old = Instant.now().minus(3, ChronoUnit.HOURS);
 		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), "\"a2\"", old));
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), "\"c2\"", old));
 		ingestion.refreshAllHouses();
-		MarketSnapshotResponse stale = query().getSnapshot(Region.EU, 10, 1);
+		var stale = query().getSnapshot(Region.EU, 10, 1);
 		assertEquals(FreshnessStatus.STALE, stale.freshnessStatus());
 		assertTrue(stale.freshnessSeconds() >= 3 * 3600);
 	}
@@ -182,7 +182,7 @@ class MarketIngestionIntegrationTest {
 
 	private static BlizzardFetchResult changed(List<NormalizedAuction> auctions, List<NormalizedCommodity> commodities,
 			String etag, Instant sourceLastModified) {
-		String header = sourceLastModified == null ? null : sourceLastModified.toString();
+		var header = sourceLastModified == null ? null : sourceLastModified.toString();
 		return BlizzardFetchResult.changed(new BlizzardRows(auctions, commodities,
 				new ProviderTimestamps(Instant.now(), sourceLastModified, null, null, etag, header)));
 	}

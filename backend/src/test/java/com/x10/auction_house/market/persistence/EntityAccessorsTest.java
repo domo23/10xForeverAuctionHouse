@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class EntityAccessorsTest {
 	@Test
 	void entitiesRetainProtectedNoArgsConstructors() throws NoSuchMethodException {
-		for (Class<?> entityType : List.of(AuctionRowEntity.class, CommodityRowEntity.class,
+		for (var entityType : List.of(AuctionRowEntity.class, CommodityRowEntity.class,
 				DiscoveredHouseEntity.class, ItemMetadataCacheEntity.class, ItemVariantMetadataCacheEntity.class,
 				MarketSnapshotEntity.class, RefreshAttemptEntity.class)) {
 			assertEquals(Modifier.PROTECTED, entityType.getDeclaredConstructor().getModifiers());

@@ -35,16 +35,16 @@ public class MarketIngestionService {
 			log.warn("Market house discovery failed: {}", exception.getClass().getSimpleName());
 			return;
 		}
-		for (DiscoveredHouse house : discovery.houses()) {
+		for (var house : discovery.houses()) {
 			refreshHouse(house);
 		}
 	}
 
 	void refreshHouse(DiscoveredHouse house) {
-		DiscoveredHouseEntity persistedHouse = persistence.upsertHouse(house);
-		RefreshStateService.Validators auctionValidators = refreshState.auctionValidators(persistedHouse);
-		RefreshStateService.Validators commodityValidators = refreshState.commodityValidators(persistedHouse);
-		Instant startedAt = Instant.now();
+		var persistedHouse = persistence.upsertHouse(house);
+		var auctionValidators = refreshState.auctionValidators(persistedHouse);
+		var commodityValidators = refreshState.commodityValidators(persistedHouse);
+		var startedAt = Instant.now();
 		BlizzardFetchResult auctions;
 		BlizzardFetchResult commodities;
 		try {
@@ -52,7 +52,7 @@ public class MarketIngestionService {
 			commodities = provider.fetchCommodities(house, commodityValidators.etag(),
 					commodityValidators.lastModified());
 		} catch (RuntimeException exception) {
-			BlizzardFetchResult failure = BlizzardFetchResult.failed(true, null, "PROVIDER_EXCEPTION",
+			var failure = BlizzardFetchResult.failed(true, null, "PROVIDER_EXCEPTION",
 					exception.getClass().getSimpleName());
 			persistence.recordResult(persistedHouse, failure, failure, startedAt);
 			return;

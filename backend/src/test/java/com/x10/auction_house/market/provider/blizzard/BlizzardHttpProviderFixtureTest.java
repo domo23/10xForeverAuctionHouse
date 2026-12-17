@@ -48,8 +48,8 @@ class BlizzardHttpProviderFixtureTest {
 		server.setExecutor(executor);
 		server.start();
 
-		String baseUrl = "http://localhost:" + server.getAddress().getPort();
-		BlizzardProperties properties = new BlizzardProperties(
+		var baseUrl = "http://localhost:" + server.getAddress().getPort();
+		var properties = new BlizzardProperties(
 				baseUrl + "/oauth/token", "fixture-client", "fixture-secret", "eu",
 				"dynamic-eu", "en_US", baseUrl);
 		provider = new HttpBlizzardAuctionProvider(
@@ -66,22 +66,22 @@ class BlizzardHttpProviderFixtureTest {
 
 	@Test
 	void discoveryAndConditionalCyclesExposeProviderEvidence() {
-		BlizzardDiscovery discovery = provider.discover();
-		DiscoveredHouse house = discovery.houses().getFirst();
+		var discovery = provider.discover();
+		var house = discovery.houses().getFirst();
 
-		BlizzardFetchResult first = provider.fetchAuctions(house, Optional.empty(), Optional.empty());
+		var first = provider.fetchAuctions(house, Optional.empty(), Optional.empty());
 		assertEquals(RefreshOutcome.CHANGED, first.outcome());
 		assertEquals("fixture-v1", first.rows().metadata().etag());
 		assertEquals(LAST_MODIFIED, first.rows().metadata().lastModifiedHeader());
 		assertEquals(1, first.rows().auctions().size());
 
-		BlizzardFetchResult unchanged = provider.fetchAuctions(
+		var unchanged = provider.fetchAuctions(
 				house, Optional.of("fixture-v1"), Optional.of(LAST_MODIFIED));
 		assertEquals(RefreshOutcome.NOT_MODIFIED, unchanged.outcome());
 		assertEquals("fixture-v1", receivedIfNoneMatch.get());
 		assertEquals(LAST_MODIFIED, receivedIfModifiedSince.get());
 
-		BlizzardFetchResult changed = provider.fetchAuctions(
+		var changed = provider.fetchAuctions(
 				house, Optional.of("fixture-v1"), Optional.of(LAST_MODIFIED));
 		assertEquals(RefreshOutcome.CHANGED, changed.outcome());
 		assertEquals("fixture-v2", changed.rows().metadata().etag());
@@ -90,29 +90,29 @@ class BlizzardHttpProviderFixtureTest {
 
 	@Test
 	void rateLimitAndMalformedPayloadsBecomeRetryableFailures() {
-		DiscoveredHouse rateLimited = new DiscoveredHouse(Region.EU, 1, "Classic", 429, "Rate limited");
-		BlizzardFetchResult rateLimit = provider.fetchAuctions(rateLimited, Optional.empty(), Optional.empty());
+		var rateLimited = new DiscoveredHouse(Region.EU, 1, "Classic", 429, "Rate limited");
+		var rateLimit = provider.fetchAuctions(rateLimited, Optional.empty(), Optional.empty());
 		assertEquals(RefreshOutcome.FAILED, rateLimit.outcome());
 		assertEquals(429, rateLimit.providerStatus());
 		assertTrue(rateLimit.retryable());
 
-		DiscoveredHouse malformed = new DiscoveredHouse(Region.EU, 1, "Classic", 500, "Malformed");
-		BlizzardFetchResult malformedResult = provider.fetchAuctions(malformed, Optional.empty(), Optional.empty());
+		var malformed = new DiscoveredHouse(Region.EU, 1, "Classic", 500, "Malformed");
+		var malformedResult = provider.fetchAuctions(malformed, Optional.empty(), Optional.empty());
 		assertEquals(RefreshOutcome.FAILED, malformedResult.outcome());
 		assertEquals("MALFORMED_RESPONSE", malformedResult.errorCode());
 	}
 
 	@Test
 	void sourceHeadersRemainDistinctFromFetchTime() {
-		DiscoveredHouse stale = new DiscoveredHouse(Region.EU, 1, "Classic", 501, "Stale");
-		BlizzardFetchResult staleResult = provider.fetchAuctions(stale, Optional.empty(), Optional.empty());
+		var stale = new DiscoveredHouse(Region.EU, 1, "Classic", 501, "Stale");
+		var staleResult = provider.fetchAuctions(stale, Optional.empty(), Optional.empty());
 		assertEquals("Wed, 16 Dec 2026 07:00:00 GMT", staleResult.rows().metadata().lastModifiedHeader());
 		assertEquals(FreshnessStatus.STALE,
 				FreshnessClassifier.classify(staleResult.rows().metadata().sourceLastModifiedAt(),
 						java.time.Instant.parse("2026-12-16T10:00:01Z"), java.time.Duration.ofHours(2)).status());
 
-		DiscoveredHouse missing = new DiscoveredHouse(Region.EU, 1, "Classic", 502, "Missing headers");
-		BlizzardFetchResult missingResult = provider.fetchAuctions(missing, Optional.empty(), Optional.empty());
+		var missing = new DiscoveredHouse(Region.EU, 1, "Classic", 502, "Missing headers");
+		var missingResult = provider.fetchAuctions(missing, Optional.empty(), Optional.empty());
 		assertEquals(null, missingResult.rows().metadata().sourceLastModifiedAt());
 		assertEquals(FreshnessStatus.UNKNOWN,
 				FreshnessClassifier.classify(null, java.time.Instant.parse("2026-12-16T10:00:01Z"),
@@ -120,7 +120,7 @@ class BlizzardHttpProviderFixtureTest {
 	}
 
 	private void handle(HttpExchange exchange) throws IOException {
-		String path = exchange.getRequestURI().getPath();
+		var path = exchange.getRequestURI().getPath();
 		if ("/oauth/token".equals(path)) {
 			respond(exchange, 200, "{\"access_token\":\"fixture-token\",\"token_type\":\"bearer\",\"expires_in\":3600}", null);
 			return;
@@ -140,7 +140,7 @@ class BlizzardHttpProviderFixtureTest {
 		if (path.endsWith("/auctions/123")) {
 			receivedIfNoneMatch.set(exchange.getRequestHeaders().getFirst("If-None-Match"));
 			receivedIfModifiedSince.set(exchange.getRequestHeaders().getFirst("If-Modified-Since"));
-			int cycle = auctionCycle.getAndIncrement();
+			var cycle = auctionCycle.getAndIncrement();
 			if (cycle == 1) {
 				respond(exchange, 304, "", "fixture-v1");
 			} else if (cycle == 2) {

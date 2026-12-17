@@ -32,7 +32,7 @@ class UmbralHttpProviderFixtureTest {
 		executor = Executors.newSingleThreadExecutor();
 		server.setExecutor(executor);
 		server.start();
-		String baseUrl = "http://localhost:" + server.getAddress().getPort();
+		var baseUrl = "http://localhost:" + server.getAddress().getPort();
 		provider = new HttpUmbralMetadataProvider(RestClient.builder(), new ObjectMapper(),
 				new UmbralProperties(baseUrl, "auction-house-test/1.0", "Auction House", "https://example.test",
 						"https://example.test/items/{id}"));
@@ -46,22 +46,22 @@ class UmbralHttpProviderFixtureTest {
 
 	@Test
 	void successfulAndFailedMetadataResponsesRemainAttributable() {
-		UmbralItemMetadata item = provider.item(new UmbralItemKey(Region.EU, 19019));
+		var item = provider.item(new UmbralItemKey(Region.EU, 19019));
 		assertTrue(item.resolved(), item.providerNote());
 		assertEquals("Thunderfury", item.name());
 		assertEquals("Auction House", item.attribution().text());
 
-		UmbralVariantMetadata variant = provider.variant(new UmbralVariantKey(Region.EU, 19019, "[1,2]"));
+		var variant = provider.variant(new UmbralVariantKey(Region.EU, 19019, "[1,2]"));
 		assertTrue(variant.resolved());
 		assertEquals("tooltip", variant.tooltip());
 
-		UmbralItemMetadata failed = provider.item(new UmbralItemKey(Region.EU, 404));
+		var failed = provider.item(new UmbralItemKey(Region.EU, 404));
 		assertFalse(failed.resolved());
 		assertEquals("Auction House", failed.attribution().text());
 	}
 
 	private void handle(HttpExchange exchange) throws IOException {
-		String path = exchange.getRequestURI().getPath();
+		var path = exchange.getRequestURI().getPath();
 		if (path.endsWith("/item/19019")) {
 			respond(exchange, 200, "{\"name\":\"Thunderfury\",\"quality\":\"legendary\"}");
 		} else if (path.endsWith("/item/19019/tooltip")) {

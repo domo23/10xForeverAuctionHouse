@@ -39,25 +39,25 @@ public class UmbralMetadataCacheService {
 	}
 
 	public Map<UmbralItemKey, UmbralItemMetadata> items(Collection<UmbralItemKey> keys) {
-		Map<UmbralItemKey, UmbralItemMetadata> result = new LinkedHashMap<>();
+		var result = new LinkedHashMap<UmbralItemKey, UmbralItemMetadata>();
 		keys.stream().distinct().forEach(key -> result.put(key, item(key)));
 		return result;
 	}
 
 	public Map<UmbralVariantKey, UmbralVariantMetadata> variants(Collection<UmbralVariantKey> keys) {
-		Map<UmbralVariantKey, UmbralVariantMetadata> result = new LinkedHashMap<>();
+		var result = new LinkedHashMap<UmbralVariantKey, UmbralVariantMetadata>();
 		keys.stream().distinct().forEach(key -> result.put(key, variant(key)));
 		return result;
 	}
 
 	private UmbralItemMetadata cacheItem(UmbralItemKey key) {
-		UmbralItemMetadata metadata = provider.item(key);
+		var metadata = provider.item(key);
 		itemRepository.save(new ItemMetadataCacheEntity(metadata, Instant.now()));
 		return metadata;
 	}
 
 	private UmbralVariantMetadata cacheVariant(UmbralVariantKey key) {
-		UmbralVariantMetadata metadata = provider.variant(key);
+		var metadata = provider.variant(key);
 		variantRepository.save(new ItemVariantMetadataCacheEntity(metadata, Instant.now()));
 		return metadata;
 	}

@@ -19,7 +19,7 @@ public class BlizzardOAuthClient {
 				|| properties.clientSecret() == null || properties.clientSecret().isBlank()) {
 			throw new BlizzardOAuthException("Blizzard credentials are not configured");
 		}
-		TokenResponse response = client.post()
+		var response = client.post()
 				.contentType(MediaType.APPLICATION_FORM_URLENCODED)
 				.headers(headers -> headers.setBasicAuth(properties.clientId(), properties.clientSecret()))
 				.body("grant_type=client_credentials")

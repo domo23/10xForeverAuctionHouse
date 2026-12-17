@@ -13,7 +13,7 @@ public final class TestPostgres {
 
 	private static EmbeddedPostgres start() {
 		try {
-			EmbeddedPostgres postgres = EmbeddedPostgres.start();
+			var postgres = EmbeddedPostgres.start();
 			Runtime.getRuntime().addShutdownHook(new Thread(() -> {
 				try {
 					postgres.close();
@@ -27,7 +27,7 @@ public final class TestPostgres {
 	}
 
 	public static void register(DynamicPropertyRegistry registry) {
-		String url = POSTGRES.getJdbcUrl("postgres", "postgres");
+		var url = POSTGRES.getJdbcUrl("postgres", "postgres");
 		registry.add("spring.datasource.url", () -> url);
 		registry.add("spring.datasource.username", () -> "postgres");
 		registry.add("spring.datasource.password", () -> "postgres");

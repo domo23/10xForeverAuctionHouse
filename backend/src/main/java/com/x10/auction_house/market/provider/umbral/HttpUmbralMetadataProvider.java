@@ -26,9 +26,9 @@ public class HttpUmbralMetadataProvider implements UmbralMetadataProvider {
 	@Override
 	public UmbralItemMetadata item(UmbralItemKey key) {
 		try {
-			String payload = client.get().uri(uri -> uri.path("/api/forever/v1/item/{id}")
+			var payload = client.get().uri(uri -> uri.path("/api/forever/v1/item/{id}")
 					.queryParam("region", key.region().value()).build(key.itemId())).retrieve().body(String.class);
-			JsonNode body = parse(payload);
+			var body = parse(payload);
 			if (body == null || body.isNull()) {
 				return UmbralItemMetadata.unresolved(key, attribution, "Empty Umbral response");
 			}
@@ -42,10 +42,10 @@ public class HttpUmbralMetadataProvider implements UmbralMetadataProvider {
 	@Override
 	public UmbralVariantMetadata variant(UmbralVariantKey key) {
 		try {
-			String payload = client.get().uri(uri -> uri.path("/api/forever/v1/item/{id}/tooltip")
+			var payload = client.get().uri(uri -> uri.path("/api/forever/v1/item/{id}/tooltip")
 					.queryParam("region", key.region().value()).queryParam("bkey", key.bonusKey())
 					.build(key.itemId())).retrieve().body(String.class);
-			JsonNode body = parse(payload);
+			var body = parse(payload);
 			if (body == null || body.isNull()) {
 				return UmbralVariantMetadata.unresolved(key, attribution, "Empty Umbral response");
 			}
@@ -57,7 +57,7 @@ public class HttpUmbralMetadataProvider implements UmbralMetadataProvider {
 	}
 
 	private static String text(JsonNode node, String field) {
-		JsonNode value = node.get(field);
+		var value = node.get(field);
 		return value == null || value.isNull() ? null : value.asText();
 	}
 

@@ -11,7 +11,7 @@ public final class FreshnessClassifier {
 		if (sourceLastModifiedAt == null || now == null) {
 			return new Classification(FreshnessStatus.UNKNOWN, null);
 		}
-		long seconds = Math.max(0, Duration.between(sourceLastModifiedAt, now).getSeconds());
+		var seconds = Math.max(0, Duration.between(sourceLastModifiedAt, now).getSeconds());
 		return new Classification(seconds <= threshold.toSeconds() ? FreshnessStatus.FRESH : FreshnessStatus.STALE, seconds);
 	}
 

@@ -36,7 +36,7 @@ public class MarketSnapshotPersistenceService {
 
 	@Transactional
 	public DiscoveredHouseEntity upsertHouse(DiscoveredHouse house) {
-		DiscoveredHouseEntity entity = houseRepository
+		var entity = houseRepository
 				.findByRegionAndRulesetIdAndHouseId(house.region(), house.rulesetId(), house.houseId())
 				.orElseGet(() -> new DiscoveredHouseEntity(house));
 		entity.update(house);
@@ -47,14 +47,14 @@ public class MarketSnapshotPersistenceService {
 	public void recordResult(DiscoveredHouseEntity house, BlizzardFetchResult auctions, BlizzardFetchResult commodities,
 			Instant startedAt) {
 		house = houseRepository.getReferenceById(house.getId());
-		RefreshAttemptEntity attempt = new RefreshAttemptEntity(house, startedAt);
+		var attempt = new RefreshAttemptEntity(house, startedAt);
 		attemptRepository.save(attempt);
-		Instant completedAt = Instant.now();
+		var completedAt = Instant.now();
 		if (auctions.outcome() == RefreshOutcome.FAILED || commodities.outcome() == RefreshOutcome.FAILED) {
-			BlizzardFetchResult failure = auctions.outcome() == RefreshOutcome.FAILED ? auctions : commodities;
+			var failure = auctions.outcome() == RefreshOutcome.FAILED ? auctions : commodities;
 			attempt.complete(completedAt, RefreshOutcome.FAILED, failure.providerStatus(), failure.requestId(),
 					failure.errorCode(), failure.errorMessage());
-			MarketSnapshotEntity latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
+			var latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
 					.orElse(null);
 			operationalState.recordProbe(house, RefreshOutcome.FAILED, completedAt,
 					currentFreshness(latest, completedAt), latest == null ? null : latest.getFetchedAt());
@@ -63,20 +63,20 @@ public class MarketSnapshotPersistenceService {
 		if (auctions.outcome() == RefreshOutcome.NOT_MODIFIED && commodities.outcome() == RefreshOutcome.NOT_MODIFIED) {
 			updateValidators(house, auctions, commodities, completedAt);
 			attempt.complete(completedAt, RefreshOutcome.NOT_MODIFIED, 304, null, null, null);
-			MarketSnapshotEntity latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
+			var latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
 					.orElse(null);
 			operationalState.recordProbe(house, RefreshOutcome.NOT_MODIFIED, completedAt,
 					currentFreshness(latest, completedAt), latest == null ? null : latest.getFetchedAt());
 			return;
 		}
 
-		MarketSnapshotEntity previous = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId()).orElse(null);
-		List<NormalizedAuction> auctionRows = rowsFrom(auctions, previous);
-		List<NormalizedCommodity> commodityRows = commodityRowsFrom(commodities, previous);
-		ProviderTimestamps timestamps = sourceTimestamps(auctions, commodities, previous);
-		Classification classification = refreshState.classify(timestamps == null ? null : timestamps.sourceLastModifiedAt(),
+		var previous = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId()).orElse(null);
+		var auctionRows = rowsFrom(auctions, previous);
+		var commodityRows = commodityRowsFrom(commodities, previous);
+		var timestamps = sourceTimestamps(auctions, commodities, previous);
+		var classification = refreshState.classify(timestamps == null ? null : timestamps.sourceLastModifiedAt(),
 				completedAt);
-		MarketSnapshot snapshot = new MarketSnapshot(house.getRegion(), house.getRulesetId(), house.getRulesetName(),
+		var snapshot = new MarketSnapshot(house.getRegion(), house.getRulesetId(), house.getRulesetName(),
 				house.getHouseId(), house.getHouseName(), "blizzard", completedAt,
 				timestamps == null ? null : timestamps.sourceLastModifiedAt(), classification.freshnessSeconds(),
 				classification.status(), auctionRows, commodityRows);
@@ -93,7 +93,7 @@ public class MarketSnapshotPersistenceService {
 
 	private void updateValidators(DiscoveredHouseEntity house, BlizzardFetchResult auctions,
 			BlizzardFetchResult commodities, Instant readAt) {
-		ProviderTimestamps source = sourceTimestamps(auctions, commodities, null);
+		var source = sourceTimestamps(auctions, commodities, null);
 		house.recordRead(readAt, source == null ? null : source.sourceLastModifiedAt());
 		recordValidators(auctions, house::recordAuctionValidators);
 		recordValidators(commodities, house::recordCommodityValidators);
@@ -110,11 +110,11 @@ public class MarketSnapshotPersistenceService {
 	private static ProviderTimestamps sourceTimestamps(BlizzardFetchResult auctions, BlizzardFetchResult commodities,
 			MarketSnapshotEntity previous) {
 		ProviderTimestamps best = null;
-		for (BlizzardFetchResult result : List.of(auctions, commodities)) {
+		for (var result : List.of(auctions, commodities)) {
 			if (result.outcome() != RefreshOutcome.CHANGED || result.rows() == null || result.rows().metadata() == null) {
 				continue;
 			}
-			ProviderTimestamps candidate = result.rows().metadata();
+			var candidate = result.rows().metadata();
 			if (best == null || (candidate.sourceLastModifiedAt() != null && (best.sourceLastModifiedAt() == null
 					|| candidate.sourceLastModifiedAt().isAfter(best.sourceLastModifiedAt())))) {
 				best = candidate;
@@ -128,8 +128,8 @@ public class MarketSnapshotPersistenceService {
 	private static List<NormalizedAuction> rowsFrom(BlizzardFetchResult result, MarketSnapshotEntity previous) {
 		if (result.outcome() == RefreshOutcome.CHANGED && result.rows() != null) return result.rows().auctions();
 		if (previous == null) return List.of();
-		List<NormalizedAuction> rows = new ArrayList<>();
-		for (AuctionRowEntity row : previous.getAuctions()) {
+		var rows = new ArrayList<NormalizedAuction>();
+		for (var row : previous.getAuctions()) {
 			rows.add(new NormalizedAuction(row.getAuctionId(), row.getItemId(), row.getVariantKey(), row.getQuantity(),
 					row.getBuyoutCopper(), row.getBidCopper(), row.getTimeLeft(), row.getBonusLists()));
 		}
@@ -139,8 +139,8 @@ public class MarketSnapshotPersistenceService {
 	private static List<NormalizedCommodity> commodityRowsFrom(BlizzardFetchResult result, MarketSnapshotEntity previous) {
 		if (result.outcome() == RefreshOutcome.CHANGED && result.rows() != null) return result.rows().commodities();
 		if (previous == null) return List.of();
-		List<NormalizedCommodity> rows = new ArrayList<>();
-		for (CommodityRowEntity row : previous.getCommodities()) {
+		var rows = new ArrayList<NormalizedCommodity>();
+		for (var row : previous.getCommodities()) {
 			rows.add(new NormalizedCommodity(row.getAuctionId(), row.getItemId(), row.getQuantity(),
 					row.getUnitPriceCopper(), row.getTimeLeft()));
 		}
