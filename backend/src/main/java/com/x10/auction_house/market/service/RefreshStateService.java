@@ -16,8 +16,13 @@ public class RefreshStateService {
 		this.freshnessThreshold = properties.polling().freshnessThreshold();
 	}
 
-	public Validators validators(DiscoveredHouseEntity house) {
+	public Validators auctionValidators(DiscoveredHouseEntity house) {
 		return new Validators(Optional.ofNullable(house.getEtag()), Optional.ofNullable(house.getLastModifiedHeader()));
+	}
+
+	public Validators commodityValidators(DiscoveredHouseEntity house) {
+		return new Validators(Optional.ofNullable(house.getCommodityEtag()),
+				Optional.ofNullable(house.getCommodityLastModifiedHeader()));
 	}
 
 	public FreshnessClassifier.Classification classify(Instant sourceLastModifiedAt, Instant now) {

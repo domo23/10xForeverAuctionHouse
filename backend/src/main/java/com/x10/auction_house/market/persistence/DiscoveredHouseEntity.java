@@ -36,6 +36,10 @@ public class DiscoveredHouseEntity {
 	private String etag;
 	@Column(name = "last_modified_header")
 	private String lastModifiedHeader;
+	@Column(name = "commodity_etag")
+	private String commodityEtag;
+	@Column(name = "commodity_last_modified_header")
+	private String commodityLastModifiedHeader;
 	@Column(name = "source_last_modified_at")
 	private Instant sourceLastModifiedAt;
 	@Column(name = "last_read_at")
@@ -60,6 +64,8 @@ public class DiscoveredHouseEntity {
 	public String getHouseName() { return houseName; }
 	public String getEtag() { return etag; }
 	public String getLastModifiedHeader() { return lastModifiedHeader; }
+	public String getCommodityEtag() { return commodityEtag; }
+	public String getCommodityLastModifiedHeader() { return commodityLastModifiedHeader; }
 	public Instant getSourceLastModifiedAt() { return sourceLastModifiedAt; }
 	public Instant getLastReadAt() { return lastReadAt; }
 
@@ -71,10 +77,18 @@ public class DiscoveredHouseEntity {
 		this.houseName = house.houseName();
 	}
 
-	public void recordRead(Instant fetchedAt, String etag, String lastModifiedHeader, Instant sourceLastModifiedAt) {
+	public void recordRead(Instant fetchedAt, Instant sourceLastModifiedAt) {
 		this.lastReadAt = fetchedAt;
+		if (sourceLastModifiedAt != null) this.sourceLastModifiedAt = sourceLastModifiedAt;
+	}
+
+	public void recordAuctionValidators(String etag, String lastModifiedHeader) {
 		if (etag != null) this.etag = etag;
 		if (lastModifiedHeader != null) this.lastModifiedHeader = lastModifiedHeader;
-		if (sourceLastModifiedAt != null) this.sourceLastModifiedAt = sourceLastModifiedAt;
+	}
+
+	public void recordCommodityValidators(String etag, String lastModifiedHeader) {
+		if (etag != null) this.commodityEtag = etag;
+		if (lastModifiedHeader != null) this.commodityLastModifiedHeader = lastModifiedHeader;
 	}
 }

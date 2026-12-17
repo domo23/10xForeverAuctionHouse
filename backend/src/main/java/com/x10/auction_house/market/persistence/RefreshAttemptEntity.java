@@ -15,6 +15,8 @@ import java.time.Instant;
 @Entity
 @Table(name = "refresh_attempts")
 public class RefreshAttemptEntity {
+	private static final int MAX_ERROR_MESSAGE = 200;
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -53,7 +55,11 @@ public class RefreshAttemptEntity {
 		this.providerStatus = providerStatus;
 		this.requestId = requestId;
 		this.errorCode = errorCode;
-		this.errorMessage = errorMessage;
+		this.errorMessage = truncate(errorMessage);
+	}
+
+	private static String truncate(String message) {
+		return message == null || message.length() <= MAX_ERROR_MESSAGE ? message : message.substring(0, MAX_ERROR_MESSAGE);
 	}
 
 	String getOutcome() {

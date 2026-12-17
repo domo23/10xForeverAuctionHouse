@@ -17,11 +17,11 @@ import com.x10.auction_house.market.persistence.MarketSnapshotRepository;
 import com.x10.auction_house.market.persistence.RefreshAttemptEntity;
 import com.x10.auction_house.market.persistence.RefreshAttemptRepository;
 import com.x10.auction_house.market.provider.blizzard.BlizzardFetchResult;
-import com.x10.auction_house.market.provider.blizzard.BlizzardRows;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -72,7 +72,7 @@ public class MarketSnapshotPersistenceService {
 			return;
 		}
 		if (auctions.outcome() == RefreshOutcome.NOT_MODIFIED && commodities.outcome() == RefreshOutcome.NOT_MODIFIED) {
-			updateValidators(house, auctions.rows(), commodities.rows(), completedAt);
+			updateValidators(house, auctions, commodities, completedAt);
 			attempt.complete(completedAt, RefreshOutcome.NOT_MODIFIED, 304, null, null, null);
 			MarketSnapshotEntity latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
 					.orElse(null);
@@ -84,7 +84,7 @@ public class MarketSnapshotPersistenceService {
 		MarketSnapshotEntity previous = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId()).orElse(null);
 		List<NormalizedAuction> auctionRows = rowsFrom(auctions, previous);
 		List<NormalizedCommodity> commodityRows = commodityRowsFrom(commodities, previous);
-		ProviderTimestamps timestamps = firstTimestamps(auctions, commodities, previous);
+		ProviderTimestamps timestamps = sourceTimestamps(auctions, commodities, previous);
 		Classification classification = refreshState.classify(timestamps == null ? null : timestamps.sourceLastModifiedAt(),
 				completedAt);
 		MarketSnapshot snapshot = new MarketSnapshot(house.getRegion(), house.getRulesetId(), house.getRulesetName(),
@@ -92,7 +92,7 @@ public class MarketSnapshotPersistenceService {
 				timestamps == null ? null : timestamps.sourceLastModifiedAt(), classification.freshnessSeconds(),
 				classification.status(), auctionRows, commodityRows);
 		snapshotRepository.save(new MarketSnapshotEntity(house, snapshot));
-		updateValidators(house, timestamps, completedAt);
+		updateValidators(house, auctions, commodities, completedAt);
 		attempt.complete(completedAt, RefreshOutcome.CHANGED, 200, null, null, null);
 		operationalState.recordProbe(house, RefreshOutcome.CHANGED, completedAt, classification.status(), completedAt);
 	}
@@ -102,29 +102,36 @@ public class MarketSnapshotPersistenceService {
 				: refreshState.classify(snapshot.getSourceLastModifiedAt(), now).status();
 	}
 
-	private void updateValidators(DiscoveredHouseEntity house, BlizzardRows auctions, BlizzardRows commodities,
-			Instant readAt) {
-		updateValidators(house, firstTimestamps(auctions, commodities, null), readAt);
-	}
-
-	private void updateValidators(DiscoveredHouseEntity house, ProviderTimestamps timestamps, Instant readAt) {
-		if (timestamps != null) {
-			house.recordRead(readAt, timestamps.etag(), timestamps.lastModifiedHeader(), timestamps.sourceLastModifiedAt());
-		} else {
-			house.recordRead(readAt, null, null, null);
-		}
+	private void updateValidators(DiscoveredHouseEntity house, BlizzardFetchResult auctions,
+			BlizzardFetchResult commodities, Instant readAt) {
+		ProviderTimestamps source = sourceTimestamps(auctions, commodities, null);
+		house.recordRead(readAt, source == null ? null : source.sourceLastModifiedAt());
+		recordValidators(auctions, house::recordAuctionValidators);
+		recordValidators(commodities, house::recordCommodityValidators);
 		houseRepository.save(house);
 	}
 
-	private static ProviderTimestamps firstTimestamps(BlizzardFetchResult auctions, BlizzardFetchResult commodities,
-			MarketSnapshotEntity previous) {
-		return firstTimestamps(auctions.rows(), commodities.rows(), previous);
+	private static void recordValidators(BlizzardFetchResult result, BiConsumer<String, String> recorder) {
+		if (result.rows() != null && result.rows().metadata() != null) {
+			recorder.accept(result.rows().metadata().etag(), result.rows().metadata().lastModifiedHeader());
+		}
 	}
 
-	private static ProviderTimestamps firstTimestamps(BlizzardRows auctions, BlizzardRows commodities,
+	// Source time comes from the endpoint(s) that actually changed; a 304 carries no publication time.
+	private static ProviderTimestamps sourceTimestamps(BlizzardFetchResult auctions, BlizzardFetchResult commodities,
 			MarketSnapshotEntity previous) {
-		if (auctions != null && auctions.metadata() != null) return auctions.metadata();
-		if (commodities != null && commodities.metadata() != null) return commodities.metadata();
+		ProviderTimestamps best = null;
+		for (BlizzardFetchResult result : List.of(auctions, commodities)) {
+			if (result.outcome() != RefreshOutcome.CHANGED || result.rows() == null || result.rows().metadata() == null) {
+				continue;
+			}
+			ProviderTimestamps candidate = result.rows().metadata();
+			if (best == null || (candidate.sourceLastModifiedAt() != null && (best.sourceLastModifiedAt() == null
+					|| candidate.sourceLastModifiedAt().isAfter(best.sourceLastModifiedAt())))) {
+				best = candidate;
+			}
+		}
+		if (best != null) return best;
 		if (previous == null) return null;
 		return new ProviderTimestamps(previous.getFetchedAt(), previous.getSourceLastModifiedAt(), null, null, null, null);
 	}
