@@ -297,14 +297,14 @@ Confirm the production assumptions and the effect of the change on Supabase usag
 
 #### Automated
 
-- [ ] 1.1 Backend tests pass: `cd backend && ./mvnw test`
-- [ ] 1.2 New test asserts a NOT_MODIFIED/FAILED probe issues no row-table SELECT: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-- [ ] 1.3 Existing endpoint tests still pass: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
+- [x] 1.1 Backend tests pass: `cd backend && ./mvnw test`
+- [x] 1.2 New test asserts a NOT_MODIFIED/FAILED probe issues no row-table SELECT: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
+- [x] 1.3 Existing endpoint tests still pass: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
 
 #### Manual
 
-- [ ] 1.4 With debug logging locally, a 304 probe logs `rowsLoaded=0`
-- [ ] 1.5 `GET` snapshot endpoint still returns the same payload for a seeded house
+- [x] 1.4 With debug logging locally, a 304 probe logs `rowsLoaded=0`
+- [x] 1.5 `GET` snapshot endpoint still returns the same payload for a seeded house
 
 ### Phase 2: Compact schema and JDBC row access
 

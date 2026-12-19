@@ -16,12 +16,20 @@ import com.x10.auction_house.market.provider.blizzard.BlizzardRows;
 import com.x10.auction_house.market.support.FakeBlizzardProvider;
 import com.x10.auction_house.market.support.FakeProviderConfiguration;
 import com.x10.auction_house.market.support.TestPostgres;
+import javax.sql.DataSource;
+import net.ttddyy.dsproxy.QueryInfo;
+import net.ttddyy.dsproxy.listener.QueryExecutionListener;
+import net.ttddyy.dsproxy.support.ProxyDataSourceBuilder;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -29,7 +37,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.DynamicPropertyRegistry;
 
 @SpringBootTest(properties = "market.polling.probe-interval-ms=3600000")
-@Import(FakeProviderConfiguration.class)
+@Import({FakeProviderConfiguration.class, MarketIngestionIntegrationTest.SqlCaptureConfiguration.class})
 class MarketIngestionIntegrationTest {
 	private static final DiscoveredHouse HOUSE_1 = new DiscoveredHouse(Region.EU, 10, "Forever", 1, "House One");
 	private static final DiscoveredHouse HOUSE_2 = new DiscoveredHouse(Region.EU, 10, "Forever", 2, "House Two");
@@ -39,6 +47,31 @@ class MarketIngestionIntegrationTest {
 	@Autowired MarketSnapshotRepository snapshots;
 	@Autowired MarketSnapshotQueryService queryService;
 	@Autowired JdbcTemplate jdbc;
+
+	static final List<String> EXECUTED_SQL = new CopyOnWriteArrayList<>();
+
+	@TestConfiguration
+	static class SqlCaptureConfiguration {
+		@Bean
+		static BeanPostProcessor sqlCapturingDataSource() {
+			return new BeanPostProcessor() {
+				@Override
+				public Object postProcessAfterInitialization(Object bean, String beanName) {
+					if (!(bean instanceof DataSource dataSource)) return bean;
+					return ProxyDataSourceBuilder.create(dataSource).listener(new QueryExecutionListener() {
+						@Override
+						public void beforeQuery(net.ttddyy.dsproxy.ExecutionInfo info, List<QueryInfo> queries) {
+						}
+
+						@Override
+						public void afterQuery(net.ttddyy.dsproxy.ExecutionInfo info, List<QueryInfo> queries) {
+							queries.forEach(q -> EXECUTED_SQL.add(q.getQuery()));
+						}
+					}).build();
+				}
+			};
+		}
+	}
 
 	@DynamicPropertySource
 	static void database(DynamicPropertyRegistry registry) {
@@ -73,6 +106,36 @@ class MarketIngestionIntegrationTest {
 		assertEquals(2, count("refresh_attempts"));
 		assertTrue(provider.calls.get(0).lastModified().isPresent());
 		assertTrue(provider.calls.get(1).lastModified().isPresent());
+	}
+
+	@Test
+	void notModifiedAndFailedProbesDoNotReadRowTables() {
+		var source = Instant.now().minus(10, ChronoUnit.MINUTES);
+		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), source));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), source));
+		ingestion.refreshAllHouses();
+		assertEquals(1, count("auction_rows"));
+		assertEquals(1, count("commodity_rows"));
+
+		EXECUTED_SQL.clear();
+		provider.auctionResults.put(1L, BlizzardFetchResult.notModified(null));
+		provider.commodityResults.put(1L, BlizzardFetchResult.notModified(null));
+		ingestion.refreshAllHouses();
+		assertNoRowTableSelects();
+
+		EXECUTED_SQL.clear();
+		provider.auctionResults.put(1L, BlizzardFetchResult.failed(true, 503, "PROVIDER_HTTP_ERROR", "unavailable"));
+		ingestion.refreshAllHouses();
+		assertNoRowTableSelects();
+	}
+
+	private static void assertNoRowTableSelects() {
+		assertTrue(EXECUTED_SQL.stream().anyMatch(sql -> sql.toLowerCase().contains("market_snapshots")),
+				"expected the probe to query market_snapshots: " + EXECUTED_SQL);
+		var offenders = EXECUTED_SQL.stream().map(String::toLowerCase)
+				.filter(sql -> sql.trim().startsWith("select") && (sql.contains("auction_rows") || sql.contains("commodity_rows")))
+				.toList();
+		assertTrue(offenders.isEmpty(), "probe read row tables: " + offenders);
 	}
 
 	@Test

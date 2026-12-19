@@ -10,10 +10,19 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface MarketSnapshotRepository extends JpaRepository<MarketSnapshotEntity, Long> {
-	@EntityGraph(attributePaths = {"auctions", "house"})
+	@Query("""
+			select new com.x10.auction_house.market.persistence.SnapshotMeta(s.id, s.fetchedAt, s.sourceLastModifiedAt)
+			from MarketSnapshotEntity s
+			where s.house.id = :houseId
+			order by s.fetchedAt desc
+			limit 1
+			""")
+	Optional<SnapshotMeta> findLatestMetaByHouseId(@Param("houseId") Long houseId);
+
+	// Rows load lazily inside the caller's transaction; removed in Phase 3.
 	Optional<MarketSnapshotEntity> findFirstByHouseIdOrderByFetchedAtDesc(Long houseId);
 
-	@EntityGraph(attributePaths = {"auctions", "house"})
+	@EntityGraph(attributePaths = {"house"})
 	@Query("""
 			select s from MarketSnapshotEntity s
 			where s.house.region = :region

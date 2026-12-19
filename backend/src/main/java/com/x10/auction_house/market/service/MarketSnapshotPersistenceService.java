@@ -12,6 +12,7 @@ import com.x10.auction_house.market.persistence.DiscoveredHouseRepository;
 import com.x10.auction_house.market.persistence.MarketSnapshotEntity;
 import com.x10.auction_house.market.persistence.MarketSnapshotRepository;
 import com.x10.auction_house.market.persistence.RefreshAttemptEntity;
+import com.x10.auction_house.market.persistence.SnapshotMeta;
 import com.x10.auction_house.market.persistence.RefreshAttemptRepository;
 import com.x10.auction_house.market.provider.blizzard.BlizzardFetchResult;
 import jakarta.transaction.Transactional;
@@ -59,23 +60,21 @@ public class MarketSnapshotPersistenceService {
 			attempt.complete(completedAt, RefreshOutcome.FAILED, failure.providerStatus(), failure.requestId(),
 					failure.errorCode(), failure.errorMessage());
 			log.debug("DB save refresh_attempts (complete): house={} outcome=FAILED status={} code={} msg={} - "
-					+ "reason: fetch failed; NO snapshot saved, previous data kept", house.getId(),
+					+ "reason: fetch failed; NO snapshot saved, previous data kept; rowsLoaded=0", house.getId(),
 					failure.providerStatus(), failure.errorCode(), failure.errorMessage());
-			var latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
-					.orElse(null);
+			var latest = snapshotRepository.findLatestMetaByHouseId(house.getId()).orElse(null);
 			operationalState.recordProbe(house, RefreshOutcome.FAILED, completedAt,
-					currentFreshness(latest, completedAt), latest == null ? null : latest.getFetchedAt());
+					currentFreshness(latest, completedAt), latest == null ? null : latest.fetchedAt());
 			return;
 		}
 		if (auctions.outcome() == RefreshOutcome.NOT_MODIFIED && commodities.outcome() == RefreshOutcome.NOT_MODIFIED) {
 			updateValidators(house, auctions, commodities, completedAt);
 			attempt.complete(completedAt, RefreshOutcome.NOT_MODIFIED, 304, null, null, null);
 			log.debug("DB save discovered_houses (validators/last_read_at) + refresh_attempts: house={} "
-					+ "outcome=NOT_MODIFIED - reason: both endpoints returned 304; NO snapshot saved", house.getId());
-			var latest = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId())
-					.orElse(null);
+					+ "outcome=NOT_MODIFIED - reason: both endpoints returned 304; NO snapshot saved; rowsLoaded=0", house.getId());
+			var latest = snapshotRepository.findLatestMetaByHouseId(house.getId()).orElse(null);
 			operationalState.recordProbe(house, RefreshOutcome.NOT_MODIFIED, completedAt,
-					currentFreshness(latest, completedAt), latest == null ? null : latest.getFetchedAt());
+					currentFreshness(latest, completedAt), latest == null ? null : latest.fetchedAt());
 			return;
 		}
 
@@ -83,9 +82,12 @@ public class MarketSnapshotPersistenceService {
 		var auctionRows = rowsFrom(auctions, previous);
 		var commodityRows = commodityRowsFrom(commodities, previous);
 		var timestamps = sourceTimestamps(auctions, commodities, previous);
-		log.debug("Change detected for house={}: auctions={} (rows={}), commodities={} (rows={}), previousSnapshot={}",
-				house.getId(), auctions.outcome(), auctionRows.size(), commodities.outcome(), commodityRows.size(),
-				previous == null ? "none" : previous.getId());
+		var rowsLoaded = previous == null ? 0
+				: (auctions.outcome() == RefreshOutcome.CHANGED ? 0 : auctionRows.size())
+						+ (commodities.outcome() == RefreshOutcome.CHANGED ? 0 : commodityRows.size());
+		log.debug("Change detected for house={}: auctions={} (rows={}), commodities={} (rows={}), previousSnapshot={} "
+				+ "rowsLoaded={}", house.getId(), auctions.outcome(), auctionRows.size(), commodities.outcome(),
+				commodityRows.size(), previous == null ? "none" : previous.getId(), rowsLoaded);
 		var classification = refreshState.classify(timestamps == null ? null : timestamps.sourceLastModifiedAt(),
 				completedAt);
 		var snapshot = new MarketSnapshot(house.getRegion(), house.getRulesetId(), house.getRulesetName(),
@@ -106,9 +108,9 @@ public class MarketSnapshotPersistenceService {
 		operationalState.recordProbe(house, RefreshOutcome.CHANGED, completedAt, classification.status(), completedAt);
 	}
 
-	private FreshnessStatus currentFreshness(MarketSnapshotEntity snapshot, Instant now) {
+	private FreshnessStatus currentFreshness(SnapshotMeta snapshot, Instant now) {
 		return snapshot == null ? FreshnessStatus.UNKNOWN
-				: refreshState.classify(snapshot.getSourceLastModifiedAt(), now).status();
+				: refreshState.classify(snapshot.sourceLastModifiedAt(), now).status();
 	}
 
 	private void updateValidators(DiscoveredHouseEntity house, BlizzardFetchResult auctions,
