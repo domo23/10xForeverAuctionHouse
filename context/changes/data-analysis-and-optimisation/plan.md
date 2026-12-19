@@ -297,29 +297,29 @@ Confirm the production assumptions and the effect of the change on Supabase usag
 
 #### Automated
 
-- [x] 1.1 Backend tests pass: `cd backend && ./mvnw test`
-- [x] 1.2 New test asserts a NOT_MODIFIED/FAILED probe issues no row-table SELECT: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-- [x] 1.3 Existing endpoint tests still pass: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
+- [x] 1.1 Backend tests pass: `cd backend && ./mvnw test` — 0ff8b83
+- [x] 1.2 New test asserts a NOT_MODIFIED/FAILED probe issues no row-table SELECT: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest` — 0ff8b83
+- [x] 1.3 Existing endpoint tests still pass: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest` — 0ff8b83
 
 #### Manual
 
-- [x] 1.4 With debug logging locally, a 304 probe logs `rowsLoaded=0`
-- [x] 1.5 `GET` snapshot endpoint still returns the same payload for a seeded house
+- [x] 1.4 With debug logging locally, a 304 probe logs `rowsLoaded=0` — 0ff8b83
+- [x] 1.5 `GET` snapshot endpoint still returns the same payload for a seeded house — 0ff8b83
 
 ### Phase 2: Compact schema and JDBC row access
 
 #### Automated
 
-- [ ] 2.1 Migration applies on a clean and on a populated DB: `cd backend && ./mvnw test`
-- [ ] 2.2 Duplicate `auction_id` and commodity aggregation tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-- [ ] 2.3 Phase 1 probe guard still passes (no row-table SELECT on 304/FAILED)
-- [ ] 2.4 Endpoint test asserts commodity levels in the response: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
+- [x] 2.1 Migration applies on a clean and on a populated DB: `cd backend && ./mvnw test`
+- [x] 2.2 Duplicate `auction_id` and commodity aggregation tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
+- [x] 2.3 Phase 1 probe guard still passes (no row-table SELECT on 304/FAILED)
+- [x] 2.4 Endpoint test asserts commodity levels in the response: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
 
 #### Manual
 
-- [ ] 2.5 App against local Postgres with existing data: V5 applies and the next probe repopulates all houses
-- [ ] 2.6 `pg_total_relation_size` for ruleset-2 tables is approximately the measured compact sizes
-- [ ] 2.7 Response payload size for a large house is lower than before
+- [x] 2.5 App against local Postgres with existing data: V5 applies and the next probe repopulates all houses
+- [x] 2.6 `pg_total_relation_size` for ruleset-2 tables is approximately the measured compact sizes
+- [x] 2.7 Response payload size for a large house is lower than before
 
 ### Phase 3: Server-side copy-forward and API contract
 

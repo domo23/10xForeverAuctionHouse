@@ -14,4 +14,8 @@ public record NormalizedAuction(
 	public NormalizedAuction {
 		bonusLists = bonusLists == null ? List.of() : List.copyOf(bonusLists);
 	}
+
+	public static String variantKeyOf(List<Long> bonusLists) {
+		return bonusLists == null || bonusLists.isEmpty() ? null : bonusLists.toString();
+	}
 }

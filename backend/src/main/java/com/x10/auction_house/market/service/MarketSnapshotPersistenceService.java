@@ -4,11 +4,12 @@ import com.x10.auction_house.market.domain.DiscoveredHouse;
 import com.x10.auction_house.market.domain.FreshnessStatus;
 import com.x10.auction_house.market.domain.MarketSnapshot;
 import com.x10.auction_house.market.domain.NormalizedAuction;
-import com.x10.auction_house.market.domain.NormalizedCommodity;
+import com.x10.auction_house.market.domain.CommodityLevel;
 import com.x10.auction_house.market.domain.ProviderTimestamps;
 import com.x10.auction_house.market.domain.RefreshOutcome;
 import com.x10.auction_house.market.persistence.DiscoveredHouseEntity;
 import com.x10.auction_house.market.persistence.DiscoveredHouseRepository;
+import com.x10.auction_house.market.persistence.MarketRowJdbcRepository;
 import com.x10.auction_house.market.persistence.MarketSnapshotEntity;
 import com.x10.auction_house.market.persistence.MarketSnapshotRepository;
 import com.x10.auction_house.market.persistence.RefreshAttemptEntity;
@@ -17,7 +18,6 @@ import com.x10.auction_house.market.persistence.RefreshAttemptRepository;
 import com.x10.auction_house.market.provider.blizzard.BlizzardFetchResult;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 public class MarketSnapshotPersistenceService {
 	private final DiscoveredHouseRepository houseRepository;
 	private final MarketSnapshotRepository snapshotRepository;
+	private final MarketRowJdbcRepository rowRepository;
 	private final RefreshAttemptRepository attemptRepository;
 	private final RefreshStateService refreshState;
 	private final MarketOperationalState operationalState;
@@ -79,7 +80,7 @@ public class MarketSnapshotPersistenceService {
 		}
 
 		var previous = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId()).orElse(null);
-		var auctionRows = rowsFrom(auctions, previous);
+		var auctionRows = auctionRowsFrom(auctions, previous);
 		var commodityRows = commodityRowsFrom(commodities, previous);
 		var timestamps = sourceTimestamps(auctions, commodities, previous);
 		var rowsLoaded = previous == null ? 0
@@ -95,7 +96,9 @@ public class MarketSnapshotPersistenceService {
 				timestamps == null ? null : timestamps.sourceLastModifiedAt(), classification.freshnessSeconds(),
 				classification.status(), auctionRows, commodityRows);
 		var savedSnapshot = snapshotRepository.save(new MarketSnapshotEntity(house, snapshot));
-		log.debug("DB save market_snapshots id={} + auction_rows={} + commodity_rows={}: house={} fetchedAt={} "
+		rowRepository.insertAuctions(savedSnapshot.getId(), auctionRows);
+		rowRepository.insertCommodityLevels(savedSnapshot.getId(), commodityRows);
+		log.debug("DB save market_snapshots id={} + auction_rows={} + commodity_levels={}: house={} fetchedAt={} "
 				+ "sourceLastModified={} freshness={} - reason: at least one endpoint returned new data "
 				+ "(unchanged endpoint rows are copied from previous snapshot)", savedSnapshot.getId(),
 				auctionRows.size(), commodityRows.size(), house.getId(), completedAt,
@@ -150,25 +153,16 @@ public class MarketSnapshotPersistenceService {
 		return new ProviderTimestamps(previous.getFetchedAt(), previous.getSourceLastModifiedAt(), null, null, null);
 	}
 
-	private static List<NormalizedAuction> rowsFrom(BlizzardFetchResult result, MarketSnapshotEntity previous) {
+	// Rows of an unchanged endpoint are read back from the previous snapshot until server-side copy replaces this.
+	private List<NormalizedAuction> auctionRowsFrom(BlizzardFetchResult result, MarketSnapshotEntity previous) {
 		if (result.outcome() == RefreshOutcome.CHANGED && result.rows() != null) return result.rows().auctions();
 		if (previous == null) return List.of();
-		var rows = new ArrayList<NormalizedAuction>();
-		for (var row : previous.getAuctions()) {
-			rows.add(new NormalizedAuction(row.getAuctionId(), row.getItemId(), row.getVariantKey(), row.getQuantity(),
-					row.getBuyoutCopper(), row.getBidCopper(), row.getTimeLeft(), row.getBonusLists()));
-		}
-		return rows;
+		return rowRepository.findAuctions(previous.getId());
 	}
 
-	private static List<NormalizedCommodity> commodityRowsFrom(BlizzardFetchResult result, MarketSnapshotEntity previous) {
+	private List<CommodityLevel> commodityRowsFrom(BlizzardFetchResult result, MarketSnapshotEntity previous) {
 		if (result.outcome() == RefreshOutcome.CHANGED && result.rows() != null) return result.rows().commodities();
 		if (previous == null) return List.of();
-		var rows = new ArrayList<NormalizedCommodity>();
-		for (var row : previous.getCommodities()) {
-			rows.add(new NormalizedCommodity(row.getAuctionId(), row.getItemId(), row.getQuantity(),
-					row.getUnitPriceCopper(), row.getTimeLeft()));
-		}
-		return rows;
+		return rowRepository.findCommodityLevels(previous.getId());
 	}
 }

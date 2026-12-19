@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.x10.auction_house.market.domain.DiscoveredHouse;
 import com.x10.auction_house.market.domain.FreshnessStatus;
 import com.x10.auction_house.market.domain.NormalizedAuction;
-import com.x10.auction_house.market.domain.NormalizedCommodity;
+import com.x10.auction_house.market.domain.CommodityLevel;
 import com.x10.auction_house.market.domain.ProviderTimestamps;
 import com.x10.auction_house.market.domain.Region;
 import com.x10.auction_house.market.persistence.MarketSnapshotRepository;
@@ -80,7 +80,7 @@ class MarketIngestionIntegrationTest {
 
 	@BeforeEach
 	void clean() {
-		jdbc.execute("TRUNCATE refresh_attempts, auction_rows, commodity_rows, market_snapshots, discovered_houses CASCADE");
+		jdbc.execute("TRUNCATE refresh_attempts, auction_rows, commodity_levels, market_snapshots, discovered_houses CASCADE");
 		provider.reset();
 		provider.houses.add(HOUSE_1);
 	}
@@ -94,7 +94,7 @@ class MarketIngestionIntegrationTest {
 
 		assertEquals(1, snapshots.count());
 		assertEquals(1, count("auction_rows"));
-		assertEquals(1, count("commodity_rows"));
+		assertEquals(1, count("commodity_levels"));
 
 		provider.calls.clear();
 		provider.auctionResults.put(1L, BlizzardFetchResult.notModified(null));
@@ -115,7 +115,7 @@ class MarketIngestionIntegrationTest {
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), source));
 		ingestion.refreshAllHouses();
 		assertEquals(1, count("auction_rows"));
-		assertEquals(1, count("commodity_rows"));
+		assertEquals(1, count("commodity_levels"));
 
 		EXECUTED_SQL.clear();
 		provider.auctionResults.put(1L, BlizzardFetchResult.notModified(null));
@@ -133,7 +133,8 @@ class MarketIngestionIntegrationTest {
 		assertTrue(EXECUTED_SQL.stream().anyMatch(sql -> sql.toLowerCase().contains("market_snapshots")),
 				"expected the probe to query market_snapshots: " + EXECUTED_SQL);
 		var offenders = EXECUTED_SQL.stream().map(String::toLowerCase)
-				.filter(sql -> sql.trim().startsWith("select") && (sql.contains("auction_rows") || sql.contains("commodity_rows")))
+				.filter(sql -> sql.trim().startsWith("select") && (sql.contains("auction_rows") || sql.contains("commodity_rows")
+						|| sql.contains("commodity_levels")))
 				.toList();
 		assertTrue(offenders.isEmpty(), "probe read row tables: " + offenders);
 	}
@@ -205,6 +206,29 @@ class MarketIngestionIntegrationTest {
 	}
 
 	@Test
+	void duplicateAuctionIdInOneSnapshotKeepsFirstRow() {
+		var source = Instant.now().minus(10, ChronoUnit.MINUTES);
+		var duplicated = List.of(
+				new NormalizedAuction(100, 2589, null, 5, 1000L, 440L, "LONG", List.of()),
+				new NormalizedAuction(100, 2589, null, 5, 1000L, 540L, "LONG", List.of()),
+				new NormalizedAuction(101, 2589, "[1, 2]", 1, 2000L, null, "VERY_LONG", List.of(1L, 2L)));
+		provider.auctionResults.put(1L, changed(duplicated, List.of(), source));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), source));
+
+		ingestion.refreshAllHouses();
+
+		assertEquals(2, count("auction_rows"));
+		var rows = query().getSnapshot(Region.EU, 10, 1).auctions().stream()
+				.collect(java.util.stream.Collectors.toMap(NormalizedAuction::auctionId, row -> row));
+		assertEquals(440L, rows.get(100L).bidCopper());
+		assertEquals("LONG", rows.get(100L).timeLeft());
+		assertNull(rows.get(100L).variantKey());
+		assertEquals("[1, 2]", rows.get(101L).variantKey());
+		assertEquals(List.of(1L, 2L), rows.get(101L).bonusLists());
+		assertEquals("VERY_LONG", rows.get(101L).timeLeft());
+	}
+
+	@Test
 	void missingSourceTimeIsUnknownAndOldSourceIsStale() {
 		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), null));
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), null));
@@ -234,11 +258,11 @@ class MarketIngestionIntegrationTest {
 		return List.of(new NormalizedAuction(100, 2589, null, 5, 1000L, null, "LONG", List.of()));
 	}
 
-	private static List<NormalizedCommodity> commodityRows() {
-		return List.of(new NormalizedCommodity(200, 2589, 20, 50, "LONG"));
+	private static List<CommodityLevel> commodityRows() {
+		return List.of(new CommodityLevel(2589, 50, 20, 3));
 	}
 
-	private static BlizzardFetchResult changed(List<NormalizedAuction> auctions, List<NormalizedCommodity> commodities,
+	private static BlizzardFetchResult changed(List<NormalizedAuction> auctions, List<CommodityLevel> commodities,
 			Instant sourceLastModified) {
 		var header = sourceLastModified == null ? null : sourceLastModified.toString();
 		return BlizzardFetchResult.changed(new BlizzardRows(auctions, commodities,

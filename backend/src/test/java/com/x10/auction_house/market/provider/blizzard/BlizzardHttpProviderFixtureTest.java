@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.x10.auction_house.market.config.MarketProperties.BlizzardProperties;
 import com.x10.auction_house.market.config.MarketProperties.DiscoveryProperties;
+import com.x10.auction_house.market.domain.CommodityLevel;
 import com.x10.auction_house.market.domain.DiscoveredHouse;
 import com.x10.auction_house.market.domain.RefreshOutcome;
 import com.x10.auction_house.market.domain.Region;
@@ -126,6 +127,19 @@ class BlizzardHttpProviderFixtureTest {
 	}
 
 	@Test
+	void commodityListingsWithSameItemAndPriceCollapseIntoOneLevel() {
+		var house = provider.discover().houses().getFirst();
+
+		var result = provider.fetchCommodities(house, Optional.empty());
+
+		assertEquals(RefreshOutcome.CHANGED, result.outcome());
+		var levels = result.rows().commodities();
+		assertEquals(2, levels.size());
+		assertEquals(new CommodityLevel(19019, 50, 10, 1), levels.get(0));
+		assertEquals(new CommodityLevel(19019, 60, 25, 2), levels.get(1));
+	}
+
+	@Test
 	void rateLimitAndMalformedPayloadsBecomeRetryableFailures() {
 		var rateLimited = new DiscoveredHouse(Region.EU, 1, "Classic", 429, "Rate limited");
 		var rateLimit = provider.fetchAuctions(rateLimited, Optional.empty());
@@ -173,6 +187,14 @@ class BlizzardHttpProviderFixtureTest {
 		}
 		if ("/data/wow/ruleset/1/auctions/".equals(path)) {
 			respond(exchange, 200, "{\"auctions\":[{\"id\":123,\"name\":\"Fixture House\"}]}");
+			return;
+		}
+		if (path.endsWith("/auctions/123/commodities")) {
+			respond(exchange, 200, "{\"auctions\":["
+					+ "{\"id\":1,\"item\":{\"id\":19019},\"quantity\":10,\"unit_price\":50,\"time_left\":\"LONG\"},"
+					+ "{\"id\":2,\"item\":{\"id\":19019},\"quantity\":20,\"unit_price\":60,\"time_left\":\"SHORT\"},"
+					+ "{\"id\":3,\"item\":{\"id\":19019},\"quantity\":5,\"unit_price\":60,\"time_left\":\"LONG\"}]}",
+					LAST_MODIFIED);
 			return;
 		}
 		if (path.endsWith("/auctions/123")) {
