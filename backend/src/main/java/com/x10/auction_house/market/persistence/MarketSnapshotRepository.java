@@ -19,9 +19,6 @@ public interface MarketSnapshotRepository extends JpaRepository<MarketSnapshotEn
 			""")
 	Optional<SnapshotMeta> findLatestMetaByHouseId(@Param("houseId") Long houseId);
 
-	// Rows load lazily inside the caller's transaction; removed in Phase 3.
-	Optional<MarketSnapshotEntity> findFirstByHouseIdOrderByFetchedAtDesc(Long houseId);
-
 	@EntityGraph(attributePaths = {"house"})
 	@Query("""
 			select s from MarketSnapshotEntity s

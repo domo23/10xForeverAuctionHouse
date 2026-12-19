@@ -1,10 +1,10 @@
 package com.x10.auction_house.market.service;
 
+import com.x10.auction_house.market.domain.CommodityLevel;
 import com.x10.auction_house.market.domain.DiscoveredHouse;
 import com.x10.auction_house.market.domain.FreshnessStatus;
 import com.x10.auction_house.market.domain.MarketSnapshot;
 import com.x10.auction_house.market.domain.NormalizedAuction;
-import com.x10.auction_house.market.domain.CommodityLevel;
 import com.x10.auction_house.market.domain.ProviderTimestamps;
 import com.x10.auction_house.market.domain.RefreshOutcome;
 import com.x10.auction_house.market.persistence.DiscoveredHouseEntity;
@@ -79,16 +79,15 @@ public class MarketSnapshotPersistenceService {
 			return;
 		}
 
-		var previous = snapshotRepository.findFirstByHouseIdOrderByFetchedAtDesc(house.getId()).orElse(null);
-		var auctionRows = auctionRowsFrom(auctions, previous);
-		var commodityRows = commodityRowsFrom(commodities, previous);
+		var previous = snapshotRepository.findLatestMetaByHouseId(house.getId()).orElse(null);
+		var auctionRows = auctions.outcome() == RefreshOutcome.CHANGED && auctions.rows() != null
+				? auctions.rows().auctions() : List.<NormalizedAuction>of();
+		var commodityRows = commodities.outcome() == RefreshOutcome.CHANGED && commodities.rows() != null
+				? commodities.rows().commodities() : List.<CommodityLevel>of();
 		var timestamps = sourceTimestamps(auctions, commodities, previous);
-		var rowsLoaded = previous == null ? 0
-				: (auctions.outcome() == RefreshOutcome.CHANGED ? 0 : auctionRows.size())
-						+ (commodities.outcome() == RefreshOutcome.CHANGED ? 0 : commodityRows.size());
 		log.debug("Change detected for house={}: auctions={} (rows={}), commodities={} (rows={}), previousSnapshot={} "
-				+ "rowsLoaded={}", house.getId(), auctions.outcome(), auctionRows.size(), commodities.outcome(),
-				commodityRows.size(), previous == null ? "none" : previous.getId(), rowsLoaded);
+				+ "rowsLoaded=0", house.getId(), auctions.outcome(), auctionRows.size(), commodities.outcome(),
+				commodityRows.size(), previous == null ? "none" : previous.id());
 		var classification = refreshState.classify(timestamps == null ? null : timestamps.sourceLastModifiedAt(),
 				completedAt);
 		var snapshot = new MarketSnapshot(house.getRegion(), house.getRulesetId(), house.getRulesetName(),
@@ -98,11 +97,23 @@ public class MarketSnapshotPersistenceService {
 		var savedSnapshot = snapshotRepository.save(new MarketSnapshotEntity(house, snapshot));
 		rowRepository.insertAuctions(savedSnapshot.getId(), auctionRows);
 		rowRepository.insertCommodityLevels(savedSnapshot.getId(), commodityRows);
-		log.debug("DB save market_snapshots id={} + auction_rows={} + commodity_levels={}: house={} fetchedAt={} "
-				+ "sourceLastModified={} freshness={} - reason: at least one endpoint returned new data "
-				+ "(unchanged endpoint rows are copied from previous snapshot)", savedSnapshot.getId(),
-				auctionRows.size(), commodityRows.size(), house.getId(), completedAt,
-				snapshot.sourceLastModifiedAt(), classification.status());
+		var copiedAuctions = 0;
+		var copiedLevels = 0;
+		if (previous != null) {
+			if (auctions.outcome() != RefreshOutcome.CHANGED) {
+				copiedAuctions = rowRepository.copyAuctions(previous.id(), savedSnapshot.getId());
+			}
+			if (commodities.outcome() != RefreshOutcome.CHANGED) {
+				copiedLevels = rowRepository.copyCommodityLevels(previous.id(), savedSnapshot.getId());
+			}
+		}
+		log.debug("DB save market_snapshots id={}: house={} fetchedAt={} sourceLastModified={} freshness={} "
+				+ "insertedAuctions={} insertedCommodityLevels={} copiedAuctions={} copiedCommodityLevels={} "
+				+ "previousSnapshot={} rowsLoaded=0 - reason: at least one endpoint returned new data "
+				+ "(unchanged endpoint rows are copied server-side from previous snapshot)", savedSnapshot.getId(),
+				house.getId(), completedAt, snapshot.sourceLastModifiedAt(), classification.status(),
+				auctionRows.size(), commodityRows.size(), copiedAuctions, copiedLevels,
+				previous == null ? "none" : previous.id());
 		var removed = snapshotRepository.deleteByHouseIdAndIdNot(house.getId(), savedSnapshot.getId());
 		log.debug("DB delete market_snapshots: house={} removed={} - reason: retention keeps only the latest snapshot",
 				house.getId(), removed);
@@ -136,7 +147,7 @@ public class MarketSnapshotPersistenceService {
 
 	// Source time comes from the endpoint(s) that actually changed; a 304 carries no publication time.
 	private static ProviderTimestamps sourceTimestamps(BlizzardFetchResult auctions, BlizzardFetchResult commodities,
-			MarketSnapshotEntity previous) {
+			SnapshotMeta previous) {
 		ProviderTimestamps best = null;
 		for (var result : List.of(auctions, commodities)) {
 			if (result.outcome() != RefreshOutcome.CHANGED || result.rows() == null || result.rows().metadata() == null) {
@@ -150,19 +161,6 @@ public class MarketSnapshotPersistenceService {
 		}
 		if (best != null) return best;
 		if (previous == null) return null;
-		return new ProviderTimestamps(previous.getFetchedAt(), previous.getSourceLastModifiedAt(), null, null, null);
-	}
-
-	// Rows of an unchanged endpoint are read back from the previous snapshot until server-side copy replaces this.
-	private List<NormalizedAuction> auctionRowsFrom(BlizzardFetchResult result, MarketSnapshotEntity previous) {
-		if (result.outcome() == RefreshOutcome.CHANGED && result.rows() != null) return result.rows().auctions();
-		if (previous == null) return List.of();
-		return rowRepository.findAuctions(previous.getId());
-	}
-
-	private List<CommodityLevel> commodityRowsFrom(BlizzardFetchResult result, MarketSnapshotEntity previous) {
-		if (result.outcome() == RefreshOutcome.CHANGED && result.rows() != null) return result.rows().commodities();
-		if (previous == null) return List.of();
-		return rowRepository.findCommodityLevels(previous.getId());
+		return new ProviderTimestamps(previous.fetchedAt(), previous.sourceLastModifiedAt(), null, null, null);
 	}
 }

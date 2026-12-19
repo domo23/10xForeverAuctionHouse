@@ -55,6 +55,23 @@ public class MarketRowJdbcRepository {
 		});
 	}
 
+	public int copyAuctions(long previousSnapshotId, long newSnapshotId) {
+		return jdbc.update("""
+				INSERT INTO auction_rows
+				    (snapshot_id, auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus)
+				SELECT ?, auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus
+				FROM auction_rows WHERE snapshot_id = ?
+				""", newSnapshotId, previousSnapshotId);
+	}
+
+	public int copyCommodityLevels(long previousSnapshotId, long newSnapshotId) {
+		return jdbc.update("""
+				INSERT INTO commodity_levels (snapshot_id, item_id, unit_price_copper, quantity, listings)
+				SELECT ?, item_id, unit_price_copper, quantity, listings
+				FROM commodity_levels WHERE snapshot_id = ?
+				""", newSnapshotId, previousSnapshotId);
+	}
+
 	public List<NormalizedAuction> findAuctions(long snapshotId) {
 		return jdbc.query("""
 				SELECT auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus

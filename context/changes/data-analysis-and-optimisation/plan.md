@@ -310,27 +310,27 @@ Confirm the production assumptions and the effect of the change on Supabase usag
 
 #### Automated
 
-- [x] 2.1 Migration applies on a clean and on a populated DB: `cd backend && ./mvnw test`
-- [x] 2.2 Duplicate `auction_id` and commodity aggregation tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-- [x] 2.3 Phase 1 probe guard still passes (no row-table SELECT on 304/FAILED)
+- [x] 2.1 Migration applies on a clean and on a populated DB: `cd backend && ./mvnw test` — 450c1c1
+- [x] 2.2 Duplicate `auction_id` and commodity aggregation tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest` — 450c1c1
+- [x] 2.3 Phase 1 probe guard still passes (no row-table SELECT on 304/FAILED) — 450c1c1
 - [x] 2.4 Endpoint test asserts commodity levels in the response: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
-
+ — 450c1c1
 #### Manual
 
-- [x] 2.5 App against local Postgres with existing data: V5 applies and the next probe repopulates all houses
-- [x] 2.6 `pg_total_relation_size` for ruleset-2 tables is approximately the measured compact sizes
+- [x] 2.5 App against local Postgres with existing data: V5 applies and the next probe repopulates all houses — 450c1c1
+- [x] 2.6 `pg_total_relation_size` for ruleset-2 tables is approximately the measured compact sizes — 450c1c1
 - [x] 2.7 Response payload size for a large house is lower than before
-
+ — 450c1c1
 ### Phase 3: Server-side copy-forward and API contract
 
 #### Automated
 
-- [ ] 3.1 All backend tests pass: `cd backend && ./mvnw test`
-- [ ] 3.2 One-sided-change tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
+- [x] 3.1 All backend tests pass: `cd backend && ./mvnw test`
+- [x] 3.2 One-sided-change tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
 
 #### Manual
 
-- [ ] 3.3 Locally forced commodity-only change keeps the auction row count equal to the previous snapshot
+- [x] 3.3 Locally forced commodity-only change keeps the auction row count equal to the previous snapshot
 
 ### Phase 4: Rollout verification
 

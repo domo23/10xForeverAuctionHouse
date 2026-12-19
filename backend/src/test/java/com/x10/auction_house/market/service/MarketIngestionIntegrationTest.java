@@ -129,6 +129,7 @@ class MarketIngestionIntegrationTest {
 		assertNoRowTableSelects();
 	}
 
+	// Only statements starting with SELECT read rows into the app; INSERT ... SELECT stays inside Postgres.
 	private static void assertNoRowTableSelects() {
 		assertTrue(EXECUTED_SQL.stream().anyMatch(sql -> sql.toLowerCase().contains("market_snapshots")),
 				"expected the probe to query market_snapshots: " + EXECUTED_SQL);
@@ -181,15 +182,41 @@ class MarketIngestionIntegrationTest {
 		ingestion.refreshAllHouses();
 
 		var second = Instant.now().minus(5, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+		EXECUTED_SQL.clear();
 		provider.auctionResults.put(1L, BlizzardFetchResult.notModified(null));
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), second));
 		ingestion.refreshAllHouses();
 
 		assertEquals(1, snapshots.count());
+		assertNoRowTableSelects();
+		assertTrue(EXECUTED_SQL.stream().map(String::toLowerCase).anyMatch(
+				sql -> sql.trim().startsWith("insert into auction_rows") && sql.contains("select")),
+				"expected server-side INSERT ... SELECT copy of auctions: " + EXECUTED_SQL);
 		var latest = query().getSnapshot(Region.EU, 10, 1);
 		assertEquals(1, latest.auctions().size());
 		assertEquals(second, latest.sourceLastModifiedAt());
 		assertEquals(FreshnessStatus.FRESH, latest.freshnessStatus());
+	}
+
+	@Test
+	void auctionOnlyChangeCopiesCommodityLevelsServerSide() {
+		var first = Instant.now().minus(90, ChronoUnit.MINUTES);
+		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), first));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), first));
+		ingestion.refreshAllHouses();
+
+		EXECUTED_SQL.clear();
+		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), Instant.now().minus(5, ChronoUnit.MINUTES)));
+		provider.commodityResults.put(1L, BlizzardFetchResult.notModified(null));
+		ingestion.refreshAllHouses();
+
+		assertEquals(1, snapshots.count());
+		assertNoRowTableSelects();
+		assertTrue(EXECUTED_SQL.stream().map(String::toLowerCase).anyMatch(
+				sql -> sql.trim().startsWith("insert into commodity_levels") && sql.contains("select")),
+				"expected server-side INSERT ... SELECT copy of commodity levels: " + EXECUTED_SQL);
+		assertEquals(1, count("commodity_levels"));
+		assertEquals(1, count("auction_rows"));
 	}
 
 	@Test
