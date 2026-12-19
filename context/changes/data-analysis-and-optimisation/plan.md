@@ -39,7 +39,7 @@ Supabase egress was exhausted by the market ingestion backend reading whole snap
 
 ## Implementation Approach
 
-Phase 1 is a zero-schema fix that removes the dominant egress and adds a regression guard. Phase 2 swaps row storage to a compact schema accessed via `JdbcTemplate` (snapshot metadata stays JPA via projections); this drops the lazy `@OneToMany` lists, avoids composite-key entities, and lets inserts tolerate duplicate `auction_id` with `ON CONFLICT DO NOTHING`. Phase 3 builds on the JDBC repository to copy unchanged rows with `INSERT … SELECT` and ships the commodity-level API contract. Phase 4 is rollout verification.
+Phase 1 is a zero-schema fix that removes the dominant egress and adds a regression guard. Phase 2 swaps row storage to a compact schema accessed via `JdbcTemplate` (snapshot metadata stays JPA via projections); this drops the lazy `@OneToMany` lists, avoids composite-key entities, and lets inserts tolerate duplicate `auction_id` with `ON CONFLICT DO NOTHING`. Phase 3 builds on the JDBC repository to copy unchanged rows with `INSERT … SELECT`. Phase 2 also ships the commodity-level API contract, since it removes per-listing commodity data. Phase 4 is rollout verification.
 
 ## Critical Implementation Details
 
@@ -58,9 +58,9 @@ Remove full-row loads from the probe and API lookups without changing the schema
 
 **File**: `backend/src/main/java/com/x10/auction_house/market/persistence/MarketSnapshotRepository.java`, `.../service/MarketSnapshotPersistenceService.java`
 
-**Intent**: The FAILED and NOT_MODIFIED paths only need `id`, `fetchedAt`, `sourceLastModifiedAt`; fetch that as a projection and drop the `auctions` entity graph from the probe lookup. The CHANGED path still needs the previous snapshot id and metadata but, until Phase 3, may keep reading previous rows for copy-forward through lazy loading on demand.
+**Intent**: The FAILED and NOT_MODIFIED paths only need `id`, `fetchedAt`, `sourceLastModifiedAt`; fetch that as a projection and drop the `auctions` entity graph from the probe lookup. The CHANGED path needs the previous snapshot entity until Phase 3 (`rowsFrom`/`commodityRowsFrom` read `previous.getAuctions()`/`getCommodities()`, `sourceTimestamps` reads its getters), so it keeps a separate entity lookup.
 
-**Contract**: new projection `SnapshotMeta(id, fetchedAt, sourceLastModifiedAt)` returned by a derived/`@Query` method keyed by house id, ordered by `fetchedAt desc`, limit 1. No `@EntityGraph` on the probe lookup. `currentFreshness` accepts the projection.
+**Contract**: new projection `SnapshotMeta(id, fetchedAt, sourceLastModifiedAt)` returned by a derived/`@Query` method keyed by house id, ordered by `fetchedAt desc`, limit 1; used by the FAILED path (`:64`) and NOT_MODIFIED path (`:75`) only. `currentFreshness` accepts the projection. The CHANGED path (`:82`) uses a second method, `findFirstByHouseIdOrderByFetchedAtDesc` without `@EntityGraph` (rows load lazily inside the existing transaction); Phase 3 removes it.
 
 #### 2. API lookup without in-memory pagination
 
@@ -82,16 +82,16 @@ Remove full-row loads from the probe and API lookups without changing the schema
 
 **File**: `backend/src/test/java/com/x10/auction_house/market/service/MarketIngestionIntegrationTest.java`
 
-**Intent**: After a snapshot with auction and commodity rows exists, run a both-304 probe and assert no auction/commodity row is loaded (Hibernate `Statistics` entity-load counts for `AuctionRowEntity`/`CommodityRowEntity`, or SQL statement capture). Add the same assertion for the FAILED path.
+**Intent**: After a snapshot with auction and commodity rows exists, run a both-304 probe and assert no statement reads `auction_rows`/`commodity_rows` (or `commodity_levels` after Phase 2). Add the same assertion for the FAILED path.
 
-**Contract**: test enables Hibernate statistics for the test context only.
+**Contract**: capture executed SQL at the DataSource level (e.g. a datasource-proxy `DataSource` wrapper in the test context) and assert no captured SELECT references the row tables. Do not use Hibernate entity-load `Statistics`: Phase 2 removes the row entities and moves reads to `JdbcTemplate`, which Statistics cannot see, so the guard would pass vacuously.
 
 ### Success Criteria:
 
 #### Automated Verification:
 
 - Backend tests pass: `cd backend && ./mvnw test`
-- New test asserts a NOT_MODIFIED probe loads 0 auction/commodity entities: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
+- New test asserts a NOT_MODIFIED/FAILED probe issues no row-table SELECT: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
 - Existing endpoint tests still pass: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
 
 #### Manual Verification:
@@ -107,7 +107,7 @@ Remove full-row loads from the probe and API lookups without changing the schema
 
 ### Overview
 
-Replace per-listing commodity rows with price levels, compact auction rows, and move row reads/writes to JDBC.
+Replace per-listing commodity rows with price levels, compact auction rows, move row reads/writes to JDBC, and update the API commodity shape.
 
 ### Changes Required:
 
@@ -118,9 +118,10 @@ Replace per-listing commodity rows with price levels, compact auction rows, and 
 **Intent**: Drop and recreate row tables in the compact form and reset house validators so the next probe repopulates. Snapshot data is a latest-only, re-ingestable cache, so no backfill.
 
 **Contract**:
-- `auction_rows(snapshot_id bigint FK ON DELETE CASCADE, auction_id int/bigint, item_id int, quantity int, buyout_copper bigint, bid_copper bigint, time_left smallint or short code, bonus int[], PRIMARY KEY (snapshot_id, auction_id))`; no surrogate id, no `variant_key`, no `item_id` index. `auction_id` keeps `bigint` unless the implementer confirms headroom (research: max seen 690,729,846 fits int4; bigint is the safer default).
+- `auction_rows(snapshot_id bigint FK ON DELETE CASCADE, auction_id bigint, item_id int, quantity int, buyout_copper bigint, bid_copper bigint, time_left smallint, bonus int[], PRIMARY KEY (snapshot_id, auction_id))`; no surrogate id, no `variant_key`, no `item_id` index. `auction_id` stays `bigint` (max seen 690,729,846 fits int4 but bigint is the safe default). `time_left` is stored as a smallint code mapped from the Blizzard enum (SHORT/MEDIUM/LONG/VERY_LONG → 0–3) in the JDBC repository. `variantKey` is not stored; the API keeps the field and derives it from `bonus` using the existing key function (`UmbralVariantKey`/current `variantKey` builder). Duplicate `auction_id` in one snapshot: first row wins (`ON CONFLICT DO NOTHING`).
 - `commodity_levels(snapshot_id bigint FK ON DELETE CASCADE, item_id int, unit_price_copper bigint, quantity int, listings int, PRIMARY KEY (snapshot_id, item_id, unit_price_copper))`.
 - Drop `commodity_rows` and its sequence; delete all `market_snapshots`; null `last_modified_header`, `commodity_last_modified_header`, `source_last_modified_at`, `last_read_at` on `discovered_houses`.
+- Include, as a comment block at the bottom of V5 (or a `rollback/` note next to it), the SQL that recreates the V1/V3 `auction_rows`/`commodity_rows` shape, for use in a rollback migration.
 
 #### 2. JDBC row repository
 
@@ -150,7 +151,15 @@ Replace per-listing commodity rows with price levels, compact auction rows, and 
 
 **File**: `MarketIngestionIntegrationTest.java`, `MarketSnapshotEndpointTest.java`
 
-**Intent**: Adjust table names/row counts (`commodity_levels`), add a test where one `auction_id` appears twice in a snapshot (no failure, one row kept), and a test that commodity listings with the same item/price collapse into one level with summed quantity and `listings` count.
+**Intent**: Adjust table names/row counts (`commodity_levels`), update endpoint assertions to the level shape, add a test where one `auction_id` appears twice in a snapshot (no failure, one row kept), and a test that commodity listings with the same item/price collapse into one level with summed quantity and `listings` count.
+
+#### 6. API response contract
+
+**File**: `api/MarketSnapshotResponse.java`, `service/MarketSnapshotQueryService.java`
+
+**Intent**: Moved here from Phase 3 because Phase 2 removes the per-listing commodity data the current response depends on. Return `commodities` as price levels; drop per-listing `auctionId`/`timeLeft` for commodities. Rows come from the JDBC repository.
+
+**Contract**: `MarketSnapshotResponse.commodities` becomes `List<CommodityLevel>`. Breaking JSON change for commodities only; no frontend consumer found. Auctions keep their response shape, with `variantKey` derived from `bonus`.
 
 ### Success Criteria:
 
@@ -158,12 +167,14 @@ Replace per-listing commodity rows with price levels, compact auction rows, and 
 
 - Migration applies on a clean and on a populated DB (Testcontainers/`TestPostgres`): `cd backend && ./mvnw test`
 - Duplicate `auction_id` and commodity aggregation tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-- Phase 1 probe test still passes (0 rows loaded on 304).
+- Phase 1 probe guard still passes (no row-table SELECT on 304/FAILED).
+- Endpoint test asserts commodity levels in the response: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
 
 #### Manual Verification:
 
-- Run the app against local Postgres with existing data; V5 applies; the next probe repopulates all houses (validators reset).
+- Run the app against local Postgres with existing data; V5 applies; the next probe repopulates all houses (validators reset). Until then `GET` snapshot returns the empty/not-found response; confirm that behaviour is acceptable.
 - `pg_total_relation_size` for ruleset-2 tables is ≈ the measured compact sizes (auctions ≈ 108 MB, commodity levels ≈ 13 MB per 15-house cycle).
+- Response payload size for a large house is lower than before.
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
 
@@ -173,7 +184,7 @@ Replace per-listing commodity rows with price levels, compact auction rows, and 
 
 ### Overview
 
-Stop reading unchanged rows into the app, and expose commodity price levels in the API.
+Stop reading unchanged rows into the app.
 
 ### Changes Required:
 
@@ -183,21 +194,13 @@ Stop reading unchanged rows into the app, and expose commodity price levels in t
 
 **Intent**: When exactly one endpoint is CHANGED, insert the new snapshot's rows for the changed endpoint from the provider data and copy the unchanged endpoint with `INSERT INTO … SELECT … FROM … WHERE snapshot_id = :previous` so no rows travel to the app. Remove `rowsFrom`/`commodityRowsFrom` previous-snapshot branches.
 
-**Contract**: `copyAuctions(previousSnapshotId, newSnapshotId)` and `copyCommodityLevels(previousSnapshotId, newSnapshotId)`. The no-previous-snapshot case inserts nothing for the unchanged endpoint (same as today's `List.of()`).
+**Contract**: `copyAuctions(previousSnapshotId, newSnapshotId)` and `copyCommodityLevels(previousSnapshotId, newSnapshotId)`. The no-previous-snapshot case inserts nothing for the unchanged endpoint (same as today's `List.of()`). The CHANGED path switches to the `SnapshotMeta` projection, retiring the entity lookup added in Phase 1.
 
-#### 2. API response contract
+#### 2. Tests
 
-**File**: `api/MarketSnapshotResponse.java`, `service/MarketSnapshotQueryService.java`
+**File**: `MarketIngestionIntegrationTest.java` (`commodityOnlyChangeKeepsPreviousAuctionRowsAndUsesChangedSourceTime` and siblings)
 
-**Intent**: Return `commodities` as price levels; drop per-listing `auctionId`/`timeLeft` for commodities. Rows come from the JDBC repository.
-
-**Contract**: `MarketSnapshotResponse.commodities` becomes `List<CommodityLevel>`. This is a breaking JSON change for commodities only; no frontend consumer found.
-
-#### 3. Tests
-
-**File**: `MarketIngestionIntegrationTest.java` (`commodityOnlyChangeKeepsPreviousAuctionRowsAndUsesChangedSourceTime` and siblings), `MarketSnapshotEndpointTest.java`
-
-**Intent**: Existing one-sided-change tests must still pass using server-side copy; assert via the Phase 1 mechanism that the CHANGED path loads no row entities/rows into the app for the unchanged endpoint, and update endpoint assertions to the level shape.
+**Intent**: Existing one-sided-change tests must still pass using server-side copy; using the Phase 1 SQL-capture mechanism, assert that the CHANGED path issues no SELECT on the row tables for the unchanged endpoint (only `INSERT … SELECT`).
 
 ### Success Criteria:
 
@@ -205,12 +208,10 @@ Stop reading unchanged rows into the app, and expose commodity price levels in t
 
 - All backend tests pass: `cd backend && ./mvnw test`
 - One-sided-change tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-- Endpoint test asserts commodity levels in the response: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
 
 #### Manual Verification:
 
 - Locally force a one-sided change (commodity only) and confirm the auction row count of the new snapshot equals the previous one.
-- Response payload size for a large house is lower than before.
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
 
@@ -256,7 +257,7 @@ Confirm the production assumptions and the effect of the change on Supabase usag
 
 ### Integration Tests:
 
-- 304 and FAILED probes load 0 row entities/rows.
+- 304 and FAILED probes issue no row-table SELECT (SQL capture).
 - One-sided changes copy the unchanged endpoint in SQL and preserve source-time semantics.
 - API returns auctions and commodity levels for the latest snapshot.
 
@@ -276,7 +277,8 @@ Confirm the production assumptions and the effect of the change on Supabase usag
 
 - V5 is destructive for market rows by design (data is latest-only and re-ingestable). Expect a short window of empty market data until probes repopulate all houses.
 - Validators in `discovered_houses` must be cleared in the same migration.
-- Roll back by redeploying the previous version and re-running ingestion; V5 has no automatic down migration.
+- Rollback is not a plain redeploy: the previous code expects the V1/V3 row tables and cannot run against V5. Roll back by applying a forward migration (V6) that recreates the old tables from the SQL kept with V5, resetting validators again, then redeploying the previous version and re-running ingestion. Otherwise treat V5 as roll-forward only.
+- Deploy by stopping the old instance before starting the new one (no rolling overlap), so the old code never writes to the dropped tables.
 
 ## References
 
@@ -296,7 +298,7 @@ Confirm the production assumptions and the effect of the change on Supabase usag
 #### Automated
 
 - [ ] 1.1 Backend tests pass: `cd backend && ./mvnw test`
-- [ ] 1.2 New test asserts a NOT_MODIFIED probe loads 0 auction/commodity entities: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
+- [ ] 1.2 New test asserts a NOT_MODIFIED/FAILED probe issues no row-table SELECT: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
 - [ ] 1.3 Existing endpoint tests still pass: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
 
 #### Manual
@@ -310,12 +312,14 @@ Confirm the production assumptions and the effect of the change on Supabase usag
 
 - [ ] 2.1 Migration applies on a clean and on a populated DB: `cd backend && ./mvnw test`
 - [ ] 2.2 Duplicate `auction_id` and commodity aggregation tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-- [ ] 2.3 Phase 1 probe test still passes (0 rows loaded on 304)
+- [ ] 2.3 Phase 1 probe guard still passes (no row-table SELECT on 304/FAILED)
+- [ ] 2.4 Endpoint test asserts commodity levels in the response: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
 
 #### Manual
 
-- [ ] 2.4 App against local Postgres with existing data: V5 applies and the next probe repopulates all houses
-- [ ] 2.5 `pg_total_relation_size` for ruleset-2 tables is approximately the measured compact sizes
+- [ ] 2.5 App against local Postgres with existing data: V5 applies and the next probe repopulates all houses
+- [ ] 2.6 `pg_total_relation_size` for ruleset-2 tables is approximately the measured compact sizes
+- [ ] 2.7 Response payload size for a large house is lower than before
 
 ### Phase 3: Server-side copy-forward and API contract
 
@@ -323,12 +327,10 @@ Confirm the production assumptions and the effect of the change on Supabase usag
 
 - [ ] 3.1 All backend tests pass: `cd backend && ./mvnw test`
 - [ ] 3.2 One-sided-change tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-- [ ] 3.3 Endpoint test asserts commodity levels in the response: `cd backend && ./mvnw test -Dtest=MarketSnapshotEndpointTest`
 
 #### Manual
 
-- [ ] 3.4 Locally forced commodity-only change keeps the auction row count equal to the previous snapshot
-- [ ] 3.5 Response payload size for a large house is lower than before
+- [ ] 3.3 Locally forced commodity-only change keeps the auction row count equal to the previous snapshot
 
 ### Phase 4: Rollout verification
 
