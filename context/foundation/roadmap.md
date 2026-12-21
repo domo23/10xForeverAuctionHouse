@@ -3,7 +3,7 @@ project: 10xForeverAuctionHouse
 version: 1
 status: draft
 created: 2026-12-11
-updated: 2026-12-17
+updated: 2026-12-21
 prd_version: 1
 main_goal: speed
 top_blocker: external
@@ -41,7 +41,7 @@ Players can already browse WoW Forever auction-house data outside the game, but 
 
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | establish-market-data-freshness | (foundation) establish a minimal market-data path with hourly upstream-refresh verification | — | Non-Functional Requirements (freshness), FR-001 | in-progress |
+| F-01 | establish-market-data-freshness | (foundation) establish a minimal market-data path with hourly upstream-refresh verification | — | Non-Functional Requirements (freshness), FR-001 | done |
 | F-02 | establish-authenticated-identity | (foundation) establish the minimal authenticated identity contract needed for personal watchlists | — | Access Control, FR-005 | ready |
 | F-03 | verify-live-notification-delivery | (foundation) establish a verifiable in-browser event-delivery path for watched-item alerts | — | Non-Functional Requirements (live delivery), FR-008–FR-011 | ready |
 | S-07 | enrich-market-items-with-metadata | see item names, categories, variants, and Umbral attribution joined onto market rows | F-01 | US-01, FR-002, FR-003 | proposed |
@@ -89,7 +89,7 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
   - How should upstream cache headers and missing freshness timestamps be represented in the application? — Owner: team. Block: no.
 - **Risk:** Blizzard auction endpoints are verified and expose listing quantities and prices, but observed cache headers can outlive the hourly publication cadence; the adapter must retain upstream metadata and distinguish source age from fetch age.
 - **Note:** The Umbral adapter and `UmbralMetadataCacheService` are delivered here but intentionally not wired into the market response (impl-review F5); joining is owned by S-07.
-- **Status:** in-progress
+- **Status:** done
 
 ### F-02: Establish authenticated identity
 
@@ -248,3 +248,4 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 ## Done
 
 (Empty on first generation. `/10x-archive` appends entries here.)
+- **F-01: (foundation) establish the smallest market-data contract and hourly upstream-refresh verification needed for user-facing discovery.** — Archived 2026-12-21 → `context/archive/2026-12-11-establish-market-data-freshness/`. Lesson: —.
