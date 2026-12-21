@@ -15,7 +15,7 @@ public record MarketSnapshot(
 		Long freshnessSeconds,
 		FreshnessStatus freshnessStatus,
 		List<NormalizedAuction> auctions,
-		List<NormalizedCommodity> commodities) {
+		List<CommodityLevel> commodities) {
 	public MarketSnapshot {
 		auctions = auctions == null ? List.of() : List.copyOf(auctions);
 		commodities = commodities == null ? List.of() : List.copyOf(commodities);

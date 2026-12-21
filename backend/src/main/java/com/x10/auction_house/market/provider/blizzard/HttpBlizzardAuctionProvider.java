@@ -4,7 +4,7 @@ import com.x10.auction_house.market.config.MarketProperties.BlizzardProperties;
 import com.x10.auction_house.market.config.MarketProperties.DiscoveryProperties;
 import com.x10.auction_house.market.domain.DiscoveredHouse;
 import com.x10.auction_house.market.domain.NormalizedAuction;
-import com.x10.auction_house.market.domain.NormalizedCommodity;
+import com.x10.auction_house.market.domain.CommodityLevel;
 import com.x10.auction_house.market.domain.ProviderTimestamps;
 import com.x10.auction_house.market.domain.Region;
 import com.x10.auction_house.market.provider.blizzard.dto.Auction;
@@ -16,6 +16,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.function.Predicate;
 import java.util.List;
 import java.util.Optional;
@@ -80,7 +81,7 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 	private <T> BlizzardFetchResult fetch(
 			Supplier<ResponseEntity<T>> request,
 			Function<T, List<NormalizedAuction>> auctionMapper,
-			Function<T, List<NormalizedCommodity>> commodityMapper) {
+			Function<T, List<CommodityLevel>> commodityMapper) {
 		try {
 			var response = request.get();
 			if (response.getStatusCode().value() == 304) {
@@ -103,7 +104,7 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 	}
 
 	private static BlizzardRows rows(HttpHeaders headers, List<NormalizedAuction> auctions,
-			List<NormalizedCommodity> commodities) {
+			List<CommodityLevel> commodities) {
 		var lastModified = parseDate(headers.getFirst(HttpHeaders.LAST_MODIFIED));
 		return new BlizzardRows(auctions, commodities, new ProviderTimestamps(
 				Instant.now(), lastModified, headers.getFirst(HttpHeaders.DATE), headers.getFirst(HttpHeaders.CACHE_CONTROL),
@@ -115,21 +116,28 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 		for (var row : orEmpty(rows)) {
 			var item = required(row.item(), "item");
 			var bonuses = new ArrayList<>(orEmpty(item.bonusLists()));
-			var variant = bonuses.isEmpty() ? null : bonuses.toString();
+			var variant = NormalizedAuction.variantKeyOf(bonuses);
 			result.add(new NormalizedAuction(required(row.id(), "id"), required(item.id(), "item.id"), variant,
 					required(row.quantity(), "quantity"), row.buyout(), row.bid(), row.timeLeft(), bonuses));
 		}
 		return result;
 	}
 
-	private static List<NormalizedCommodity> parseCommodities(List<Commodity> rows) {
-		var result = new ArrayList<NormalizedCommodity>();
-		for (var row : orEmpty(rows)) {
-			result.add(new NormalizedCommodity(required(row.id(), "id"),
-					required(required(row.item(), "item").id(), "item.id"),
-					required(row.quantity(), "quantity"), required(row.unitPrice(), "unit_price"),
-					row.timeLeft()));
+	// Listings with the same item and unit price collapse into one level.
+	private static List<CommodityLevel> parseCommodities(List<Commodity> rows) {
+		record LevelKey(long itemId, long unitPriceCopper) {
 		}
+		var quantities = new LinkedHashMap<LevelKey, long[]>();
+		for (var row : orEmpty(rows)) {
+			var key = new LevelKey(required(required(row.item(), "item").id(), "item.id"),
+					required(row.unitPrice(), "unit_price"));
+			var level = quantities.computeIfAbsent(key, ignored -> new long[2]);
+			level[0] += required(row.quantity(), "quantity");
+			level[1]++;
+		}
+		var result = new ArrayList<CommodityLevel>(quantities.size());
+		quantities.forEach((key, level) -> result.add(
+				new CommodityLevel(key.itemId(), key.unitPriceCopper(), level[0], (int) level[1])));
 		return result;
 	}
 

@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.x10.auction_house.market.domain.CommodityLevel;
 import com.x10.auction_house.market.domain.DiscoveredHouse;
 import com.x10.auction_house.market.domain.NormalizedAuction;
 import com.x10.auction_house.market.domain.ProviderTimestamps;
@@ -49,7 +50,7 @@ class MarketSnapshotEndpointTest {
 
 	@BeforeEach
 	void clean() {
-		jdbc.execute("TRUNCATE refresh_attempts, auction_rows, commodity_rows, market_snapshots, discovered_houses CASCADE");
+		jdbc.execute("TRUNCATE refresh_attempts, auction_rows, commodity_levels, market_snapshots, discovered_houses CASCADE");
 		provider.reset();
 		provider.houses.add(HOUSE);
 	}
@@ -65,6 +66,12 @@ class MarketSnapshotEndpointTest {
 				.andExpect(jsonPath("$.fetchedAt").exists())
 				.andExpect(jsonPath("$.sourceLastModifiedAt").exists())
 				.andExpect(jsonPath("$.auctions.length()").value(1))
+				.andExpect(jsonPath("$.commodities.length()").value(1))
+				.andExpect(jsonPath("$.commodities[0].itemId").value(2589))
+				.andExpect(jsonPath("$.commodities[0].unitPriceCopper").value(50))
+				.andExpect(jsonPath("$.commodities[0].quantity").value(20))
+				.andExpect(jsonPath("$.commodities[0].listings").value(3))
+				.andExpect(jsonPath("$.commodities[0].auctionId").doesNotExist())
 				.andReturn().getResponse().getContentAsString();
 
 		assertFalse(body.contains("super-secret-value"));
@@ -114,7 +121,9 @@ class MarketSnapshotEndpointTest {
 		var header = sourceLastModified == null ? null : sourceLastModified.toString();
 		provider.auctionResults.put(1L, BlizzardFetchResult.changed(new BlizzardRows(auctions, List.of(),
 				new ProviderTimestamps(Instant.now(), sourceLastModified, null, null, header))));
-		provider.commodityResults.put(1L, BlizzardFetchResult.notModified(null));
+		provider.commodityResults.put(1L, BlizzardFetchResult.changed(new BlizzardRows(List.of(),
+				List.of(new CommodityLevel(2589, 50, 20, 3)),
+				new ProviderTimestamps(Instant.now(), sourceLastModified, null, null, header))));
 		ingestion.refreshAllHouses();
 	}
 }

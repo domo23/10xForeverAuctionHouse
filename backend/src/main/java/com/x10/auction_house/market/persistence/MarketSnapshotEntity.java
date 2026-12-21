@@ -2,7 +2,6 @@ package com.x10.auction_house.market.persistence;
 
 import com.x10.auction_house.market.domain.FreshnessStatus;
 import com.x10.auction_house.market.domain.MarketSnapshot;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,11 +12,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -46,11 +42,6 @@ public class MarketSnapshotEntity {
 	@Column(name = "freshness_status", nullable = false, length = 16)
 	private FreshnessStatus freshnessStatus;
 
-	@OneToMany(mappedBy = "snapshot", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<AuctionRowEntity> auctions = new ArrayList<>();
-	@OneToMany(mappedBy = "snapshot", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<CommodityRowEntity> commodities = new ArrayList<>();
-
 	public MarketSnapshotEntity(DiscoveredHouseEntity house, MarketSnapshot snapshot) {
 		this.house = house;
 		this.source = snapshot.source();
@@ -58,10 +49,5 @@ public class MarketSnapshotEntity {
 		this.sourceLastModifiedAt = snapshot.sourceLastModifiedAt();
 		this.freshnessSeconds = snapshot.freshnessSeconds();
 		this.freshnessStatus = snapshot.freshnessStatus();
-		snapshot.auctions().forEach(row -> auctions.add(new AuctionRowEntity(this, row)));
-		snapshot.commodities().forEach(row -> commodities.add(new CommodityRowEntity(this, row)));
 	}
-
-	public List<AuctionRowEntity> getAuctions() { return List.copyOf(auctions); }
-	public List<CommodityRowEntity> getCommodities() { return List.copyOf(commodities); }
 }
