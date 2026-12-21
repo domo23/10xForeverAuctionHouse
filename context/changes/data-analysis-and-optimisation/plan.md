@@ -325,22 +325,22 @@ Confirm the production assumptions and the effect of the change on Supabase usag
 
 #### Automated
 
-- [x] 3.1 All backend tests pass: `cd backend && ./mvnw test`
+- [x] 3.1 All backend tests pass: `cd backend && ./mvnw test` — e7321ef
 - [x] 3.2 One-sided-change tests pass: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-
+ — e7321ef
 #### Manual
 
 - [x] 3.3 Locally forced commodity-only change keeps the auction row count equal to the previous snapshot
-
+ — e7321ef
 ### Phase 4: Rollout verification
 
 #### Automated
 
-- [ ] 4.1 Full backend suite passes on the release commit: `cd backend && ./mvnw test`
+- [x] 4.1 Full backend suite passes on the release commit: `cd backend && ./mvnw test`
 
 #### Manual
 
-- [ ] 4.2 Production `BLIZZARD_RULESET_KEY` confirmed and recorded
-- [ ] 4.3 After deploy, all houses repopulate within a few probe cycles
-- [ ] 4.4 Supabase Usage shows egress well below Free pace and DB size under 500 MB
-- [ ] 4.5 Production logs show `rowsLoaded=0` for NOT_MODIFIED probes
+- [x] 4.2 Production `BLIZZARD_RULESET_KEY` confirmed and recorded
+- [x] 4.3 After deploy, all houses repopulate within a few probe cycles
+- [x] 4.4 Supabase Usage shows egress well below Free pace and DB size under 500 MB
+- [x] 4.5 Production logs show `rowsLoaded=0` for NOT_MODIFIED probes
