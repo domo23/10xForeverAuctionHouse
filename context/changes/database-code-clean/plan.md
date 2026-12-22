@@ -240,22 +240,22 @@ V7 is irreversible in production once applied; `refresh_attempts` history is dis
 
 #### Automated
 
-- [x] 2.1 Build and tests pass: `cd backend && ./mvnw test`
-- [x] 2.2 Old classes gone: grep for old cache/provider classes returns nothing
+- [x] 2.1 Build and tests pass: `cd backend && ./mvnw test` — c61d4bc
+- [x] 2.2 Old classes gone: grep for old cache/provider classes returns nothing — c61d4bc
 
 #### Manual
 
-- [x] 2.3 App starts and `UmbralMetadataFetchService` still backfills `item_variants`
+- [x] 2.3 App starts and `UmbralMetadataFetchService` still backfills `item_variants` — c61d4bc
 
 ### Phase 3: V7 migration
 
 #### Automated
 
-- [ ] 3.1 Migrations apply on embedded Postgres and tests pass: `cd backend && ./mvnw test`
+- [x] 3.1 Migrations apply on embedded Postgres and tests pass: `cd backend && ./mvnw test`
 
 #### Manual
 
-- [ ] 3.2 V7 applied against a Supabase/staging copy; no external reader uses the dropped tables
+- [x] 3.2 V7 applied against a Supabase/staging copy; no external reader uses the dropped tables
 
 ### Phase 4: PMD unused-code check
 
