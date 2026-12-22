@@ -2,6 +2,7 @@ package com.x10.auction_house.market.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.x10.auction_house.market.config.MarketProperties;
+import com.x10.auction_house.market.domain.ItemVariantRecord;
 import com.x10.auction_house.market.domain.UmbralFetchStatus;
 import com.x10.auction_house.market.domain.VariantKey;
 import com.x10.auction_house.market.persistence.ItemVariantJdbcRepository;
@@ -26,6 +27,8 @@ import org.springframework.web.client.RestClientResponseException;
 @Slf4j
 public class UmbralMetadataFetchService {
 	private static final Duration DEFAULT_RETRY_AFTER = Duration.ofSeconds(30);
+	private static final Duration MAX_RETRY_AFTER = Duration.ofMinutes(5);
+	private static final int MAX_CONSECUTIVE_RATE_LIMITS = 5;
 
 	private final ItemVariantJdbcRepository repository;
 	private final UmbralMetadataHttpClient client;
@@ -67,6 +70,8 @@ public class UmbralMetadataFetchService {
 		}
 		try {
 			run();
+		} catch (RateLimitedRunAbort exception) {
+			log.warn("Umbral metadata fetch aborted: {}", exception.getMessage());
 		} catch (InterruptedException exception) {
 			Thread.currentThread().interrupt();
 			log.info("Umbral metadata fetch interrupted");
@@ -89,7 +94,7 @@ public class UmbralMetadataFetchService {
 				if (fetchPair(pair, limiter, baseNames)) {
 					resolved++;
 				}
-			} catch (InterruptedException exception) {
+			} catch (InterruptedException | RateLimitedRunAbort exception) {
 				throw exception;
 			} catch (RuntimeException exception) {
 				log.warn("Umbral fetch of item={} bonus={} failed: {}: {}", pair.itemId(), pair.bonusId(),
@@ -118,7 +123,15 @@ public class UmbralMetadataFetchService {
 		if (body == null) {
 			return false;
 		}
-		var variant = parser.parse(body, baseName, clock.instant());
+		ItemVariantRecord variant;
+		try {
+			variant = parser.parse(body, baseName, clock.instant());
+		} catch (RuntimeException exception) {
+			log.warn("Umbral tooltip item={} bonus={} cannot be parsed, recording FAILED: {}: {}", pair.itemId(),
+					pair.bonusId(), exception.getClass().getSimpleName(), exception.getMessage());
+			repository.recordState(pair.itemId(), pair.bonusId(), UmbralFetchStatus.FAILED, 200);
+			return false;
+		}
 		if (!base && variant.name().equals(baseName)) {
 			repository.recordState(pair.itemId(), pair.bonusId(), UmbralFetchStatus.NOT_A_VARIANT, 200);
 			return false;
@@ -133,6 +146,7 @@ public class UmbralMetadataFetchService {
 
 	// Returns the body, or null when the pair is settled as FAILED or should be retried in a later run.
 	private String request(VariantKey pair, UmbralRequestRateLimiter limiter) throws InterruptedException {
+		int rateLimits = 0;
 		while (true) {
 			limiter.acquire();
 			try {
@@ -141,6 +155,10 @@ public class UmbralMetadataFetchService {
 			} catch (RestClientResponseException exception) {
 				var status = exception.getStatusCode();
 				if (status.value() == 429) {
+					if (++rateLimits > MAX_CONSECUTIVE_RATE_LIMITS) {
+						throw new RateLimitedRunAbort("Umbral still answered 429 after " + MAX_CONSECUTIVE_RATE_LIMITS
+								+ " pauses for item=" + pair.itemId() + " bonus=" + pair.bonusId());
+					}
 					var pause = retryAfter(exception);
 					log.warn("Umbral rate limit hit, pausing {}", pause);
 					sleeper.sleep(pause);
@@ -163,9 +181,17 @@ public class UmbralMetadataFetchService {
 		var header = exception.getResponseHeaders() == null ? null
 				: exception.getResponseHeaders().getFirst("Retry-After");
 		try {
-			return header == null ? DEFAULT_RETRY_AFTER : Duration.ofSeconds(Math.max(1, Long.parseLong(header.trim())));
-		} catch (NumberFormatException notSeconds) {
+			var pause = header == null ? DEFAULT_RETRY_AFTER
+					: Duration.ofSeconds(Math.max(1, Long.parseLong(header.trim())));
+			return pause.compareTo(MAX_RETRY_AFTER) > 0 ? MAX_RETRY_AFTER : pause;
+		} catch (NumberFormatException | ArithmeticException notSeconds) {
 			return DEFAULT_RETRY_AFTER;
+		}
+	}
+
+	private static final class RateLimitedRunAbort extends RuntimeException {
+		RateLimitedRunAbort(String message) {
+			super(message);
 		}
 	}
 }

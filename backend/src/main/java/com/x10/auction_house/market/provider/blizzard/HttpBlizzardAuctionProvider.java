@@ -115,23 +115,31 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 
 	private static List<NormalizedAuction> parseAuctions(List<Auction> rows) {
 		var result = new ArrayList<NormalizedAuction>();
+		int multiBonus = 0;
+		Long firstMultiBonusAuction = null;
 		for (var row : orEmpty(rows)) {
 			var item = required(row.item(), "item");
 			var auctionId = required(row.id(), "id");
+			if (item.bonusLists() != null && item.bonusLists().size() > 1) {
+				multiBonus++;
+				if (firstMultiBonusAuction == null) firstMultiBonusAuction = auctionId;
+			}
 			result.add(new NormalizedAuction(auctionId, required(item.id(), "item.id"),
 					required(row.quantity(), "quantity"), row.buyout(), row.bid(), row.timeLeft(),
-					bonusIdOf(auctionId, item.bonusLists())));
+					bonusIdOf(item.bonusLists())));
+		}
+		if (multiBonus > 0) {
+			log.warn("{} auction(s) have more than one bonus list (first: auction {}); using the first bonus of each",
+					multiBonus, firstMultiBonusAuction);
 		}
 		return result;
 	}
 
-	// The first bonus is the variant; 0 when the item has none.
-	static int bonusIdOf(long auctionId, List<Long> bonusLists) {
+	// The first bonus is the variant; 0 when the item has none or the value is unusable.
+	static int bonusIdOf(List<Long> bonusLists) {
 		if (bonusLists == null || bonusLists.isEmpty()) return 0;
-		if (bonusLists.size() > 1) {
-			log.warn("Auction {} has {} bonus lists {}; using the first", auctionId, bonusLists.size(), bonusLists);
-		}
-		return Math.toIntExact(bonusLists.getFirst());
+		var first = bonusLists.getFirst();
+		return first == null || first < 0 || first > Integer.MAX_VALUE ? 0 : first.intValue();
 	}
 
 	// Listings with the same item and unit price collapse into one level.

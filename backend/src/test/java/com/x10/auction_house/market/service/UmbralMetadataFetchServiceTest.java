@@ -154,6 +154,43 @@ class UmbralMetadataFetchServiceTest {
 	}
 
 	@Test
+	void permanentRateLimitCapsThePauseAbortsTheRunAndLeavesNoState() {
+		listing(1, 100, 0);
+		listing(2, 200, 0);
+		client.fail(100, "", HttpStatus.TOO_MANY_REQUESTS, "999999999");
+		client.answer(200, "", tooltip(200, "", "Ring"));
+
+		service.fetchMissingMetadata();
+
+		assertEquals(6, client.calls.size());
+		assertTrue(client.calls.stream().allMatch("100/"::equals));
+		assertEquals(5, time.sleeps.stream().filter(Duration.ofMinutes(5)::equals).count());
+		assertEquals(0, count("umbral_fetch_state"));
+
+		client.clear(100, "");
+		client.answer(100, "", tooltip(100, "", "Sword"));
+		service.fetchMissingMetadata();
+
+		assertEquals(2, count("umbral_fetch_state WHERE status = 'RESOLVED'"));
+	}
+
+	@Test
+	void unparsableTooltipIsRecordedFailedAndNeverReselected() {
+		listing(1, 100, 0);
+		listing(2, 200, 0);
+		client.answer(100, "", "{\"id\":100,\"bkey\":\"\",\"name\":\"Broken\",\"meta\":{\"ilvl\":\"abc\"},\"lines\":\"oops\"}");
+		client.answer(200, "", tooltip(200, "", "Ring"));
+
+		service.fetchMissingMetadata();
+		client.calls.clear();
+		service.fetchMissingMetadata();
+
+		assertEquals(1, count("umbral_fetch_state WHERE status = 'FAILED' AND item_id = 100"));
+		assertEquals(1, count("umbral_fetch_state WHERE status = 'RESOLVED' AND item_id = 200"));
+		assertTrue(client.calls.isEmpty());
+	}
+
+	@Test
 	void alreadyResolvedPairsAreNotFetchedAgain() {
 		listing(1, 100, 5);
 		client.answer(100, "", tooltip(100, "", "Viking Sword"));
