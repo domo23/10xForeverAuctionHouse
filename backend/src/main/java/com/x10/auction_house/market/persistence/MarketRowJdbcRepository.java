@@ -32,8 +32,7 @@ public class MarketRowJdbcRepository {
 			ps.setObject(5, row.buyoutCopper());
 			ps.setObject(6, row.bidCopper());
 			ps.setObject(7, timeLeftCode(row.timeLeft()));
-			// Interim until the scalar bonus_id reaches the domain model: first bonus, 0 when none.
-			ps.setInt(8, row.bonusLists().isEmpty() ? 0 : row.bonusLists().get(0).intValue());
+			ps.setInt(8, row.bonusId());
 		});
 	}
 
@@ -83,12 +82,11 @@ public class MarketRowJdbcRepository {
 	}
 
 	private static NormalizedAuction auction(ResultSet rs) throws SQLException {
-		var bonusId = rs.getInt("bonus_id");
-		var bonus = bonusId == 0 ? List.<Long>of() : List.of((long) bonusId);
 		var timeLeft = rs.getObject("time_left", Integer.class);
 		return new NormalizedAuction(rs.getLong("auction_id"), rs.getInt("item_id"),
-				NormalizedAuction.variantKeyOf(bonus), rs.getInt("quantity"), rs.getObject("buyout_copper", Long.class),
-				rs.getObject("bid_copper", Long.class), timeLeft == null ? null : TIME_LEFT[timeLeft], bonus);
+				rs.getInt("quantity"), rs.getObject("buyout_copper", Long.class),
+				rs.getObject("bid_copper", Long.class), timeLeft == null ? null : TIME_LEFT[timeLeft],
+				rs.getInt("bonus_id"));
 	}
 
 	private static Short timeLeftCode(String timeLeft) {

@@ -24,10 +24,12 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClientResponseException;
 
+@Slf4j
 @RequiredArgsConstructor
 public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 
@@ -115,12 +117,21 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 		var result = new ArrayList<NormalizedAuction>();
 		for (var row : orEmpty(rows)) {
 			var item = required(row.item(), "item");
-			var bonuses = new ArrayList<>(orEmpty(item.bonusLists()));
-			var variant = NormalizedAuction.variantKeyOf(bonuses);
-			result.add(new NormalizedAuction(required(row.id(), "id"), required(item.id(), "item.id"), variant,
-					required(row.quantity(), "quantity"), row.buyout(), row.bid(), row.timeLeft(), bonuses));
+			var auctionId = required(row.id(), "id");
+			result.add(new NormalizedAuction(auctionId, required(item.id(), "item.id"),
+					required(row.quantity(), "quantity"), row.buyout(), row.bid(), row.timeLeft(),
+					bonusIdOf(auctionId, item.bonusLists())));
 		}
 		return result;
+	}
+
+	// The first bonus is the variant; 0 when the item has none.
+	static int bonusIdOf(long auctionId, List<Long> bonusLists) {
+		if (bonusLists == null || bonusLists.isEmpty()) return 0;
+		if (bonusLists.size() > 1) {
+			log.warn("Auction {} has {} bonus lists {}; using the first", auctionId, bonusLists.size(), bonusLists);
+		}
+		return Math.toIntExact(bonusLists.getFirst());
 	}
 
 	// Listings with the same item and unit price collapse into one level.

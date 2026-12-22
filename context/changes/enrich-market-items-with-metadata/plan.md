@@ -249,24 +249,24 @@ V6 clears `market_snapshots` and resets house validators, as V5 did; the next po
 
 #### Automated
 
-- [x] 2.1 Parser fixtures from real samples: `cd backend && ./mvnw test -Dtest=UmbralTooltipParserTest`
-- [x] 2.2 Fetch service test with a fake client: `cd backend && ./mvnw test -Dtest=UmbralMetadataFetchServiceTest`
+- [x] 2.1 Parser fixtures from real samples: `cd backend && ./mvnw test -Dtest=UmbralTooltipParserTest` — b9594f5
+- [x] 2.2 Fetch service test with a fake client: `cd backend && ./mvnw test -Dtest=UmbralMetadataFetchServiceTest` — b9594f5
 
 #### Manual
 
 - [x] 2.3 Against live Umbral, run the job for a few minutes and confirm rows appear, no 429 storm, and `Retry-After` is honored
-- [x] 2.4 Confirm suffixed bonus IDs are stored as variants and an invalid `bkey` ends as `NOT_A_VARIANT`
+- [x] 2.4 Confirm suffixed bonus IDs are stored as variants and an invalid `bkey` ends as `NOT_A_VARIANT` — b9594f5
 
 ### Phase 3: Scalar bonus_id at ingest
 
 #### Automated
 
-- [ ] 3.1 Integration test for scalar `bonus_id` and snapshot copies: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-- [ ] 3.2 Full suite: `cd backend && ./mvnw test`
+- [x] 3.1 Integration test for scalar `bonus_id` and snapshot copies: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
+- [x] 3.2 Full suite: `cd backend && ./mvnw test`
 
 #### Manual
 
-- [ ] 3.3 After a fresh ingest with metadata loaded, a SQL join of `auction_rows` to `item_variants` on `item_id` and `bonus_id` matches most suffixed gear listings
+- [x] 3.3 After a fresh ingest with metadata loaded, a SQL join of `auction_rows` to `item_variants` on `item_id` and `bonus_id` matches most suffixed gear listings
 
 ### Phase 4: Paginated joined endpoint
 

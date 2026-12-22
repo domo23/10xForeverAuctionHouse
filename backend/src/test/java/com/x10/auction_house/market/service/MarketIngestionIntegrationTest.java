@@ -199,6 +199,25 @@ class MarketIngestionIntegrationTest {
 	}
 
 	@Test
+	void copiedSnapshotKeepsBonusId() {
+		var first = Instant.now().minus(90, ChronoUnit.MINUTES);
+		var withBonus = List.of(
+				new NormalizedAuction(100, 2589, 5, 1000L, null, "LONG", 0),
+				new NormalizedAuction(101, 2589, 1, 2000L, null, "LONG", 13029));
+		provider.auctionResults.put(1L, changed(withBonus, List.of(), first));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), first));
+		ingestion.refreshAllHouses();
+
+		provider.auctionResults.put(1L, BlizzardFetchResult.notModified(null));
+		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), Instant.now().minus(5, ChronoUnit.MINUTES)));
+		ingestion.refreshAllHouses();
+
+		var latest = query().getSnapshot(Region.EU, 10, 1).auctions().stream()
+				.collect(java.util.stream.Collectors.toMap(NormalizedAuction::auctionId, NormalizedAuction::bonusId));
+		assertEquals(java.util.Map.of(100L, 0, 101L, 13029), latest);
+	}
+
+	@Test
 	void auctionOnlyChangeCopiesCommodityLevelsServerSide() {
 		var first = Instant.now().minus(90, ChronoUnit.MINUTES);
 		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), first));
@@ -236,9 +255,9 @@ class MarketIngestionIntegrationTest {
 	void duplicateAuctionIdInOneSnapshotKeepsFirstRow() {
 		var source = Instant.now().minus(10, ChronoUnit.MINUTES);
 		var duplicated = List.of(
-				new NormalizedAuction(100, 2589, null, 5, 1000L, 440L, "LONG", List.of()),
-				new NormalizedAuction(100, 2589, null, 5, 1000L, 540L, "LONG", List.of()),
-				new NormalizedAuction(101, 2589, "[1]", 1, 2000L, null, "VERY_LONG", List.of(1L)));
+				new NormalizedAuction(100, 2589, 5, 1000L, 440L, "LONG", 0),
+				new NormalizedAuction(100, 2589, 5, 1000L, 540L, "LONG", 0),
+				new NormalizedAuction(101, 2589, 1, 2000L, null, "VERY_LONG", 13029));
 		provider.auctionResults.put(1L, changed(duplicated, List.of(), source));
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), source));
 
@@ -249,9 +268,10 @@ class MarketIngestionIntegrationTest {
 				.collect(java.util.stream.Collectors.toMap(NormalizedAuction::auctionId, row -> row));
 		assertEquals(440L, rows.get(100L).bidCopper());
 		assertEquals("LONG", rows.get(100L).timeLeft());
-		assertNull(rows.get(100L).variantKey());
-		assertEquals("[1]", rows.get(101L).variantKey());
-		assertEquals(List.of(1L), rows.get(101L).bonusLists());
+		assertEquals(0, rows.get(100L).bonusId());
+		assertEquals(13029, rows.get(101L).bonusId());
+		assertEquals(1, count("auction_rows WHERE auction_id = 101 AND bonus_id = 13029"));
+		assertEquals(1, count("auction_rows WHERE auction_id = 100 AND bonus_id = 0"));
 		assertEquals("VERY_LONG", rows.get(101L).timeLeft());
 	}
 
@@ -282,7 +302,7 @@ class MarketIngestionIntegrationTest {
 	}
 
 	private static List<NormalizedAuction> auctionRows() {
-		return List.of(new NormalizedAuction(100, 2589, null, 5, 1000L, null, "LONG", List.of()));
+		return List.of(new NormalizedAuction(100, 2589, 5, 1000L, null, "LONG", 0));
 	}
 
 	private static List<CommodityLevel> commodityRows() {
