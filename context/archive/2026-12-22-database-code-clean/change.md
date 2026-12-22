@@ -1,10 +1,10 @@
 ---
 change_id: database-code-clean
 title: Database code clean
-status: implemented
+status: archived
 created: 2026-12-22
 updated: 2026-12-22
-archived_at: null
+archived_at: 2026-12-22T21:41:40Z
 ---
 
 ## Notes
