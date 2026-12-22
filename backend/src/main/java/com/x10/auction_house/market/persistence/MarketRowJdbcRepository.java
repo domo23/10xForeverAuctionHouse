@@ -73,6 +73,18 @@ public class MarketRowJdbcRepository {
 				""", (rs, rowNum) -> auction(rs), snapshotId);
 	}
 
+	public long countAuctions(long snapshotId) {
+		return jdbc.queryForObject("SELECT count(*) FROM auction_rows WHERE snapshot_id = ?", Long.class, snapshotId);
+	}
+
+	public List<NormalizedAuction> findAuctionsPage(long snapshotId, int limit, long offset) {
+		return jdbc.query("""
+				SELECT auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus_id
+				FROM auction_rows WHERE snapshot_id = ?
+				ORDER BY auction_id LIMIT ? OFFSET ?
+				""", (rs, rowNum) -> auction(rs), snapshotId, limit, offset);
+	}
+
 	public List<CommodityLevel> findCommodityLevels(long snapshotId) {
 		return jdbc.query("""
 				SELECT item_id, unit_price_copper, quantity, listings

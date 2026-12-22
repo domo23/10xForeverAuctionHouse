@@ -261,21 +261,21 @@ V6 clears `market_snapshots` and resets house validators, as V5 did; the next po
 
 #### Automated
 
-- [x] 3.1 Integration test for scalar `bonus_id` and snapshot copies: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest`
-- [x] 3.2 Full suite: `cd backend && ./mvnw test`
+- [x] 3.1 Integration test for scalar `bonus_id` and snapshot copies: `cd backend && ./mvnw test -Dtest=MarketIngestionIntegrationTest` — 318ee86
+- [x] 3.2 Full suite: `cd backend && ./mvnw test` — 318ee86
 
 #### Manual
 
-- [x] 3.3 After a fresh ingest with metadata loaded, a SQL join of `auction_rows` to `item_variants` on `item_id` and `bonus_id` matches most suffixed gear listings
+- [x] 3.3 After a fresh ingest with metadata loaded, a SQL join of `auction_rows` to `item_variants` on `item_id` and `bonus_id` matches most suffixed gear listings — 318ee86
 
 ### Phase 4: Paginated joined endpoint
 
 #### Automated
 
-- [ ] 4.1 Endpoint tests for joined fields, null metadata, pagination and errors: `cd backend && ./mvnw test -Dtest=MarketItemsEndpointTest`
-- [ ] 4.2 Full suite: `cd backend && ./mvnw test`
+- [x] 4.1 Endpoint tests for joined fields, null metadata, pagination and errors: `cd backend && ./mvnw test -Dtest=MarketItemsEndpointTest`
+- [x] 4.2 Full suite: `cd backend && ./mvnw test`
 
 #### Manual
 
-- [ ] 4.3 With a populated local DB, the curl call returns names, categories and stats and responds quickly
-- [ ] 4.4 Confirm the attribution text and link match Umbral's required wording
+- [x] 4.3 With a populated local DB, the curl call returns names, categories and stats and responds quickly
+- [x] 4.4 Confirm the attribution text and link match Umbral's required wording
