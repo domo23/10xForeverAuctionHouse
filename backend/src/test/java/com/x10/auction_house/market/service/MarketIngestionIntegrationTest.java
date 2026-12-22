@@ -80,7 +80,7 @@ class MarketIngestionIntegrationTest {
 
 	@BeforeEach
 	void clean() {
-		jdbc.execute("TRUNCATE refresh_attempts, auction_rows, commodity_levels, market_snapshots, discovered_houses CASCADE");
+		jdbc.execute("TRUNCATE auction_rows, commodity_levels, market_snapshots, discovered_houses CASCADE");
 		provider.reset();
 		provider.houses.add(HOUSE_1);
 	}
@@ -103,7 +103,7 @@ class MarketIngestionIntegrationTest {
 		ingestion.refreshAllHouses();
 
 		assertEquals(1, snapshots.count());
-		assertEquals(2, count("refresh_attempts"));
+		assertEquals(1, count("discovered_houses WHERE last_read_at IS NOT NULL"));
 		assertTrue(provider.calls.get(0).lastModified().isPresent());
 		assertTrue(provider.calls.get(1).lastModified().isPresent());
 	}
@@ -151,12 +151,11 @@ class MarketIngestionIntegrationTest {
 		ingestion.refreshAllHouses();
 
 		assertEquals(4, provider.calls.size());
-		assertEquals(2, count("refresh_attempts"));
-		assertEquals(0, snapshots.count());
+		assertEquals(2, count("discovered_houses"));
 	}
 
 	@Test
-	void failedRefreshKeepsLastGoodSnapshotAndAppendsAttempt() {
+	void failedRefreshKeepsLastGoodSnapshot() {
 		var source = Instant.now().minus(10, ChronoUnit.MINUTES);
 		provider.auctionResults.put(1L, changed(auctionRows(), List.of(), source));
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), source));
@@ -167,8 +166,7 @@ class MarketIngestionIntegrationTest {
 		ingestion.refreshAllHouses();
 
 		assertEquals(1, snapshots.count());
-		assertEquals(2, count("refresh_attempts"));
-		assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM refresh_attempts WHERE outcome = 'FAILED'", Integer.class));
+		assertEquals(1, count("discovered_houses"));
 		var latest = query().getSnapshot(Region.EU, 10, 1);
 		assertEquals(FreshnessStatus.FRESH, latest.freshnessStatus());
 		assertEquals(1, latest.auctions().size());

@@ -259,16 +259,6 @@ class UmbralMetadataFetchServiceTest {
 			if (next == null) throw new IllegalStateException("No fake answer for " + key);
 			return (String) next;
 		}
-
-		@Override
-		public String item(long itemId, String region) {
-			throw new UnsupportedOperationException();
-		}
-
-		@Override
-		public String variant(long itemId, String region, String bonusKey) {
-			throw new UnsupportedOperationException();
-		}
 	}
 
 	private static final class FakeTime extends Clock implements Sleeper {

@@ -1,0 +1,57 @@
+-- Tables no longer referenced by any code. Dropping a table also drops its indexes and constraints.
+DROP TABLE IF EXISTS refresh_attempts;
+DROP TABLE IF EXISTS item_metadata_cache;
+DROP TABLE IF EXISTS item_variant_metadata_cache;
+
+-- Rollback (use in a new migration; the dropped tables held no data worth restoring):
+--
+-- CREATE TABLE refresh_attempts (
+--     id BIGSERIAL PRIMARY KEY,
+--     house_id BIGINT NOT NULL REFERENCES discovered_houses(id),
+--     started_at TIMESTAMPTZ NOT NULL,
+--     completed_at TIMESTAMPTZ,
+--     outcome VARCHAR(32) NOT NULL,
+--     provider_status INTEGER,
+--     request_id VARCHAR(255),
+--     error_code VARCHAR(255),
+--     error_message TEXT
+-- );
+--
+-- CREATE INDEX ix_refresh_attempts_house_started
+--     ON refresh_attempts (house_id, started_at DESC);
+--
+-- CREATE TABLE item_metadata_cache (
+--     id BIGSERIAL PRIMARY KEY,
+--     region VARCHAR(16) NOT NULL,
+--     item_id BIGINT NOT NULL,
+--     name VARCHAR(512),
+--     properties JSONB NOT NULL DEFAULT '{}'::jsonb,
+--     resolved BOOLEAN NOT NULL,
+--     provider_note TEXT,
+--     attribution_text VARCHAR(255),
+--     attribution_url VARCHAR(1024),
+--     item_url VARCHAR(1024),
+--     fetched_at TIMESTAMPTZ NOT NULL,
+--     CONSTRAINT uq_item_metadata_cache UNIQUE (region, item_id)
+-- );
+--
+-- CREATE INDEX ix_item_metadata_cache_item ON item_metadata_cache (item_id);
+--
+-- CREATE TABLE item_variant_metadata_cache (
+--     id BIGSERIAL PRIMARY KEY,
+--     region VARCHAR(16) NOT NULL,
+--     item_id BIGINT NOT NULL,
+--     bonus_key VARCHAR(512) NOT NULL,
+--     tooltip TEXT,
+--     properties JSONB NOT NULL DEFAULT '{}'::jsonb,
+--     resolved BOOLEAN NOT NULL,
+--     provider_note TEXT,
+--     attribution_text VARCHAR(255),
+--     attribution_url VARCHAR(1024),
+--     item_url VARCHAR(1024),
+--     fetched_at TIMESTAMPTZ NOT NULL,
+--     CONSTRAINT uq_item_variant_metadata_cache UNIQUE (region, item_id, bonus_key)
+-- );
+--
+-- CREATE INDEX ix_item_variant_metadata_cache_item
+--     ON item_variant_metadata_cache (item_id);

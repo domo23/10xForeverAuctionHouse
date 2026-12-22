@@ -16,8 +16,7 @@ class EntityAccessorsTest {
 	@Test
 	void entitiesRetainProtectedNoArgsConstructors() throws NoSuchMethodException {
 		for (var entityType : List.of(
-				DiscoveredHouseEntity.class, ItemMetadataCacheEntity.class, ItemVariantMetadataCacheEntity.class,
-				MarketSnapshotEntity.class, RefreshAttemptEntity.class)) {
+				DiscoveredHouseEntity.class, MarketSnapshotEntity.class)) {
 			assertEquals(Modifier.PROTECTED, entityType.getDeclaredConstructor().getModifiers());
 		}
 	}

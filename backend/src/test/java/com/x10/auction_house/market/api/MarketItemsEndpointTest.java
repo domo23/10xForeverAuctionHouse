@@ -52,7 +52,7 @@ class MarketItemsEndpointTest {
 
 	@BeforeEach
 	void clean() {
-		jdbc.execute("TRUNCATE refresh_attempts, auction_rows, commodity_levels, market_snapshots, discovered_houses CASCADE");
+		jdbc.execute("TRUNCATE auction_rows, commodity_levels, market_snapshots, discovered_houses CASCADE");
 		jdbc.update("DELETE FROM item_variants");
 		provider.reset();
 		provider.houses.add(HOUSE);

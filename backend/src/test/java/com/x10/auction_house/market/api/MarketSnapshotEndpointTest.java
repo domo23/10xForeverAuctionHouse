@@ -50,7 +50,7 @@ class MarketSnapshotEndpointTest {
 
 	@BeforeEach
 	void clean() {
-		jdbc.execute("TRUNCATE refresh_attempts, auction_rows, commodity_levels, market_snapshots, discovered_houses CASCADE");
+		jdbc.execute("TRUNCATE auction_rows, commodity_levels, market_snapshots, discovered_houses CASCADE");
 		provider.reset();
 		provider.houses.add(HOUSE);
 	}
