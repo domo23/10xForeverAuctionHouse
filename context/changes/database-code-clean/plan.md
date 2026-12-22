@@ -251,19 +251,19 @@ V7 is irreversible in production once applied; `refresh_attempts` history is dis
 
 #### Automated
 
-- [x] 3.1 Migrations apply on embedded Postgres and tests pass: `cd backend && ./mvnw test`
+- [x] 3.1 Migrations apply on embedded Postgres and tests pass: `cd backend && ./mvnw test` — 6c9f5ed
 
 #### Manual
 
-- [x] 3.2 V7 applied against a Supabase/staging copy; no external reader uses the dropped tables
+- [x] 3.2 V7 applied against a Supabase/staging copy; no external reader uses the dropped tables — 6c9f5ed
 
 ### Phase 4: PMD unused-code check
 
 #### Automated
 
-- [ ] 4.1 PMD passes: `cd backend && ./mvnw validate`
-- [ ] 4.2 Full suite passes: `cd backend && ./mvnw test`
+- [x] 4.1 PMD passes: `cd backend && ./mvnw validate`
+- [x] 4.2 Full suite passes: `cd backend && ./mvnw test`
 
 #### Manual
 
-- [ ] 4.3 Introducing an unused private method locally makes `./mvnw validate` fail
+- [x] 4.3 Introducing an unused private method locally makes `./mvnw validate` fail
