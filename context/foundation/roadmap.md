@@ -44,7 +44,7 @@ Players can already browse WoW Forever auction-house data outside the game, but 
 | F-01 | establish-market-data-freshness | (foundation) establish a minimal market-data path with hourly upstream-refresh verification | — | Non-Functional Requirements (freshness), FR-001 | done |
 | F-02 | establish-authenticated-identity | (foundation) establish the minimal authenticated identity contract needed for personal watchlists | — | Access Control, FR-005 | ready |
 | F-03 | verify-live-notification-delivery | (foundation) establish a verifiable in-browser event-delivery path for watched-item alerts | — | Non-Functional Requirements (live delivery), FR-008–FR-011 | ready |
-| S-07 | enrich-market-items-with-metadata | see item names, categories, variants, and Umbral attribution joined onto market rows | F-01 | US-01, FR-002, FR-003 | in-progress |
+| S-07 | enrich-market-items-with-metadata | see item names, categories, variants, and Umbral attribution joined onto market rows | F-01 | US-01, FR-002, FR-003 | done |
 | S-01 | browse-and-search-market | browse, search, and select auction-house items with fresh basic market data | F-01, S-07 | US-01, FR-001, FR-002 | proposed |
 | S-02 | filter-equipment-by-properties | filter equipment by statistics and enchants | S-01 | US-02, FR-003 | proposed |
 | S-03 | inspect-item-market-statistics | inspect an item's stock, demand, prices, sell rate, and favorable/unfavorable status | S-01 | US-03, FR-004 | proposed |
@@ -131,7 +131,7 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
   - What category taxonomy does Umbral expose, and is a bulk/provider-supported path available for the item volume? — Owner: team. Block: no.
   - What expiry/retry policy applies to cached unresolved metadata (currently cached with no TTL)? — Owner: team. Block: no.
 - **Risk:** The existing `UmbralMetadataCacheService` is unwired, performs one provider call per key, and caches failures indefinitely; it must be made bulk-friendly and refreshable without discarding market rows when metadata fails or Umbral rate limits apply.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-01: Browse and search the market
 
@@ -249,3 +249,4 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 
 (Empty on first generation. `/10x-archive` appends entries here.)
 - **F-01: (foundation) establish the smallest market-data contract and hourly upstream-refresh verification needed for user-facing discovery.** — Archived 2026-12-21 → `context/archive/2026-12-11-establish-market-data-freshness/`. Lesson: —.
+- **S-07: market rows are joined with cached Umbral item metadata (name, category, variants/bonus properties), with unresolved IDs preserved and the required Umbral attribution and item link attached, so downstream slices can search by name and category.** — Archived 2026-12-22 → `context/archive/2026-12-21-enrich-market-items-with-metadata/`. Lesson: —.
