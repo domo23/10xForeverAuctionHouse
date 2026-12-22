@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -82,6 +83,31 @@ public class ItemVariantJdbcRepository {
 				ON CONFLICT (item_id, bonus_id) DO UPDATE SET
 				    status = EXCLUDED.status, http_status = EXCLUDED.http_status, attempted_at = EXCLUDED.attempted_at
 				""", itemId, bonusId, status.name(), httpStatus, Timestamp.from(Instant.now()));
+	}
+
+	// Base pairs (bonus_id 0) first so every variant can be compared with its base tooltip.
+	public List<VariantKey> findPendingPairs() {
+		return jdbc.query("""
+				WITH pairs AS (
+				    SELECT DISTINCT item_id, bonus_id FROM auction_rows
+				    UNION
+				    SELECT DISTINCT item_id, 0 FROM auction_rows
+				)
+				SELECT p.item_id, p.bonus_id
+				FROM pairs p
+				LEFT JOIN umbral_fetch_state s ON s.item_id = p.item_id AND s.bonus_id = p.bonus_id
+				WHERE s.item_id IS NULL
+				ORDER BY (p.bonus_id <> 0), p.item_id, p.bonus_id
+				""", (rs, row) -> new VariantKey(rs.getInt("item_id"), rs.getInt("bonus_id")));
+	}
+
+	public Optional<String> findResolvedBaseName(int itemId) {
+		return jdbc.query("""
+				SELECT v.name
+				FROM item_variants v
+				JOIN umbral_fetch_state s ON s.item_id = v.item_id AND s.bonus_id = v.bonus_id
+				WHERE v.item_id = ? AND v.bonus_id = 0 AND s.status = 'RESOLVED'
+				""", (rs, row) -> rs.getString("name"), itemId).stream().findFirst();
 	}
 
 	// Variants without a stored row are absent from the result; two queries cover any number of keys.

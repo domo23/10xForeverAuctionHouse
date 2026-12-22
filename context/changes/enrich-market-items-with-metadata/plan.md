@@ -238,24 +238,24 @@ V6 clears `market_snapshots` and resets house validators, as V5 did; the next po
 
 #### Automated
 
-- [x] 1.1 Migration applies on embedded Postgres and the full suite still passes: `cd backend && ./mvnw test`
-- [x] 1.2 Repository test covers upsert idempotency and state recording: `cd backend && ./mvnw test -Dtest=ItemVariantJdbcRepositoryTest`
+- [x] 1.1 Migration applies on embedded Postgres and the full suite still passes: `cd backend && ./mvnw test` — 152edc3
+- [x] 1.2 Repository test covers upsert idempotency and state recording: `cd backend && ./mvnw test -Dtest=ItemVariantJdbcRepositoryTest` — 152edc3
 
 #### Manual
 
-- [x] 1.3 Run the app against local Postgres and confirm V6 applied and the category seed has rows
+- [x] 1.3 Run the app against local Postgres and confirm V6 applied and the category seed has rows — 152edc3
 
 ### Phase 2: Umbral fetcher
 
 #### Automated
 
-- [ ] 2.1 Parser fixtures from real samples: `cd backend && ./mvnw test -Dtest=UmbralTooltipParserTest`
-- [ ] 2.2 Fetch service test with a fake client: `cd backend && ./mvnw test -Dtest=UmbralMetadataFetchServiceTest`
+- [x] 2.1 Parser fixtures from real samples: `cd backend && ./mvnw test -Dtest=UmbralTooltipParserTest`
+- [x] 2.2 Fetch service test with a fake client: `cd backend && ./mvnw test -Dtest=UmbralMetadataFetchServiceTest`
 
 #### Manual
 
-- [ ] 2.3 Against live Umbral, run the job for a few minutes and confirm rows appear, no 429 storm, and `Retry-After` is honored
-- [ ] 2.4 Confirm suffixed bonus IDs are stored as variants and an invalid `bkey` ends as `NOT_A_VARIANT`
+- [x] 2.3 Against live Umbral, run the job for a few minutes and confirm rows appear, no 429 storm, and `Retry-After` is honored
+- [x] 2.4 Confirm suffixed bonus IDs are stored as variants and an invalid `bkey` ends as `NOT_A_VARIANT`
 
 ### Phase 3: Scalar bonus_id at ingest
 

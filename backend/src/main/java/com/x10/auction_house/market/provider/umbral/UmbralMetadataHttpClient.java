@@ -15,4 +15,12 @@ public interface UmbralMetadataHttpClient {
 			@PathVariable("id") long itemId,
 			@RequestParam("region") String region,
 			@RequestParam("bkey") String bonusKey);
+
+	/** Tooltip of one variant; an empty {@code bonusKey} returns the base item. */
+	@GetExchange("/api/forever/v1/item/{id}/tooltip")
+	String tooltip(
+			@PathVariable("id") long itemId,
+			@RequestParam("region") String region,
+			@RequestParam("house") int house,
+			@RequestParam("bkey") String bonusKey);
 }
