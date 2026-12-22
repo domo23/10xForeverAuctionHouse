@@ -238,7 +238,7 @@ class MarketIngestionIntegrationTest {
 		var duplicated = List.of(
 				new NormalizedAuction(100, 2589, null, 5, 1000L, 440L, "LONG", List.of()),
 				new NormalizedAuction(100, 2589, null, 5, 1000L, 540L, "LONG", List.of()),
-				new NormalizedAuction(101, 2589, "[1, 2]", 1, 2000L, null, "VERY_LONG", List.of(1L, 2L)));
+				new NormalizedAuction(101, 2589, "[1]", 1, 2000L, null, "VERY_LONG", List.of(1L)));
 		provider.auctionResults.put(1L, changed(duplicated, List.of(), source));
 		provider.commodityResults.put(1L, changed(List.of(), commodityRows(), source));
 
@@ -250,8 +250,8 @@ class MarketIngestionIntegrationTest {
 		assertEquals(440L, rows.get(100L).bidCopper());
 		assertEquals("LONG", rows.get(100L).timeLeft());
 		assertNull(rows.get(100L).variantKey());
-		assertEquals("[1, 2]", rows.get(101L).variantKey());
-		assertEquals(List.of(1L, 2L), rows.get(101L).bonusLists());
+		assertEquals("[1]", rows.get(101L).variantKey());
+		assertEquals(List.of(1L), rows.get(101L).bonusLists());
 		assertEquals("VERY_LONG", rows.get(101L).timeLeft());
 	}
 

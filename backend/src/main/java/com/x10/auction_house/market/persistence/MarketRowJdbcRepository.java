@@ -4,7 +4,6 @@ import com.x10.auction_house.market.domain.CommodityLevel;
 import com.x10.auction_house.market.domain.NormalizedAuction;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,7 +21,7 @@ public class MarketRowJdbcRepository {
 	public void insertAuctions(long snapshotId, List<NormalizedAuction> rows) {
 		jdbc.batchUpdate("""
 				INSERT INTO auction_rows
-				    (snapshot_id, auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus)
+				    (snapshot_id, auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus_id)
 				VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 				ON CONFLICT (snapshot_id, auction_id) DO NOTHING
 				""", rows, BATCH_SIZE, (ps, row) -> {
@@ -33,12 +32,8 @@ public class MarketRowJdbcRepository {
 			ps.setObject(5, row.buyoutCopper());
 			ps.setObject(6, row.bidCopper());
 			ps.setObject(7, timeLeftCode(row.timeLeft()));
-			if (row.bonusLists().isEmpty()) {
-				ps.setNull(8, java.sql.Types.ARRAY);
-			} else {
-				var bonus = row.bonusLists().stream().map(Long::intValue).toArray(Integer[]::new);
-				ps.setArray(8, ps.getConnection().createArrayOf("integer", bonus));
-			}
+			// Interim until the scalar bonus_id reaches the domain model: first bonus, 0 when none.
+			ps.setInt(8, row.bonusLists().isEmpty() ? 0 : row.bonusLists().get(0).intValue());
 		});
 	}
 
@@ -58,8 +53,8 @@ public class MarketRowJdbcRepository {
 	public int copyAuctions(long previousSnapshotId, long newSnapshotId) {
 		return jdbc.update("""
 				INSERT INTO auction_rows
-				    (snapshot_id, auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus)
-				SELECT ?, auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus
+				    (snapshot_id, auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus_id)
+				SELECT ?, auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus_id
 				FROM auction_rows WHERE snapshot_id = ?
 				""", newSnapshotId, previousSnapshotId);
 	}
@@ -74,7 +69,7 @@ public class MarketRowJdbcRepository {
 
 	public List<NormalizedAuction> findAuctions(long snapshotId) {
 		return jdbc.query("""
-				SELECT auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus
+				SELECT auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus_id
 				FROM auction_rows WHERE snapshot_id = ?
 				""", (rs, rowNum) -> auction(rs), snapshotId);
 	}
@@ -88,13 +83,8 @@ public class MarketRowJdbcRepository {
 	}
 
 	private static NormalizedAuction auction(ResultSet rs) throws SQLException {
-		var bonus = new ArrayList<Long>();
-		var array = rs.getArray("bonus");
-		if (array != null) {
-			for (var value : (Integer[]) array.getArray()) {
-				bonus.add(value.longValue());
-			}
-		}
+		var bonusId = rs.getInt("bonus_id");
+		var bonus = bonusId == 0 ? List.<Long>of() : List.of((long) bonusId);
 		var timeLeft = rs.getObject("time_left", Integer.class);
 		return new NormalizedAuction(rs.getLong("auction_id"), rs.getInt("item_id"),
 				NormalizedAuction.variantKeyOf(bonus), rs.getInt("quantity"), rs.getObject("buyout_copper", Long.class),

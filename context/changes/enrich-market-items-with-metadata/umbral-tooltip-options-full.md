@@ -1,0 +1,3083 @@
+# Umbral tooltip option catalog (FULL)
+
+Source: `umbral-tooltips.jsonl` — **32622 tooltips** (all status 200), full crawl, nothing sampled. Numbers normalised to `N`; counts = line occurrences. Every distinct value is listed.
+
+## 0. Tooltip-level fields
+
+Top-level keys: `id, bkey, name, q, icon, lines, meta, src, notes, crafted, teaches, price?, credit, home, url, attribution, terms`. Line keys: `t` (text), `c` (color: g/y/gr/b/q1-q4), `r` (right-aligned text), `k` (kind: money/hr/sp/desc/set/seti), `m` (copper amount), `col`.
+
+| Field | Value | Count |
+|---|---|---|
+| quality `q` | 0 | 382 |
+| quality `q` | 1 | 1069 |
+| quality `q` | 2 | 29981 |
+| quality `q` | 3 | 1004 |
+| quality `q` | 4 | 174 |
+| quality `q` | 5 | 12 |
+| bkey non-empty | False | 6442 |
+| bkey non-empty | True | 26180 |
+| crafted | False | 31494 |
+| crafted | True | 1128 |
+| has price | False | 6253 |
+| has price | True | 26369 |
+| notes non-empty | False | 3273 |
+| notes non-empty | True | 29349 |
+| src | api | 4196 |
+| src | client | 28426 |
+| teaches | False | 31886 |
+| teaches | True | 736 |
+
+## 1. Structured `meta` fields
+
+### meta.ilvl (66 distinct)
+
+`None`×1267, `45`×894, `50`×849, `58`×839, `61`×776, `57`×766, `55`×743, `42`×739, `56`×738, `60`×731, `43`×730, `41`×719, `46`×707, `49`×704, `36`×689, `44`×689, `59`×680, `48`×677, `37`×650, `38`×648, `47`×644, `40`×643, `53`×643, `34`×635, `51`×629, `54`×614, `28`×595, `62`×585, `32`×574, `29`×569, `33`×569, `20`×564, `25`×561, `52`×557, `30`×544, `19`×541, `35`×539, `26`×525, `39`×514, `63`×507, `31`×497, `27`×472, `22`×436, `15`×430, `23`×424, `18`×372, `24`×368, `16`×354, `17`×347, `21`×286, `12`×259, `11`×228, `10`×224, `64`×219, `14`×218, `13`×216, `65`×158, `1`×79, `9`×63, `5`×47, `8`×43, `3`×24, `7`×22, `4`×21, `2`×17, `6`×11
+
+### meta.binding (5 distinct)
+
+`ON_EQUIP`×30376, `None`×2223, `ON_USE`×12, `ON_ACQUIRE`×8, `TO_BNETACCOUNT`×3
+
+### meta.class (10 distinct)
+
+`4`×27086, `2`×4268, `9`×754, `0`×191, `15`×138, `12`×102, `1`×55, `7`×12, `11`×11, `13`×5
+
+### meta.inv (27 distinct)
+
+`7`×2740, `10`×2737, `5`×2629, `16`×2622, `6`×2541, `8`×2522, `9`×2464, `3`×2191, `1`×2012, `17`×1665, `13`×1416, `14`×1306, `11`×1222, `0`×1181, `23`×726, `20`×714, `21`×622, `2`×596, `26`×351, `15`×188, `18`×66, `4`×50, `12`×26, `25`×23, `28`×8, `22`×3, `19`×1
+
+### meta.cls (10 distinct)
+
+`4`×27086, `2`×4268, `9`×754, `0`×191, `15`×138, `12`×102, `1`×55, `7`×12, `11`×11, `13`×5
+
+### meta.sub (20 distinct)
+
+`1`×9139, `2`×6649, `3`×5890, `0`×3374, `4`×3320, `6`×1398, `8`×707, `7`×568, `5`×498, `15`×437, `10`×362, `19`×191, `16`×23, `14`×17, `13`×12, `11`×10, `12`×9, `18`×9, `9`×5, `20`×4
+
+## 2. Slot / item-type lines (left `t` + right `r` subtype)
+
+### slot_or_type left side (19 distinct)
+
+- `Chest` × 3410
+- `Legs` × 2794
+- `Hands` × 2791
+- `Waist` × 2578
+- `Feet` × 2563
+- `Wrist` × 2476
+- `Back` × 2455
+- `Shoulder` × 2223
+- `Head` × 2064
+- `Two-Hand` × 1675
+- `One-Hand` × 1434
+- `Off Hand` × 1309
+- `Main Hand` × 620
+- `Ranged` × 544
+- `Bag` × 82
+- `Thrown` × 23
+- `Relic` × 8
+- `Ammo` × 1
+- `(damage line)` × 0
+
+### slot + subtype pairs (68 distinct)
+
+- `Back` / `Cloth` × 2455
+- `Chest` / `Cloth` × 1382
+- `Off Hand` / `Shield` × 1306
+- `Chest` / `Leather` × 920
+- `Legs` / `Leather` × 901
+- `Hands` / `Leather` × 871
+- `Feet` / `Leather` × 825
+- `Hands` / `Mail` × 812
+- `Waist` / `Leather` × 805
+- `Legs` / `Mail` × 787
+- `Chest` / `Mail` × 775
+- `Legs` / `Cloth` × 772
+- `Wrist` / `Leather` × 763
+- `Waist` / `Mail` × 744
+- `Hands` / `Cloth` × 742
+- `Wrist` / `Mail` × 742
+- `Feet` / `Mail` × 728
+- `Feet` / `Cloth` × 720
+- `Shoulder` / `Leather` × 693
+- `Waist` / `Cloth` × 682
+- `Wrist` / `Cloth` × 630
+- `Shoulder` / `Mail` × 619
+- `Head` / `Leather` × 600
+- `Head` / `Cloth` × 590
+- `Shoulder` / `Cloth` × 558
+- `Head` / `Mail` × 529
+- `Two-Hand` / `Sword` × 486
+- `One-Hand` / `Dagger` × 436
+- `Two-Hand` / `Mace` × 426
+- `Two-Hand` / `Axe` × 377
+- `Hands` / `Plate` × 366
+- `One-Hand` / `Sword` × 366
+- `Two-Hand` / `Staff` × 362
+- `Shoulder` / `Plate` × 353
+- `Waist` / `Plate` × 347
+- `Head` / `Plate` × 345
+- `Wrist` / `Plate` × 341
+- `One-Hand` / `Axe` × 339
+- `Legs` / `Plate` × 334
+- `Chest` / `Plate` × 333
+- `Feet` / `Plate` × 290
+- `One-Hand` / `Mace` × 288
+- `Main Hand` / `Mace` × 226
+- `Main Hand` / `Axe` × 196
+- `Ranged` / `Wand` × 191
+- `Main Hand` / `Sword` × 190
+- `Ranged` / `Bow` × 188
+- `Ranged` / `Gun` × 156
+- `Bag` / `Bag` × 48
+- `Thrown` / `Thrown` × 23
+- `Two-Hand` / `Polearm` × 20
+- `Bag` / `Reagent Bag` × 11
+- `Ranged` / `Crossbow` × 9
+- `Bag` / `Enchanting Bag` × 6
+- `Bag` / `Quiver` × 6
+- `Bag` / `Ammo Pouch` × 5
+- `One-Hand` / `Fist Weapon` × 5
+- `Bag` / `Soul Bag` × 4
+- `Main Hand` / `Dagger` × 4
+- `Main Hand` / `Fist Weapon` × 4
+- `Two-Hand` / `Fishing Pole` × 4
+- `Off Hand` / `Fist Weapon` × 3
+- `Relic` / `Idol` × 3
+- `Relic` / `Libram` × 3
+- `Bag` / `Herb Bag` × 2
+- `Relic` / `Totem` × 2
+- `Ammo` / `Bullet` × 1
+- `(damage line)` / `Speed N` × 0
+
+## stat (+N X, green) (52212 lines, 40 distinct)
+
+- `Stamina` × 12444
+- `Intellect` × 6916
+- `Spirit` × 6850
+- `Strength` × 4986
+- `Agility` × 4882
+- `Spell Power` × 3555
+- `Spell Healing` × 2916
+- `Spell Damage` × 2897
+- `Attack Power` × 1374
+- `Defense` × 1211
+- `Nature Resistance` × 796
+- `Fire Resistance` × 750
+- `Frost Resistance` × 728
+- `Shadow Resistance` × 728
+- `Arcane Resistance` × 686
+- `Critical Strike` × 77
+- `Hit` × 64
+- `Mana Regeneration per N sec` × 64
+- `Health Per N Sec.` × 60
+- `Shadow Damage` × 32
+- `Fire Damage` × 31
+- `Frost Damage` × 25
+- `Armor` × 21
+- `Bonus Armor` × 21
+- `Dodge` × 17
+- `to All Resistances` × 13
+- `Expertise` × 12
+- `Spell Piercing` × 11
+- `Ranged Attack Power` × 9
+- `Arcane Damage` × 7
+- `Nature Damage` × 6
+- `Block` × 5
+- `Holy Damage` × 5
+- `Parry` × 4
+- `Block Value` × 2
+- `Fishing Skill` × 2
+- `Herbalism Skill` × 2
+- `Attack Power Vs Mechanical` × 1
+- `Spell Resistance` × 1
+- `Two-Handed Axes Skill` × 1
+
+## stat_white (+N X, no color) (4517 lines, 5 distinct)
+
+- `Stamina` × 1601
+- `Strength` × 820
+- `Intellect` × 811
+- `Agility` × 685
+- `Spirit` × 600
+
+## sell_price (32278 lines, 1 distinct)
+
+- `Sell Price:` × 32278
+
+## required_level (31826 lines, 1 distinct)
+
+- `Requires Level N` × 31826
+
+## item_level (31786 lines, 1 distinct)
+
+- `Item Level N` × 31786
+
+## binding (30823 lines, 4 distinct)
+
+- `Binds when equipped` × 30713
+- `Binds when picked up` × 92
+- `Binds when used` × 15
+- `Binds to Account` × 3
+
+## durability (26220 lines, 1 distinct)
+
+- `Durability N / N` × 26220
+
+## armor (24832 lines, 1 distinct)
+
+- `N Armor` × 24832
+
+## weapon_dps (4304 lines, 2 distinct)
+
+- `(N damage per second)` × 4303
+- `Adds N damage per second` × 1
+
+## weapon_speed (r) (4303 lines, 1 distinct)
+
+- `Speed N` × 4303
+
+## weapon_damage (t, with speed in r) (4303 lines, 5 distinct)
+
+- `N - N Damage` × 4285
+- `N - N Arcane Damage` × 8
+- `N - N Fire Damage` × 4
+- `N - N Shadow Damage` × 4
+- `N - N Nature Damage` × 2
+
+## other_text (3076 lines, 16 distinct)
+
+- `Finger` × 1222
+- `Held In Off-hand` × 726
+- `Neck` × 597
+- `Back` × 180
+- `This Item Begins a Quest` × 173
+- `Shirt` × 58
+- `Trinket` × 39
+- `N Block` × 31
+- `N,N Block` × 21
+- `Chest` × 9
+- `N,N Armor` × 8
+- `Toy` × 6
+- `Main Hand` × 3
+- `Feet` × 1
+- `One-Hand` × 1
+- `Tabard` × 1
+
+## required_skill_rep_other (941 lines, 25 distinct)
+
+- `Requires Leatherworking (N)` × 200
+- `Requires Tailoring (N)` × 159
+- `Requires Engineering (N)` × 156
+- `Requires Blacksmithing (N)` × 94
+- `Requires Alchemy (N)` × 73
+- `Requires Cooking (N)` × 73
+- `Requires Enchanting (N)` × 66
+- `Requires First Aid (N)` × 19
+- `Requires Comprehension (N)` × 17
+- `Requires Tribal Leatherworking` × 14
+- `Requires Elemental Leatherworking` × 12
+- `Requires Dragonscale Leatherworking` × 8
+- `Requires Fishing (N)` × 8
+- `Requires Gnomish Engineer` × 5
+- `Requires Master Hammersmith` × 5
+- `Requires Master Swordsmith` × 5
+- `Requires Armorsmith` × 4
+- `Requires Herbalism (N)` × 4
+- `Requires Mining (N)` × 4
+- `Requires Skinning (N)` × 4
+- `Requires Master Axesmith` × 3
+- `Requires Weaponsmith` × 3
+- `Requires Goblin Engineer` × 2
+- `Requires a Cooking Fire nearby. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 2
+- `Requires a Campfire nearby. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 1
+
+## set_item (k=seti) (860 lines, 165 distinct)
+
+- `Item N` × 172
+- `Chest` × 40
+- `Head` × 40
+- `Stormcloth Boots` × 9
+- `Stormcloth Gloves` × 9
+- `Stormcloth Headband` × 9
+- `Stormcloth Pants` × 9
+- `Stormcloth Shoulders` × 9
+- `Stormcloth Vest` × 9
+- `Blessed Plate Belt` × 8
+- `Blessed Plate Boots` × 8
+- `Blessed Plate Bracers` × 8
+- `Blessed Plate Chest` × 8
+- `Blessed Plate Gauntlet` × 8
+- `Blessed Plate Helm` × 8
+- `Blessed Plate Leggings` × 8
+- `Blessed Plate Pauldrons` × 8
+- `Imperial Plate Belt` × 8
+- `Imperial Plate Boots` × 8
+- `Imperial Plate Bracers` × 8
+- `Imperial Plate Chest` × 8
+- `Imperial Plate Gauntlets` × 8
+- `Imperial Plate Helm` × 8
+- `Imperial Plate Leggings` × 8
+- `Imperial Plate Shoulders` × 8
+- `Stormshroud Armor` × 7
+- `Stormshroud Gloves` × 7
+- `Stormshroud Pants` × 7
+- `Stormshroud Shoulders` × 7
+- `Black Dragonscale Breastplate` × 6
+- `Black Dragonscale Leggings` × 6
+- `Black Dragonscale Shoulders` × 6
+- `Volcanic Breastplate` × 6
+- `Volcanic Leggings` × 6
+- `Volcanic Shoulders` × 6
+- `Blue Dragonscale Breastplate` × 5
+- `Blue Dragonscale Leggings` × 5
+- `Blue Dragonscale Shoulders` × 5
+- `Green Dragonscale Breastplate` × 5
+- `Green Dragonscale Gauntlets` × 5
+- `Green Dragonscale Leggings` × 5
+- `Scarlet Belt` × 5
+- `Scarlet Boots` × 5
+- `Scarlet Chestpiece` × 5
+- `Scarlet Gauntlets` × 5
+- `Scarlet Wristguards` × 5
+- `Devilsaur Gauntlets` × 4
+- `Devilsaur Leggings` × 4
+- `Grimstitch Boots` × 4
+- `Grimstitch Gloves` × 4
+- `Grimstitch Pants` × 4
+- `Grimstitch Spaulders` × 4
+- `Ironfeather Breastplate` × 4
+- `Ironfeather Shoulders` × 4
+- `Beaststalker's Belt` × 3
+- `Beaststalker's Bindings` × 3
+- `Beaststalker's Gloves` × 3
+- `Belt of Valor` × 3
+- `Bindings of Elements` × 3
+- `Bracers of Valor` × 3
+- `Cord of Elements` × 3
+- `Defias Enforcer's Chest` × 3
+- `Defias Enforcer's Mask` × 3
+- `Defias Enforcer's Prowlers` × 3
+- `Devout Belt` × 3
+- `Devout Bracers` × 3
+- `Devout Gloves` × 3
+- `Dreadmist Belt` × 3
+- `Dreadmist Bracers` × 3
+- `Dreadmist Wraps` × 3
+- `Gauntlets of Elements` × 3
+- `Gauntlets of Glory` × 3
+- `Gauntlets of Valor` × 3
+- `Greaves of Glory` × 3
+- `Justice Gauntlets` × 3
+- `Justice Greaves` × 3
+- `Justice Leggings` × 3
+- `Justice Spaulders` × 3
+- `Krol'dok Warplate Gauntlets` × 3
+- `Krol'dok Warplate Legplates` × 3
+- `Krol'dok Warplate Pauldrons` × 3
+- `Legplates of Glory` × 3
+- `Lightforge Belt` × 3
+- `Lightforge Bracers` × 3
+- `Lightforge Gauntlets` × 3
+- `Magister's Belt` × 3
+- `Magister's Bindings` × 3
+- `Magister's Gloves` × 3
+- `Manaflare Boots` × 3
+- `Manaflare Gloves` × 3
+- `Manaflare Mantle` × 3
+- `Manaflare Pants` × 3
+- `Rotmender's Garb` × 3
+- `Rotmender's Gloves` × 3
+- `Rotmender's Sash` × 3
+- `Shadowcraft Belt` × 3
+- `Shadowcraft Bracers` × 3
+- `Shadowcraft Gloves` × 3
+- `Shoulders of Glory` × 3
+- `Spiritcaller Grips` × 3
+- `Spiritcaller Leggings` × 3
+- `Spiritcaller Spaulders` × 3
+- `Spiritcaller Treads` × 3
+- `Violet Sorcerer's Leggings` × 3
+- `Violet Sorcerer's Sandals` × 3
+- `Violet Sorcerer's Wraps` × 3
+- `Wildheart Belt` × 3
+- `Wildheart Bracers` × 3
+- `Wildheart Gloves` × 3
+- `Boots of Conviction` × 2
+- `Demonheart Boots` × 2
+- `Demonheart Gloves` × 2
+- `Demonheart Leggings` × 2
+- `Demonheart Spaulders` × 2
+- `Gloves of Conviction` × 2
+- `Grovekeeper Boots` × 2
+- `Grovekeeper Gauntlets` × 2
+- `Grovekeeper Grips` × 2
+- `Grovekeeper Handguards` × 2
+- `Grovekeeper Kilt` × 2
+- `Grovekeeper Leggings` × 2
+- `Grovekeeper Legguards` × 2
+- `Grovekeeper Mantle` × 2
+- `Grovekeeper Mitts` × 2
+- `Grovekeeper Pauldrons` × 2
+- `Grovekeeper Sandals` × 2
+- `Grovekeeper Shoulderpads` × 2
+- `Grovekeeper Spaulders` × 2
+- `Grovekeeper Stompers` × 2
+- `Grovekeeper Treads` × 2
+- `Grovekeeper Trousers` × 2
+- `Handguards of Conviction` × 2
+- `Handguards of Glory` × 2
+- `Justice Epaulets` × 2
+- `Justice Gloves` × 2
+- `Justice Handguards` × 2
+- `Justice Legguards` × 2
+- `Justice Legplates` × 2
+- `Justice Pauldrons` × 2
+- `Justice Sabatons` × 2
+- `Justice Treads` × 2
+- `Leggings of Conviction` × 2
+- `Legguards of Glory` × 2
+- `Mantle of Conviction` × 2
+- `Pants of Conviction` × 2
+- `Pauldrons of Conviction` × 2
+- `Pauldrons of Glory` × 2
+- `Sabatons of Glory` × 2
+- `Spiritcaller Boots` × 2
+- `Spiritcaller Embrace` × 2
+- `Spiritcaller Epaulets` × 2
+- `Spiritcaller Gauntlets` × 2
+- `Spiritcaller Gloves` × 2
+- `Spiritcaller Greaves` × 2
+- `Spiritcaller Headdress` × 2
+- `Spiritcaller Kilt` × 2
+- `Spiritcaller Mantle` × 2
+- `Spiritcaller Pants` × 2
+- `Treads of Conviction` × 2
+- `Wildstalker's Gauntlets` × 2
+- `Wildstalker's Greaves` × 2
+- `Wildstalker's Legguards` × 2
+- `Wildstalker's Spaulders` × 2
+- `Blackened Defias Gloves` × 1
+- `Gloves of the Fang` × 1
+
+## layout_hr (680 lines, 1 distinct)
+
+- `(separator)` × 680
+
+## crafted_item_name (q-colored) (680 lines, 680 distinct)
+
+- `q1: Alchemy Laboratory` × 1
+- `q1: Anarchist's Workbench` × 1
+- `q1: Anvil` × 1
+- `q1: Arcane Bomb` × 1
+- `q1: Arcane Forge` × 1
+- `q1: Arcane Salvager` × 1
+- `q1: Baked Salmon` × 1
+- `q1: Bat Hachee` × 1
+- `q1: Bear Bruscitti` × 1
+- `q1: Beer Basted Boar Ribs` × 1
+- `q1: Black Silk Pack` × 1
+- `q1: Blood Sausage` × 1
+- `q1: Blue Firework` × 1
+- `q1: Bottomless Reagent Bag` × 1
+- `q1: Brilliant Smallfish` × 1
+- `q1: Bristle Whisker Catfish` × 1
+- `q1: Clam Chowder` × 1
+- `q1: Clam Linguine` × 1
+- `q1: Cleric's Elixir` × 1
+- `q1: Clever Poultice` × 1
+- `q1: Cooked Crab Claw` × 1
+- `q1: Cooked Glossy Mightfish` × 1
+- `q1: Cookie's Feast` × 1
+- `q1: Crispy Bat Wing` × 1
+- `q1: Crispy Lizard Tail` × 1
+- `q1: Crocolisk Gumbo` × 1
+- `q1: Crocolisk Steak` × 1
+- `q1: Curiously Tasty Omelet` × 1
+- `q1: Dark Iron Bomb` × 1
+- `q1: Dig Rat Stew` × 1
+- `q1: Discombobulator Ray` × 1
+- `q1: Dragonbreath Chili` × 1
+- `q1: Draught of Detect Lesser Invisibility` × 1
+- `q1: Draught of Dream Vision` × 1
+- `q1: Draught of Water Walking` × 1
+- `q1: EZ-Thro Bronze Mortar` × 1
+- `q1: EZ-Thro Copper Bomb XL` × 1
+- `q1: EZ-Thro Dark Bomb` × 1
+- `q1: EZ-Thro Fireproof Fuse` × 1
+- `q1: EZ-Thro Grenade` × 1
+- `q1: EZ-Thro Mana Bomb` × 1
+- `q1: EZ-Thro Shell` × 1
+- `q1: EZ-Thro Thorium Grenade` × 1
+- `q1: EZ-Thro Tru-Trigger` × 1
+- `q1: EZ-Thro Wrap` × 1
+- `q1: Egg Nog` × 1
+- `q1: Elixir of Brute Force` × 1
+- `q1: Elixir of Fortitude` × 1
+- `q1: Elixir of Frost Power` × 1
+- `q1: Elixir of Giant Growth` × 1
+- `q1: Elixir of Greater Defense` × 1
+- `q1: Elixir of Greater Strength` × 1
+- `q1: Elixir of Holy Power` × 1
+- `q1: Elixir of Intellect` × 1
+- `q1: Elixir of Lesser Agility` × 1
+- `q1: Elixir of Lesser Fortitude` × 1
+- `q1: Elixir of Minor Agility` × 1
+- `q1: Elixir of Minor Spirit` × 1
+- `q1: Elixir of Ogre Strength` × 1
+- `q1: Elixir of Shadow Power` × 1
+- `q1: Elixir of Spirit` × 1
+- `q1: Elixir of Strength` × 1
+- `q1: Elixir of the Mongoose` × 1
+- `q1: Elixir of the Sages` × 1
+- `q1: Expert Campfire Kit` × 1
+- `q1: Ez-Thro Dynamite` × 1
+- `q1: Fermenter` × 1
+- `q1: Field Guide` × 1
+- `q1: Filet of Redgill` × 1
+- `q1: Fillet of Frenzy` × 1
+- `q1: Fishing Hut` × 1
+- `q1: Fishing Rack` × 1
+- `q1: Flame Deflector` × 1
+- `q1: Flank au Poivre` × 1
+- `q1: Flash Bomb` × 1
+- `q1: Flask of Chromatic Resistance` × 1
+- `q1: Flask of Distilled Wisdom` × 1
+- `q1: Flask of Petrification` × 1
+- `q1: Flask of Supreme Power` × 1
+- `q1: Flask of the Titans` × 1
+- `q1: Free Action Potion` × 1
+- `q1: Giant Clam Scorcho` × 1
+- `q1: Gift of Arthas` × 1
+- `q1: Gingerbread Cookie` × 1
+- `q1: Gnomish Alarm-O-Bot` × 1
+- `q1: Goblin Jumper Cables XL` × 1
+- `q1: Goblin Land Mine` × 1
+- `q1: Goblin Rocket Fuel` × 1
+- `q1: Gooey Spider Cake` × 1
+- `q1: Goretusk Liver Pie` × 1
+- `q1: Great Rage Potion` × 1
+- `q1: Greater Arcane Elixir` × 1
+- `q1: Greater Arcane Protection Potion` × 1
+- `q1: Greater Fire Protection Potion` × 1
+- `q1: Greater Frost Protection Potion` × 1
+- `q1: Greater Healing Potion` × 1
+- `q1: Greater Nature Protection Potion` × 1
+- `q1: Greater Shadow Protection Potion` × 1
+- `q1: Greater Stoneshield Potion` × 1
+- `q1: Green Holiday Shirt` × 1
+- `q1: Green Silk Pack` × 1
+- `q1: Green Woolen Bag` × 1
+- `q1: Greenhouse` × 1
+- `q1: Grilled Squid` × 1
+- `q1: Heavy Crocolisk Stew` × 1
+- `q1: Heavy Leather Ball` × 1
+- `q1: Heavy Silk Bandage` × 1
+- `q1: Hot Smoked Bass` × 1
+- `q1: Inlaid Mithril Cylinder` × 1
+- `q1: Invisibility Potion` × 1
+- `q1: Iron Counterweight` × 1
+- `q1: Iron Oven` × 1
+- `q1: Iron Shield Spike` × 1
+- `q1: Journeyman Campfire Kit` × 1
+- `q1: Kaldorei Spider Kabob` × 1
+- `q1: Kodo Hide Bag` × 1
+- `q1: Large Seaforium Charge` × 1
+- `q1: Lavender Mageweave Shirt` × 1
+- `q1: Leather Tourniquet` × 1
+- `q1: Lesser Frenzy Potion` × 1
+- `q1: Lesser Mana Oil` × 1
+- `q1: Lesser Mender's Potion` × 1
+- `q1: Lesser Spellblasting Potion` × 1
+- `q1: Lesser Stoneshield Potion` × 1
+- `q1: Lesser Wizard Oil` × 1
+- `q1: Lifelike Mechanical Toad` × 1
+- `q1: Limited Invulnerability Potion` × 1
+- `q1: Linen Reagent Bag` × 1
+- `q1: Lobster Stew` × 1
+- `q1: Loch Frenzy Delight` × 1
+- `q1: Longjaw Mud Snapper` × 1
+- `q1: Loom` × 1
+- `q1: Mageweave Bandage` × 1
+- `q1: Magic Resistance Potion` × 1
+- `q1: Major Healing Potion` × 1
+- `q1: Major Rejuvenation Potion` × 1
+- `q1: Master Forge` × 1
+- `q1: Mechanical Dragonling` × 1
+- `q1: Mechanical Squirrel Box` × 1
+- `q1: Mightfish Steak` × 1
+- `q1: Mighty Rage Potion` × 1
+- `q1: Minor Cleric's Elixir` × 1
+- `q1: Minor Frenzy Potion` × 1
+- `q1: Minor Mageblood Elixir` × 1
+- `q1: Minor Magic Resistance Potion` × 1
+- `q1: Minor Mana Oil` × 1
+- `q1: Minor Mender's Potion` × 1
+- `q1: Minor Spellblasting Potion` × 1
+- `q1: Minor Wizard Oil` × 1
+- `q1: Mithril Head Trout` × 1
+- `q1: Mithril Mechanical Dragonling` × 1
+- `q1: Molten Foundry` × 1
+- `q1: Monster Omelet` × 1
+- `q1: Murloc Fin Soup` × 1
+- `q1: Nightfin Soup` × 1
+- `q1: No Slip SAF-T Padding` × 1
+- `q1: Orange Martial Shirt` × 1
+- `q1: Philosopher's Stone` × 1
+- `q1: Pincer Bites` × 1
+- `q1: Pink Mageweave Shirt` × 1
+- `q1: Plague Doctor's Laboratory` × 1
+- `q1: Poached Sunscale Salmon` × 1
+- `q1: Portable Bronze Mortar` × 1
+- `q1: Potent Anti-Venom` × 1
+- `q1: Potion of Predatory Senses` × 1
+- `q1: Powerful Poultice` × 1
+- `q1: Powerful Seaforium Charge` × 1
+- `q1: Prehistoric Pulled Raptor` × 1
+- `q1: Rage Potion` × 1
+- `q1: Rainbow Fin Albacore` × 1
+- `q1: Red Firework` × 1
+- `q1: Red Linen Bag` × 1
+- `q1: Red Woolen Bag` × 1
+- `q1: Redridge Goulash` × 1
+- `q1: Repair Bot` × 1
+- `q1: Rich Purple Silk Shirt` × 1
+- `q1: Roasted Kodo Meat` × 1
+- `q1: Rock Garden` × 1
+- `q1: Rockscale Cod` × 1
+- `q1: Runecloth Bag` × 1
+- `q1: SAF-T Bell` × 1
+- `q1: SAF-T Bomb` × 1
+- `q1: SAF-T Bronze Bomb` × 1
+- `q1: SAF-T Casing` × 1
+- `q1: SAF-T Clever Dynamite` × 1
+- `q1: SAF-T Copper Bomb` × 1
+- `q1: SAF-T Dynamite` × 1
+- `q1: SAF-T Jumbo Dynamite` × 1
+- `q1: SAF-T Tabs` × 1
+- `q1: SAF-T Tube` × 1
+- `q1: Sagefish Delight` × 1
+- `q1: Savory Deviate Delight` × 1
+- `q1: Savory Turtle Stew` × 1
+- `q1: Savory Whimsyfin Delight` × 1
+- `q1: Scorpid Surprise` × 1
+- `q1: Seasoned Wolf Kabob` × 1
+- `q1: Seed Hybridizer` × 1
+- `q1: Sewing Machine` × 1
+- `q1: Shafety Sheep` × 1
+- `q1: Skywall Souffle` × 1
+- `q1: Slitherskin Mackerel` × 1
+- `q1: Small Seaforium Charge` × 1
+- `q1: Smoked Bear Meat` × 1
+- `q1: Smoked Sagefish` × 1
+- `q1: Sniper Scope` × 1
+- `q1: Snowmaster N` × 1
+- `q1: Soothing Turtle Bisque` × 1
+- `q1: Spiced Chili Crab` × 1
+- `q1: Spinning Wheel` × 1
+- `q1: Spotted Yellowtail` × 1
+- `q1: Steel Weapon Chain` × 1
+- `q1: Strider Stew` × 1
+- `q1: Strong Anti-Venom` × 1
+- `q1: Stylish Blue Shirt` × 1
+- `q1: Stylish Green Shirt` × 1
+- `q1: Succulent Pork Ribs` × 1
+- `q1: Superior Frenzy Potion` × 1
+- `q1: Superior Healing Potion` × 1
+- `q1: Superior Mana Potion` × 1
+- `q1: Superior Mender's Potion` × 1
+- `q1: Superior Poultice` × 1
+- `q1: Superior Spellblasting Potion` × 1
+- `q1: Surgical Tourniquet` × 1
+- `q1: Swiftness Potion` × 1
+- `q1: Swiftstrike Steak` × 1
+- `q1: Tanning Rack` × 1
+- `q1: Tasty Lion Steak` × 1
+- `q1: Tender Wolf Steak` × 1
+- `q1: Thorium Grenade` × 1
+- `q1: Thorium Widget` × 1
+- `q1: Toxin Study` × 1
+- `q1: Trapper's Workbench` × 1
+- `q1: Troll's Blood Elixir` × 1
+- `q1: Tru-Trigger Frag Bomb` × 1
+- `q1: Tuxedo Jacket` × 1
+- `q1: Tuxedo Pants` × 1
+- `q1: Tuxedo Shirt` × 1
+- `q1: Unsanctified Grenade` × 1
+- `q1: Westfall Stew` × 1
+- `q1: White Wedding Dress` × 1
+- `q1: Wildvine Potion` × 1
+- `q1: Wizard Oil` × 1
+- `q1: Woolen Reagent Bag` × 1
+- `q2: Admiral's Hat` × 1
+- `q2: Arcanite Bar` × 1
+- `q2: Azure Shoulders` × 1
+- `q2: Barbaric Belt` × 1
+- `q2: Barbaric Gloves` × 1
+- `q2: Barbaric Iron Boots` × 1
+- `q2: Barbaric Iron Breastplate` × 1
+- `q2: Barbaric Iron Gloves` × 1
+- `q2: Barbaric Iron Helm` × 1
+- `q2: Barbaric Iron Shoulders` × 1
+- `q2: Big Bag of Enchantment` × 1
+- `q2: Big Voodoo Cloak` × 1
+- `q2: Big Voodoo Mask` × 1
+- `q2: Big Voodoo Pants` × 1
+- `q2: Big Voodoo Robe` × 1
+- `q2: Black Whelp Cloak` × 1
+- `q2: Black Whelp Tunic` × 1
+- `q2: Blue Glittering Axe` × 1
+- `q2: Blue Linen Robe` × 1
+- `q2: Blue Linen Vest` × 1
+- `q2: Blue Overalls` × 1
+- `q2: Blue Suede Belt` × 1
+- `q2: Blue Suede Bracers` × 1
+- `q2: Blue Suede Gloves` × 1
+- `q2: Blue Suede Hat` × 1
+- `q2: Blue Suede Pants` × 1
+- `q2: Blue Suede Shoes` × 1
+- `q2: Blue Suede Shoulders` × 1
+- `q2: Boots of the Enchanter` × 1
+- `q2: Bright-Eye Goggles` × 1
+- `q2: Brightcloth Cloak` × 1
+- `q2: Brightcloth Gloves` × 1
+- `q2: Brightcloth Pants` × 1
+- `q2: Brightcloth Robe` × 1
+- `q2: Catseye Ultra Goggles` × 1
+- `q2: Charged Scorpid Belt` × 1
+- `q2: Charged Scorpid Boots` × 1
+- `q2: Charged Scorpid Bracers` × 1
+- `q2: Charged Scorpid Gauntlets` × 1
+- `q2: Charged Scorpid Helm` × 1
+- `q2: Charged Scorpid Leggings` × 1
+- `q2: Charged Scorpid Shoulders` × 1
+- `q2: Charged Scorpid Vest` × 1
+- `q2: Chimeric Boots` × 1
+- `q2: Chimeric Leggings` × 1
+- `q2: Chimeric Vest` × 1
+- `q2: Cindercloth Cloak` × 1
+- `q2: Cindercloth Gloves` × 1
+- `q2: Cindercloth Pants` × 1
+- `q2: Cindercloth Vest` × 1
+- `q2: Colorful Kilt` × 1
+- `q2: Comfortable Leather Hat` × 1
+- `q2: Copper Chain Vest` × 1
+- `q2: Craftsman's Monocle` × 1
+- `q2: Crimson Silk Shoulders` × 1
+- `q2: Dark Leather Gloves` × 1
+- `q2: Dark Leather Shoulders` × 1
+- `q2: Dark Leather Tunic` × 1
+- `q2: Dazzling Mithril Rapier` × 1
+- `q2: Deadly Bronze Poniard` × 1
+- `q2: Deviate Scale Cloak` × 1
+- `q2: Deviate Scale Gloves` × 1
+- `q2: Dusky Boots` × 1
+- `q2: Dusky Leather Leggings` × 1
+- `q2: EZ and SAF Field Transporter: Mt. Hyjal` × 1
+- `q2: EZ-Thro Field Transporter: Gadgetzan` × 1
+- `q2: Earthen Leggings` × 1
+- `q2: Earthen Silk Belt` × 1
+- `q2: Earthen Silk Cuffs` × 1
+- `q2: Earthen Silk Gloves` × 1
+- `q2: Earthen Silk Hood` × 1
+- `q2: Earthen Silk Shoulders` × 1
+- `q2: Earthen Silk Slippers` × 1
+- `q2: Earthenweave Boots` × 1
+- `q2: Earthenweave Cord` × 1
+- `q2: Earthenweave Crown` × 1
+- `q2: Earthenweave Cuffs` × 1
+- `q2: Earthenweave Gloves` × 1
+- `q2: Earthenweave Leggings` × 1
+- `q2: Earthenweave Mantle` × 1
+- `q2: Earthenweave Vest` × 1
+- `q2: Edge of Winter` × 1
+- `q2: Enchanted Mageweave Pouch` × 1
+- `q2: Enchanted Runecloth Bag` × 1
+- `q2: Essence of Earth` × 1
+- `q2: Essence of Undeath` × 1
+- `q2: Essence of Water` × 1
+- `q2: Felcloth Boots` × 1
+- `q2: Felcloth Hood` × 1
+- `q2: Felcloth Robe` × 1
+- `q2: Felcloth Shoulders` × 1
+- `q2: Fine Leather Boots` × 1
+- `q2: Fine Leather Gloves` × 1
+- `q2: Fine Leather Pants` × 1
+- `q2: Forceful Heavy Armor Kit` × 1
+- `q2: Forceful Medium Armor Kit` × 1
+- `q2: Forceful Rugged Armor Kit` × 1
+- `q2: Frost Tiger Blade` × 1
+- `q2: Frostsaber Gloves` × 1
+- `q2: Frostsaber Leggings` × 1
+- `q2: Frostsaber Tunic` × 1
+- `q2: Frostweave Gloves` × 1
+- `q2: Frostweave Pants` × 1
+- `q2: Frostweave Robe` × 1
+- `q2: Frostweave Tunic` × 1
+- `q2: Gemmed Copper Gauntlets` × 1
+- `q2: Ghostweave Belt` × 1
+- `q2: Ghostweave Boots` × 1
+- `q2: Ghostweave Cord` × 1
+- `q2: Ghostweave Gloves` × 1
+- `q2: Ghostweave Hood` × 1
+- `q2: Ghostweave Mantle` × 1
+- `q2: Ghostweave Pants` × 1
+- `q2: Ghostweave Vest` × 1
+- `q2: Gloves of the Greatfather` × 1
+- `q2: Goblin Rocket Boots` × 1
+- `q2: Gold Bar` × 1
+- `q2: Golden Iron Destroyer` × 1
+- `q2: Golden Scale Boots` × 1
+- `q2: Golden Scale Cuirass` × 1
+- `q2: Golden Scale Gauntlets` × 1
+- `q2: Golden Scale Leggings` × 1
+- `q2: Golden Scale Shoulders` × 1
+- `q2: Gray Woolen Robe` × 1
+- `q2: Greater Adept's Robe` × 1
+- `q2: Green Iron Boots` × 1
+- `q2: Green Iron Gauntlets` × 1
+- `q2: Green Iron Shoulders` × 1
+- `q2: Green Silk Armor` × 1
+- `q2: Green Whelp Armor` × 1
+- `q2: Guardian Armor` × 1
+- `q2: Guardian Belt` × 1
+- `q2: Guardian Cloak` × 1
+- `q2: Guardian Leather Bracers` × 1
+- `q2: Hands of Darkness` × 1
+- `q2: Hardened Iron Shortsword` × 1
+- `q2: Heavy Earthen Gloves` × 1
+- `q2: Heavy Mithril Helm` × 1
+- `q2: Heavy Mithril Pants` × 1
+- `q2: Heavy Scorpid Belt` × 1
+- `q2: Heavy Scorpid Boots` × 1
+- `q2: Heavy Scorpid Gauntlet` × 1
+- `q2: Heavy Scorpid Leggings` × 1
+- `q2: Heavy Scorpid Shoulders` × 1
+- `q2: Heavy Scorpid Vest` × 1
+- `q2: Heavy Woolen Cloak` × 1
+- `q2: Herbalist's Gloves` × 1
+- `q2: Hillman's Belt` × 1
+- `q2: Hillman's Leather Boots` × 1
+- `q2: Hillman's Leather Vest` × 1
+- `q2: Invoker's Cord` × 1
+- `q2: Invoker's Mantle` × 1
+- `q2: Iridescent Hammer` × 1
+- `q2: Ironforge Breastplate` × 1
+- `q2: Jade Serpentblade` × 1
+- `q2: Legionite Bar` × 1
+- `q2: Living Essence` × 1
+- `q2: Major Recombobulator` × 1
+- `q2: Master Engineer's Goggles` × 1
+- `q2: Mighty Iron Hammer` × 1
+- `q2: Minor Recombobulator` × 1
+- `q2: Mithril Heavy-bore Rifle` × 1
+- `q2: Mithril Plate Shoulders` × 1
+- `q2: Mithril Shield Spike` × 1
+- `q2: Mithril Spurs` × 1
+- `q2: Mooncloth Bag` × 1
+- `q2: Moonglow Vest` × 1
+- `q2: Moonsight Rifle` × 1
+- `q2: Mystic Heavy Armor Kit` × 1
+- `q2: Mystic Medium Armor Kit` × 1
+- `q2: Nightscape Cloak` × 1
+- `q2: Parachute Cloak` × 1
+- `q2: Phoenix Gloves` × 1
+- `q2: Phoenix Pants` × 1
+- `q2: Pilferer's Gloves` × 1
+- `q2: Polished Steel Boots` × 1
+- `q2: Radiant Belt` × 1
+- `q2: Radiant Boots` × 1
+- `q2: Radiant Breastplate` × 1
+- `q2: Radiant Circlet` × 1
+- `q2: Radiant Gloves` × 1
+- `q2: Radiant Leggings` × 1
+- `q2: Raptor Hide Belt` × 1
+- `q2: Raptor Hide Harness` × 1
+- `q2: Red Linen Robe` × 1
+- `q2: Red Linen Vest` × 1
+- `q2: Red Mageweave Gloves` × 1
+- `q2: Red Mageweave Headband` × 1
+- `q2: Red Mageweave Pants` × 1
+- `q2: Red Mageweave Shoulders` × 1
+- `q2: Red Mageweave Vest` × 1
+- `q2: Red Whelp Gloves` × 1
+- `q2: Red Woolen Boots` × 1
+- `q2: Reinforced Woolen Shoulders` × 1
+- `q2: Robes of Arcana` × 1
+- `q2: Rugged Leather Pants` × 1
+- `q2: Runecloth Headband` × 1
+- `q2: Runecloth Pants` × 1
+- `q2: Runecloth Shoulders` × 1
+- `q2: Runecloth Tunic` × 1
+- `q2: Runed Copper Breastplate` × 1
+- `q2: Runed Mithril Hammer` × 1
+- `q2: Runic Leather Armor` × 1
+- `q2: Runic Leather Belt` × 1
+- `q2: Runic Leather Bracers` × 1
+- `q2: Runic Leather Gauntlets` × 1
+- `q2: Runic Leather Pants` × 1
+- `q2: Runic Leather Shoulders` × 1
+- `q2: SAF-T Emergency Ripper: Everlook` × 1
+- `q2: Searing Golden Blade` × 1
+- `q2: Shadow Crescent Axe` × 1
+- `q2: Shadow Goggles` × 1
+- `q2: Shadow Hood` × 1
+- `q2: Shadoweave Mask` × 1
+- `q2: Silvered Bronze Breastplate` × 1
+- `q2: Silvered Bronze Leggings` × 1
+- `q2: Silvered Bronze Shoulders` × 1
+- `q2: Soul Pouch` × 1
+- `q2: Spellpower Goggles Xtreme` × 1
+- `q2: Spellpower Goggles Xtreme Plus` × 1
+- `q2: Spider Belt` × 1
+- `q2: Spider Silk Slippers` × 1
+- `q2: Star Belt` × 1
+- `q2: Stormcloth Boots` × 1
+- `q2: Stormcloth Headband` × 1
+- `q2: Stormcloth Pants` × 1
+- `q2: Stormcloth Shoulders` × 1
+- `q2: Supple Scorpid Belt` × 1
+- `q2: Supple Scorpid Boots` × 1
+- `q2: Supple Scorpid Bracers` × 1
+- `q2: Supple Scorpid Helm` × 1
+- `q2: Supple Scorpid Leggings` × 1
+- `q2: Supple Scorpid Sabatons` × 1
+- `q2: Supple Scorpid Shoulders` × 1
+- `q2: Swift Boots` × 1
+- `q2: Thorium Armor` × 1
+- `q2: Thorium Belt` × 1
+- `q2: Thorium Boots` × 1
+- `q2: Thorium Bracers` × 1
+- `q2: Thorium Helm` × 1
+- `q2: Thorium Leggings` × 1
+- `q2: Thorium Rifle` × 1
+- `q2: Thorium Shells` × 1
+- `q2: Thorium Shield Spike` × 1
+- `q2: Tooled Leather Belt` × 1
+- `q2: Tooled Leather Boots` × 1
+- `q2: Tooled Leather Bracers` × 1
+- `q2: Tooled Leather Crown` × 1
+- `q2: Tooled Leather Epaulets` × 1
+- `q2: Tooled Leather Gauntlets` × 1
+- `q2: Tooled Leather Pants` × 1
+- `q2: Tough Scorpid Boots` × 1
+- `q2: Tough Scorpid Bracers` × 1
+- `q2: Tough Scorpid Breastplate` × 1
+- `q2: Tough Scorpid Gloves` × 1
+- `q2: Tough Scorpid Helm` × 1
+- `q2: Tough Scorpid Leggings` × 1
+- `q2: Tough Scorpid Shoulders` × 1
+- `q2: Truefaith Gloves` × 1
+- `q2: Voice Amplification Modulator` × 1
+- `q2: Volcanic Breastplate` × 1
+- `q2: Volcanic Hammer` × 1
+- `q2: Volcanic Leggings` × 1
+- `q2: Volcanic Shoulders` × 1
+- `q2: White Bandit Mask` × 1
+- `q2: White Leather Jerkin` × 1
+- `q2: Wicked Leather Armor` × 1
+- `q2: Wicked Leather Belt` × 1
+- `q2: Wicked Leather Boots` × 1
+- `q2: Wicked Leather Bracers` × 1
+- `q2: Wicked Leather Headband` × 1
+- `q2: Wicked Leather Pants` × 1
+- `q2: Wicked Leather Shoulders` × 1
+- `q2: Wizardweave Leggings` × 1
+- `q2: Wizardweave Robe` × 1
+- `q2: Wizardweave Turban` × 1
+- `q2: World Enlarger` × 1
+- `q3: Annihilator` × 1
+- `q3: Arcanite Champion` × 1
+- `q3: Arcanite Dragonling` × 1
+- `q3: Arcanite Reaper` × 1
+- `q3: Barbaric Bracers` × 1
+- `q3: Black Cord` × 1
+- `q3: Black Dragonscale Breastplate` × 1
+- `q3: Black Dragonscale Leggings` × 1
+- `q3: Black Dragonscale Shoulders` × 1
+- `q3: Black Gloves` × 1
+- `q3: Black Whelp Slippers` × 1
+- `q3: Blazing Rapier` × 1
+- `q3: Blue Dragonscale Breastplate` × 1
+- `q3: Blue Dragonscale Shoulders` × 1
+- `q3: Bottomless Bag` × 1
+- `q3: Brawler's Leather Armor` × 1
+- `q3: Brawler's Leather Helm` × 1
+- `q3: Brawler's Leather Pants` × 1
+- `q3: Corruption` × 1
+- `q3: Dark Iron Plate` × 1
+- `q3: Dark Iron Pulverizer` × 1
+- `q3: Dark Iron Rifle` × 1
+- `q3: Dark Iron Sunderer` × 1
+- `q3: Dark Leather Boots` × 1
+- `q3: Darkrune Breastplate` × 1
+- `q3: Darkrune Gauntlets` × 1
+- `q3: Darkrune Helm` × 1
+- `q3: Dawn's Edge` × 1
+- `q3: Defender's Leather Armor` × 1
+- `q3: Defender's Leather Helm` × 1
+- `q3: Defender's Leather Pants` × 1
+- `q3: Deviate Scale Belt` × 1
+- `q3: Devilsaur Gauntlets` × 1
+- `q3: Devilsaur Leggings` × 1
+- `q3: Enchanted Battlehammer` × 1
+- `q3: Fiery Cord` × 1
+- `q3: Fiery Gloves` × 1
+- `q3: Filigreed Flame Circlet` × 1
+- `q3: Filigreed Flame Gown` × 1
+- `q3: Filigreed Flame Leggings` × 1
+- `q3: Filigreed Pearly Circlet` × 1
+- `q3: Filigreed Pearly Gown` × 1
+- `q3: Filigreed Pearly Leggings` × 1
+- `q3: Filigreed Pristine Circlet` × 1
+- `q3: Filigreed Pristine Gown` × 1
+- `q3: Filigreed Pristine Leggings` × 1
+- `q3: Filigreed Shadow Circlet` × 1
+- `q3: Filigreed Shadow Gown` × 1
+- `q3: Filigreed Shadow Leggings` × 1
+- `q3: Filigreed Shining Circlet` × 1
+- `q3: Filigreed Shining Gown` × 1
+- `q3: Filigreed Shining Leggings` × 1
+- `q3: Filigreed Silky Circlet` × 1
+- `q3: Filigreed Silky Gown` × 1
+- `q3: Filigreed Silky Leggings` × 1
+- `q3: Flawless Arcanite Rifle` × 1
+- `q3: Frostguard` × 1
+- `q3: Frothing Cord` × 1
+- `q3: Frothing Gloves` × 1
+- `q3: Gem-studded Leather Belt` × 1
+- `q3: Gilded Cord` × 1
+- `q3: Gilded Gloves` × 1
+- `q3: Gilded Handwraps` × 1
+- `q3: Golden Cord` × 1
+- `q3: Golden Gloves` × 1
+- `q3: Green Dragonscale Breastplate` × 1
+- `q3: Green Dragonscale Leggings` × 1
+- `q3: Hammer of the Titans` × 1
+- `q3: Heartseeker` × 1
+- `q3: Helm of the Great Chief` × 1
+- `q3: Hyper-Radiant Flame Reflector` × 1
+- `q3: Icy Cloak` × 1
+- `q3: Ironfeather Breastplate` × 1
+- `q3: Ironfeather Shoulders` × 1
+- `q3: Living Breastplate` × 1
+- `q3: Living Leggings` × 1
+- `q3: Living Shoulders` × 1
+- `q3: Masterwork Stormhammer` × 1
+- `q3: Mender's Leather Belt` × 1
+- `q3: Mender's Leather Gauntlets` × 1
+- `q3: Mender's Leather Shoes` × 1
+- `q3: Mender's Mail Boots` × 1
+- `q3: Mender's Mail Gauntlets` × 1
+- `q3: Mooncloth Circlet` × 1
+- `q3: Mooncloth Leggings` × 1
+- `q3: Mooncloth Robe` × 1
+- `q3: Mooncloth Shoulders` × 1
+- `q3: Mooncloth Vest` × 1
+- `q3: Moonglow Boots` × 1
+- `q3: Murloc Scale Shoes` × 1
+- `q3: Prowler's Leather Belt` × 1
+- `q3: Prowler's Leather Gauntlets` × 1
+- `q3: Prowler's Leather Shoes` × 1
+- `q3: Radiant Cord` × 1
+- `q3: Radiant Gloves` × 1
+- `q3: Runed Stygian Belt` × 1
+- `q3: Runed Stygian Boots` × 1
+- `q3: Runed Stygian Leggings` × 1
+- `q3: Serenity` × 1
+- `q3: Shadowskin Gloves` × 1
+- `q3: Skirmisher's Leather Belt` × 1
+- `q3: Skirmisher's Mail Boots` × 1
+- `q3: Skirmisher's Mail Gauntlets` × 1
+- `q3: Skulker's Leather Belt` × 1
+- `q3: Skulker's Leather Gauntlets` × 1
+- `q3: Skulker's Leather Shoes` × 1
+- `q3: Skycaller's Leather Belt` × 1
+- `q3: Skycaller's Leather Gauntlets` × 1
+- `q3: Skycaller's Leather Shoes` × 1
+- `q3: Skycaller's Mail Boots` × 1
+- `q3: Skycaller's Mail Gauntlets` × 1
+- `q3: Smoking Heart of the Mountain` × 1
+- `q3: Stalker's Leather Belt` × 1
+- `q3: Stalker's Mail Boots` × 1
+- `q3: Stalker's Mail Gauntlets` × 1
+- `q3: Storm Gauntlets` × 1
+- `q3: Stormrider's Leather Armor` × 1
+- `q3: Stormrider's Leather Helm` × 1
+- `q3: Stormrider's Leather Pants` × 1
+- `q3: Stormshroud Armor` × 1
+- `q3: Stormshroud Gloves` × 1
+- `q3: Stormshroud Shoulders` × 1
+- `q3: Totemic Leather Armor` × 1
+- `q3: Totemic Leather Helm` × 1
+- `q3: Totemic Leather Pants` × 1
+- `q3: Trapper's Leather Armor` × 1
+- `q3: Trapper's Leather Helm` × 1
+- `q3: Trapper's Leather Pants` × 1
+- `q3: Ultra-Flash Shadow Reflector` × 1
+- `q3: Warbear Harness` × 1
+- `q3: Warden's Leather Belt` × 1
+- `q3: Warden's Leather Gauntlets` × 1
+- `q3: Warden's Leather Shoes` × 1
+- `q3: Whitesoul Helm` × 1
+- `q3: Wildthorn Mail` × 1
+- `q3: Wisdom's Leather Armor` × 1
+- `q3: Wisdom's Leather Helm` × 1
+- `q3: Wisdom's Leather Pants` × 1
+- `q4: Belt of the Archmage` × 1
+- `q4: Black Dragonscale Helm` × 1
+- `q4: Blue Dragonscale Helm` × 1
+- `q4: Chromatic Cloak` × 1
+- `q4: Dawn Armor` × 1
+- `q4: Gloves of Spell Mastery` × 1
+- `q4: Hide of the Wild` × 1
+- `q4: Invulnerable Mail` × 1
+- `q4: Ironfeather Leggings` × 1
+- `q4: Lionheart Helm` × 1
+- `q4: Living Crown` × 1
+- `q4: Persuader` × 1
+- `q4: Pristine Scorpid Leggings` × 1
+- `q4: Red Dragonscale Leggings` × 1
+- `q4: Robe of the Archmage` × 1
+- `q4: Robe of the Void` × 1
+- `q4: Sageblade` × 1
+- `q4: Shifting Cloak` × 1
+- `q4: Stronghold Gauntlets` × 1
+- `q4: Timbermaw Tunic` × 1
+- `q4: Truefaith Vestments` × 1
+- `q4: Warbear Helm` × 1
+
+## reagents (680 lines, 586 distinct)
+
+- `Reagents: Rugged Leather (N), Heavy Scorpid Scale (N), Rune Thread` × 13
+- `Reagents: Rugged Leather (N), Heavy Scorpid Scale (N), Rune Thread, Elemental Air (N)` × 7
+- `Reagents: Rugged Leather (N), Rune Thread, Orange Dye` × 5
+- `Reagents: Thorium Bar (N), Heart of Fire (N)` × 5
+- `Reagents: Bolt of Runecloth (N), Essence of Earth, Rune Thread` × 4
+- `Reagents: Bolt of Runecloth (N), Ghost Dye (N), Ironweb Spider Silk, Rune Thread` × 4
+- `Reagents: Thick Leather (N), Scorpid Scale (N), Silken Thread (N)` × 4
+- `Reagents: Bolt of Mageweave (N), Globe of Water (N), Heavy Silken Thread (N)` × 3
+- `Reagents: Bolt of Mageweave (N), Heavy Silken Thread (N)` × 3
+- `Reagents: Bolt of Mageweave (N), Red Dye (N), Heavy Silken Thread (N)` × 3
+- `Reagents: Bolt of Runecloth (N), Essence of Earth (N), Rune Thread` × 3
+- `Reagents: Bolt of Runecloth (N), Gold Bar (N), Rune Thread` × 3
+- `Reagents: Bolt of Runecloth (N), Mooncloth (N), Rune Thread` × 3
+- `Reagents: Dark Iron Bar (N), Heart of Fire (N)` × 3
+- `Reagents: Rugged Leather (N), Chimera Leather (N), Rune Thread` × 3
+- `Reagents: Rugged Leather (N), Rune Thread, Blue Dye` × 3
+- `Reagents: Rugged Leather (N), Rune Thread, Blue Dye (N)` × 3
+- `Reagents: Thick Leather (N), Scorpid Scale (N), Heavy Silken Thread (N)` × 3
+- `Reagents: Bolt of Mageweave (N), Red Dye (N), Heavy Silken Thread` × 2
+- `Reagents: Bolt of Runecloth (N), Dark Rune (N), Felcloth (N), Enchanted Leather (N), Ironweb Spider Silk (N)` × 2
+- `Reagents: Bolt of Runecloth (N), Essence of Fire, Rune Thread` × 2
+- `Reagents: Bolt of Runecloth (N), Essence of Water, Rune Thread` × 2
+- `Reagents: Bolt of Runecloth (N), Globe of Water (N), Rune Thread` × 2
+- `Reagents: Bolt of Runecloth (N), Heart of Fire (N), Rune Thread` × 2
+- `Reagents: Bolt of Runecloth (N), Ironweb Spider Silk (N), Rune Thread` × 2
+- `Reagents: Bolt of Silk Cloth (N), Elemental Earth (N), Silken Thread (N)` × 2
+- `Reagents: Bolt of Silk Cloth (N), Fine Thread (N), Cerulean Dye (N), Fire Oil (N)` × 2
+- `Reagents: Bolt of Silk Cloth (N), Fine Thread (N), Cerulean Dye (N), Pristine Leather (N)` × 2
+- `Reagents: Bolt of Silk Cloth (N), Fine Thread (N), Cerulean Dye (N), Pyrite (N)` × 2
+- `Reagents: Bolt of Silk Cloth (N), Fine Thread (N), Cerulean Dye (N), Shadowgem (N)` × 2
+- `Reagents: Bolt of Silk Cloth (N), Fine Thread (N), Cerulean Dye (N), Small Lustrous Pearl (N)` × 2
+- `Reagents: Bolt of Silk Cloth (N), Fine Thread (N), Cerulean Dye (N), Spider's Silk (N)` × 2
+- `Reagents: Bolt of Silk Cloth (N), Green Dye (N), Silken Thread` × 2
+- `Reagents: Bronze Bar (N), Silver Bar (N), Coarse Grinding Stone (N)` × 2
+- `Reagents: Heavy Blasting Powder, Heavy Leather` × 2
+- `Reagents: Heavy Leather (N), Citrine (N)` × 2
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Elemental Water (N)` × 2
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Iridescent Pearl (N)` × 2
+- `Reagents: Light Leather (N), Coarse Thread (N)` × 2
+- `Reagents: Light Leather (N), Cured Light Hide (N), Small Lustrous Pearl` × 2
+- `Reagents: Mageroyal (N), Bruiseweed, Empty Vial` × 2
+- `Reagents: Perfect Deviate Scale (N), Deviate Scale (N), Fine Thread (N)` × 2
+- `Reagents: Raptor Hide (N), Heavy Leather (N), Fine Thread (N)` × 2
+- `Reagents: Rugged Leather (N), Black Dye, Rune Thread` × 2
+- `Reagents: Rugged Leather (N), Enchanted Leather (N), Runecloth (N), Cured Rugged Hide, Rune Thread (N)` × 2
+- `Reagents: Rugged Leather (N), Frostsaber Leather (N), Rune Thread` × 2
+- `Reagents: Rugged Leather (N), Rune Thread, Orange Dye, Cured Rugged Hide` × 2
+- `Reagents: Rugged Leather (N), Runecloth (N), Rune Thread` × 2
+- `Reagents: Steel Bar (N), Gold Bar (N), Heavy Grinding Stone (N), Citrine` × 2
+- `Reagents: Thick Leather (N), Cured Thick Hide (N), Elemental Water (N)` × 2
+- `Reagents: Thick Leather (N), Cured Thick Hide (N), Iridescent Pearl (N)` × 2
+- `Reagents: Thick Leather (N), Flask of Big Mojo (N), Heavy Silken Thread (N)` × 2
+- `Reagents: Thick Leather (N), Flask of Mojo (N), Heavy Silken Thread` × 2
+- `Reagents: Thick Leather (N), Silken Thread (N)` × 2
+- `Reagents: Thorium Bar (N), Red Power Crystal (N)` × 2
+- `Reagents: Anti-Venom, Mageweave Bandage (N), Simple Wood (N)` × 1
+- `Reagents: Arcanite Bar (N), Azerothian Diamond (N), Righteous Orb, Large Opal (N), Enchanted Leather (N), Dense Grinding Stone (N)` × 1
+- `Reagents: Arcanite Bar (N), Blue Sapphire (N), Azerothian Diamond (N), Essence of Water (N), Dense Grinding Stone (N), Enchanted Leather (N)` × 1
+- `Reagents: Arcanite Bar (N), Dark Iron Bar (N), Essence of Undeath (N), Dark Rune (N), Devilsaur Leather (N), Skin of Shadow (N)` × 1
+- `Reagents: Arcanite Bar (N), Enchanted Leather (N), Dense Grinding Stone (N)` × 1
+- `Reagents: Arcanite Bar (N), Enchanted Thorium Bar (N), Enchanted Leather (N), Star Ruby (N), Azerothian Diamond (N), Large Opal (N), Dense Grinding Stone (N)` × 1
+- `Reagents: Arcanite Bar (N), Enchanted Thorium Bar (N), Essence of Earth (N), Blue Sapphire (N), Large Opal (N)` × 1
+- `Reagents: Arcanite Bar (N), Nexus Crystal (N), Flask of Supreme Power (N), Enchanted Leather (N)` × 1
+- `Reagents: Arcanite Bar (N), Thorium Tube (N), Essence of Fire (N), Essence of Earth (N), Azerothian Diamond (N), Enchanted Leather (N)` × 1
+- `Reagents: Arthas' Tears, Blindweed, Crystal Vial` × 1
+- `Reagents: Bear Meat` × 1
+- `Reagents: Bear Meat, Boar Intestines, Spider Ichor` × 1
+- `Reagents: Big Bear Meat (N), Soothing Spices (N)` × 1
+- `Reagents: Black Mageweave Boots, Mithril Tube (N), Heavy Leather (N), Goblin Rocket Fuel (N), Unstable Trigger` × 1
+- `Reagents: Black Whelp Scale (N), Medium Leather (N), Fine Thread` × 1
+- `Reagents: Blackmouth Oil (N), Stranglekelp, Leaded Vial` × 1
+- `Reagents: Blackmouth Oil, Liferoot, Leaded Vial` × 1
+- `Reagents: Blindweed (N), Firebloom (N), Crystal Vial` × 1
+- `Reagents: Blindweed (N), Ghost Mushroom, Crystal Vial` × 1
+- `Reagents: Blood of the Mountain, Essence of Fire, Small Brilliant Shard (N)` × 1
+- `Reagents: Blue Pearl, Heavy Blasting Powder, Silk Cloth` × 1
+- `Reagents: Boar Ribs (N), Hot Spices` × 1
+- `Reagents: Bolt of Linen Cloth (N), Coarse Thread (N)` × 1
+- `Reagents: Bolt of Linen Cloth (N), Coarse Thread (N), Blue Dye (N)` × 1
+- `Reagents: Bolt of Linen Cloth (N), Coarse Thread (N), Red Dye (N)` × 1
+- `Reagents: Bolt of Linen Cloth (N), Coarse Thread, Blue Dye` × 1
+- `Reagents: Bolt of Linen Cloth (N), Coarse Thread, Red Dye` × 1
+- `Reagents: Bolt of Linen Cloth (N), Fine Thread, Red Dye` × 1
+- `Reagents: Bolt of Mageweave (N), Globe of Water (N), Heavy Silken Thread (N), Thick Leather (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Heavy Leather (N), Citrine, Iron Buckle, Silken Thread` × 1
+- `Reagents: Bolt of Mageweave (N), Heavy Silken Thread (N), Bleach` × 1
+- `Reagents: Bolt of Mageweave (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Black Pearl (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Globe of Water (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Gold Bar (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Golden Pearl (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Heart of Fire (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Large Radiant Shard (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye, Gold Bar (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Long Elegant Feather (N), Heavy Silken Thread (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Orange Dye (N), Heavy Silken Thread` × 1
+- `Reagents: Bolt of Mageweave (N), Pink Dye, Heavy Silken Thread` × 1
+- `Reagents: Bolt of Mageweave (N), Purple Dye (N), Heavy Silken Thread (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Shadow Silk (N), Heavy Silken Thread (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Shadow Silk (N), Unstable Trigger, Solid Blasting Powder (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Silken Thread (N), Frost Oil, Thick Spider's Silk (N)` × 1
+- `Reagents: Bolt of Mageweave (N), Vision Dust (N), Heavy Silken Thread (N)` × 1
+- `Reagents: Bolt of Mageweave, Bleach, Heavy Silken Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Dark Rune (N), Felcloth (N), Ironweb Spider Silk (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Demonic Rune (N), Felcloth (N), Essence of Fire (N), Essence of Undeath (N), Rune Thread (N), Viridian Dye (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Dream Dust (N), Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Dream Dust (N), Star Ruby, Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Dream Dust, Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Essence of Earth (N), Rugged Leather (N), Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Essence of Fire (N), Essence of Air (N), Essence of Earth (N), Essence of Water (N), Rune Thread (N), Viridian Dye (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Felcloth (N), Demonic Rune (N), Rugged Leather (N), Rune Thread (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Felcloth (N), Demonic Rune (N), Rune Thread (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Felcloth (N), Rugged Leather (N), Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Felcloth (N), Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Ghost Dye (N), Ironweb Spider Silk (N), Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Ghost Dye (N), Ironweb Spider Silk, Rugged Leather (N), Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Ghost Dye (N), Mooncloth (N), Essence of Water (N), Essence of Fire (N), Large Brilliant Shard (N), Rune Thread (N), Viridian Dye (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Ghost Dye (N), Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Ghost Dye, Ironweb Spider Silk, Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Gold Bar (N), Ironweb Spider Silk, Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Greater Eternal Essence (N), Rune Thread (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Black Pearl (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Globe of Water (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Gold Bar (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Golden Pearl (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Heart of Fire (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Heavy Silken Thread (N), Magenta Dye (N), Cerulean Dye (N), Large Radiant Shard (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Ironweb Spider Silk (N), Rugged Leather (N), Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Ironweb Spider Silk, Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Large Brilliant Shard (N), Enchanted Leather (N), Ironweb Spider Silk (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Mooncloth (N), Azerothian Diamond, Enchanted Leather (N), Rune Thread (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Mooncloth (N), Ghost Dye (N), Golden Pearl (N), Huge Emerald (N), Enchanted Leather (N), Rune Thread (N), Viridian Dye (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Mooncloth (N), Golden Pearl (N), Rune Thread (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Mooncloth (N), Large Brilliant Shard (N), Pristine Leather (N), Rune Thread (N), Pristine Hide (N), Pristine Scale (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Mooncloth (N), Large Brilliant Shard (N), Pristine Scale (N), Pristine Hide (N), Viridian Dye (N), Rune Thread (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Mooncloth (N), Righteous Orb (N), Golden Pearl (N), Ghost Dye (N), Rune Thread (N), Viridian Dye (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Mooncloth, Rune Thread, Viridian Dye (N), Magenta Dye (N), Cerulean Dye (N)` × 1
+- `Reagents: Bolt of Runecloth (N), Rugged Leather (N), Ichor of Undeath (N), Rune Thread` × 1
+- `Reagents: Bolt of Runecloth (N), Rugged Leather (N), Rune Thread, Magenta Dye (N), Cerulean Dye (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Black Dye, Fine Thread (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Elemental Earth (N), Fine Thread (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Elemental Earth (N), Heavy Leather (N), Iron Buckle, Silken Thread (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Elemental Earth, Fine Thread (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Elemental Earth, Fine Thread (N), Heavy Leather (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Elemental Earth, Silken Thread` × 1
+- `Reagents: Bolt of Silk Cloth (N), Fine Thread (N), Spider's Silk (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Fire Oil (N), Red Dye (N), Silken Thread (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Gray Dye (N), Fine Thread, Blue Dye (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Heavy Leather (N), Fine Thread (N), Green Dye` × 1
+- `Reagents: Bolt of Silk Cloth (N), Heavy Leather (N), Healing Potion (N), Fine Thread` × 1
+- `Reagents: Bolt of Silk Cloth (N), Heavy Leather (N), Shadow Protection Potion (N), Fine Thread (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Naga Scale (N), Blue Dye (N), Silken Thread (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Purple Dye, Silken Thread` × 1
+- `Reagents: Bolt of Silk Cloth (N), Shadowgem, Fine Thread, Gray Dye` × 1
+- `Reagents: Bolt of Silk Cloth (N), Silken Thread, Shadow Oil` × 1
+- `Reagents: Bolt of Silk Cloth (N), Silken Thread, Thick Spider's Silk (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Spider's Silk, Fine Thread (N)` × 1
+- `Reagents: Bolt of Silk Cloth (N), Thick Spider's Silk (N), Iron Buckle` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Blue Dye (N), Gray Dye, Fine Thread` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread (N), Blue Dye (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread (N), Cerulean Dye (N), Fire Oil (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread (N), Cerulean Dye (N), Pristine Leather (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread (N), Cerulean Dye (N), Pyrite (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread (N), Cerulean Dye (N), Shadowgem (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread (N), Cerulean Dye (N), Small Lustrous Pearl (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread (N), Cerulean Dye (N), Spider's Silk (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread (N), Gray Dye` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread (N), Red Dye (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread (N), Small Lustrous Pearl (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Fine Thread, Cerulean Dye` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Green Dye (N), Gray Dye, Fine Thread` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Green Dye, Fine Thread` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Iridescent Pearl, Fine Thread (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Iridescent Pearl, Fine Thread (N), Bleach (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Light Leather (N), Fine Thread, Red Dye (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Medium Leather (N), Fine Thread (N)` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Red Dye (N), Fine Thread` × 1
+- `Reagents: Bolt of Woolen Cloth (N), Red Dye, Fine Thread` × 1
+- `Reagents: Bottled Screams, Bolt of Runecloth (N), Simple Wood (N)` × 1
+- `Reagents: Briarthorn, Earthroot (N), Empty Vial` × 1
+- `Reagents: Bronze Bar (N), Coarse Grinding Stone (N), Medium Leather (N)` × 1
+- `Reagents: Bronze Bar (N), Sandpaper` × 1
+- `Reagents: Bronze Bar (N), Silver Bar (N), Coarse Grinding Stone (N), Lesser Moonstone` × 1
+- `Reagents: Bronze Bar (N), Strong Flux, Iridescent Pearl, Coarse Grinding Stone (N), Medium Leather (N)` × 1
+- `Reagents: Bronze Bar (N), Strong Flux, Swiftness Potion, Shadowgem (N), Coarse Grinding Stone (N), Medium Leather (N)` × 1
+- `Reagents: Bronze Framework, Iron Strut (N), Gyrochronatom (N), Citrine (N), Fused Wiring` × 1
+- `Reagents: Bronze Framework, Whirring Bronze Gizmo, Heavy Blasting Powder (N), Wool Cloth (N), SAF-T Bell` × 1
+- `Reagents: Bronze Tube (N), Iron Strut, Heavy Blasting Powder (N), Medium Leather (N)` × 1
+- `Reagents: Bronze Tube (N), Iron Strut, Heavy Blasting Powder (N), Medium Leather (N), EZ-Thro Fireproof Fuse` × 1
+- `Reagents: Bronze Tube (N), Whirring Bronze Gizmo (N), Heavy Stock, Lesser Moonstone (N)` × 1
+- `Reagents: Bronze Tube, Whirring Bronze Gizmo (N), Medium Leather (N), Moss Agate` × 1
+- `Reagents: Clam Meat, Ice Cold Milk, Mild Spices` × 1
+- `Reagents: Coarse Blasting Powder (N), Bronze Bar (N), Silver Contact, Wool Cloth, No Slip SAF-T Padding` × 1
+- `Reagents: Coarse Blasting Powder (N), Copper Modulator, Light Leather, Refreshing Spring Water` × 1
+- `Reagents: Coarse Blasting Powder (N), Linen Cloth, EZ-Thro Wrap` × 1
+- `Reagents: Copper Bar (N), Coarse Blasting Powder (N), Silver Contact, EZ-Thro Wrap` × 1
+- `Reagents: Copper Bar (N), Malachite, Rough Grinding Stone (N)` × 1
+- `Reagents: Copper Bar (N), Shadowgem, Rough Grinding Stone (N)` × 1
+- `Reagents: Copper Bar (N), Tigerseye (N), Rough Grinding Stone (N)` × 1
+- `Reagents: Copper Bar (N), Tigerseye, Malachite` × 1
+- `Reagents: Copper Bar, Handful of Copper Bolts, Rough Blasting Powder (N), Linen Cloak, SAF-T Tabs (N)` × 1
+- `Reagents: Copper Modulator, Handful of Copper Bolts, Copper Bar, Malachite (N)` × 1
+- `Reagents: Crag Boar Rib, Rhapsody Malt` × 1
+- `Reagents: Crawler Claw, Mild Spices` × 1
+- `Reagents: Crawler Claw, Simple Flour` × 1
+- `Reagents: Crisp Spider Meat, Tough Condor Meat` × 1
+- `Reagents: Crocolisk Meat, Mild Spices` × 1
+- `Reagents: Crystal Vial, Soothing Spices (N), Golden Sansam` × 1
+- `Reagents: Crystal Vial, Soothing Spices, Sungrass` × 1
+- `Reagents: Cured Heavy Hide (N), Heavy Leather (N), Fine Thread, Iron Buckle` × 1
+- `Reagents: Cured Heavy Hide (N), Heavy Leather (N), Shadow Oil, Fine Thread (N)` × 1
+- `Reagents: Cured Heavy Hide (N), Iridescent Pearl (N), Jade (N), Citrine, Fine Thread` × 1
+- `Reagents: Cured Light Hide, Light Leather (N), Coarse Thread (N)` × 1
+- `Reagents: Cured Medium Hide, Medium Leather (N), Fine Thread` × 1
+- `Reagents: Dark Iron Bar (N), Truesilver Transformer (N), Essence of Water (N), Star Ruby (N), Azerothian Diamond (N)` × 1
+- `Reagents: Dark Iron Bar (N), Truesilver Transformer (N), Living Essence (N), Essence of Undeath (N), Azerothian Diamond (N), Large Opal (N)` × 1
+- `Reagents: Darkclaw Lobster, Refreshing Spring Water` × 1
+- `Reagents: Delicate Arcanite Converter (N), Gold Power Core, Thorium Widget, Large Opal` × 1
+- `Reagents: Delicate Arcanite Converter, Thorium Bar (N), Runecloth` × 1
+- `Reagents: Delicate Arcanite Converter, Thorium Bar (N), Runecloth, EZ-Thro Shell` × 1
+- `Reagents: Dense Blasting Powder (N), Runecloth (N), SAF-T Tube` × 1
+- `Reagents: Deviate Fish, Earthroot, Empty Vial` × 1
+- `Reagents: Deviate Fish, Mild Spices` × 1
+- `Reagents: Deviate Scale (N), Cured Light Hide, Fine Thread` × 1
+- `Reagents: Dig Rat` × 1
+- `Reagents: Dimensional Ripper - Everlook, SAF-T Tube (N)` × 1
+- `Reagents: Dimensional Transporter - Mt. Hyjal, EZ-Thro Shell, SAF-T Tube` × 1
+- `Reagents: Dream Dust, Dreamfoil, Crystal Vial` × 1
+- `Reagents: Dream Dust, Purple Lotus, Crystal Vial` × 1
+- `Reagents: Dreamfoil (N), Icecap (N), Black Lotus, Crystal Vial` × 1
+- `Reagents: Dreamfoil (N), Mountain Silversage (N), Black Lotus, Crystal Vial` × 1
+- `Reagents: Dreamfoil (N), Mountain Silversage, Crystal Vial` × 1
+- `Reagents: Dreamfoil, Plaguebloom (N), Crystal Vial` × 1
+- `Reagents: Earthroot (N), Peacebloom, Empty Vial` × 1
+- `Reagents: Earthroot, Kingsblood, Leaded Vial` × 1
+- `Reagents: Earthroot, Silverleaf, Empty Vial` × 1
+- `Reagents: Elemental Earth, Dreamfoil, Crystal Vial` × 1
+- `Reagents: Elemental Fire, Dreamfoil, Crystal Vial` × 1
+- `Reagents: Elemental Water, Dreamfoil, Crystal Vial` × 1
+- `Reagents: Elemental Water, Hot Spices, Skin of Dwarven Stout` × 1
+- `Reagents: Enchanted Leather (N), Essence of Water (N), Essence of Air (N), Cured Rugged Hide (N), Ironweb Spider Silk (N)` × 1
+- `Reagents: Enchanted Leather (N), Guardian Stone (N), Essence of Water (N), Pristine Scale (N), Cured Rugged Hide (N), Rune Thread (N), Fel Leather (N)` × 1
+- `Reagents: Enchanted Leather (N), Powerful Mojo (N), Living Essence (N), Pristine Scale (N), Cured Rugged Hide (N), Rune Thread (N), Fel Leather (N)` × 1
+- `Reagents: Enchanted Thorium Bar (N), Arcanite Bar (N), Powerful Mojo (N), Large Opal (N), Blue Sapphire (N), Huge Emerald` × 1
+- `Reagents: Enchanted Thorium Bar (N), Essence of Fire (N), Heart of Fire (N), Azerothian Diamond (N), Dense Grinding Stone (N)` × 1
+- `Reagents: Enchanted Thorium Bar (N), Huge Emerald (N), Large Opal (N), Essence of Earth (N), Enchanted Leather (N)` × 1
+- `Reagents: Essence of Anarchy, Thorium Widget (N)` × 1
+- `Reagents: Essence of Earth` × 1
+- `Reagents: Essence of Undeath` × 1
+- `Reagents: Essence of Water` × 1
+- `Reagents: Essence of Water, Hot Spices, Flagon of Dwarven Honeymead` × 1
+- `Reagents: Fadeleaf (N), Goldthorn (N), Leaded Vial` × 1
+- `Reagents: Fine Leather Gloves, Cured Medium Hide, Fine Thread, Gray Dye` × 1
+- `Reagents: Fine Leather Tunic, Cured Light Hide (N), Coarse Thread (N)` × 1
+- `Reagents: Fire Goggles, Huge Emerald (N), Enchanted Leather (N)` × 1
+- `Reagents: Fire Oil (N), Firebloom (N), Crystal Vial` × 1
+- `Reagents: Firebloom, Volatile Rum, Leaded Vial` × 1
+- `Reagents: Ghost Mushroom (N), Crystal Vial` × 1
+- `Reagents: Ghost Mushroom, Sungrass, Crystal Vial` × 1
+- `Reagents: Giant Clam Meat, Hot Spices` × 1
+- `Reagents: Giant Egg, Soothing Spices (N)` × 1
+- `Reagents: Goldthorn (N), Leaded Vial` × 1
+- `Reagents: Golem Heart, Thorium Bar (N), Rugged Leather (N)` × 1
+- `Reagents: Gooey Spider Leg (N), Hot Spices` × 1
+- `Reagents: Goretusk Liver, Mild Spices` × 1
+- `Reagents: Green Whelp Scale (N), Heavy Leather (N), Fine Thread (N)` × 1
+- `Reagents: Gromsblood (N), Crystal Vial` × 1
+- `Reagents: Gromsblood (N), Plaguebloom (N), Crystal Vial` × 1
+- `Reagents: Gromsblood (N), Stonescale Oil (N), Black Lotus, Crystal Vial` × 1
+- `Reagents: Heart of the Wild, Golden Sansam (N), Dreamfoil (N), Imbued Vial` × 1
+- `Reagents: Heavy Armor Kit, Soul Dust (N), Elixir of Giant Growth (N)` × 1
+- `Reagents: Heavy Armor Kit, Soul Dust (N), Lesser Mana Potion (N)` × 1
+- `Reagents: Heavy Blasting Powder (N), Iron Bar (N), Gyrochronatom` × 1
+- `Reagents: Heavy Blasting Powder (N), Wool Cloth, No Slip SAF-T Padding` × 1
+- `Reagents: Heavy Leather (N), Black Dye, Fine Thread (N)` × 1
+- `Reagents: Heavy Leather (N), Bolt of Silk Cloth (N), Silken Thread (N)` × 1
+- `Reagents: Heavy Leather (N), Cured Heavy Hide (N), Coarse Gorilla Hair (N), Great Rage Potion, Silken Thread, Iron Buckle` × 1
+- `Reagents: Heavy Leather (N), Cured Heavy Hide (N), Silken Thread` × 1
+- `Reagents: Heavy Leather (N), Cured Heavy Hide (N), Silken Thread (N)` × 1
+- `Reagents: Heavy Leather (N), Cured Heavy Hide (N), Small Lustrous Pearl (N), Raptor Hide, Large Fang (N)` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Citrine` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Citrine (N)` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Elemental Air` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Elemental Air (N)` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Elemental Earth` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Elemental Earth (N)` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Elemental Water` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Iridescent Pearl` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Jade` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Jade (N)` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Spider's Silk` × 1
+- `Reagents: Heavy Leather (N), Cured Medium Hide (N), Spider's Silk (N)` × 1
+- `Reagents: Heavy Leather (N), Elemental Earth (N), Silken Thread` × 1
+- `Reagents: Heavy Leather (N), Fine Thread` × 1
+- `Reagents: Heavy Leather (N), Large Fang (N), Fine Thread` × 1
+- `Reagents: Heavy Leather (N), Shadowcat Hide (N), Shadow Oil, Silken Thread (N)` × 1
+- `Reagents: Heavy Leather (N), Swiftness Potion (N), Thick Spider's Silk (N), Silken Thread` × 1
+- `Reagents: Heavy Leather, Magenta Dye` × 1
+- `Reagents: Heavy Stone (N), Iron Ore, Silver Bar` × 1
+- `Reagents: Heavy Thorium Bar, Fel Crystal` × 1
+- `Reagents: Icecap (N), Mountain Silversage (N), Black Lotus, Crystal Vial` × 1
+- `Reagents: Illusion Dust (N), Firebloom (N), Crystal Vial` × 1
+- `Reagents: Iron Bar` × 1
+- `Reagents: Iron Bar (N), Black Vitriol, Purple Lotus (N), Firebloom (N)` × 1
+- `Reagents: Iron Bar (N), Coarse Grinding Stone (N)` × 1
+- `Reagents: Iron Bar (N), Coarse Grinding Stone (N), Lesser Moonstone` × 1
+- `Reagents: Iron Bar (N), Gold Bar (N), Heavy Grinding Stone` × 1
+- `Reagents: Iron Bar (N), Gold Bar (N), Lesser Moonstone (N), Strong Flux (N), Heavy Leather (N), Heavy Grinding Stone (N)` × 1
+- `Reagents: Iron Bar (N), Heavy Blasting Powder (N), Silver Contact, SAF-T Casing` × 1
+- `Reagents: Iron Bar (N), Heavy Grinding Stone (N)` × 1
+- `Reagents: Iron Bar (N), Heavy Grinding Stone (N), Large Fang (N)` × 1
+- `Reagents: Iron Bar (N), Heavy Grinding Stone, Green Dye` × 1
+- `Reagents: Iron Bar (N), Large Fang (N), Sharp Claw (N)` × 1
+- `Reagents: Iron Bar (N), Large Fang (N), Tigerseye (N), Heavy Grinding Stone (N)` × 1
+- `Reagents: Iron Bar (N), Lesser Moonstone (N), Coarse Grinding Stone (N), Green Dye` × 1
+- `Reagents: Iron Bar (N), Sharp Claw (N), Shadowgem (N), Heavy Grinding Stone (N)` × 1
+- `Reagents: Iron Bar (N), Small Lustrous Pearl (N), Coarse Grinding Stone (N), Green Dye` × 1
+- `Reagents: Iron Bar (N), Strong Flux (N), Elixir of Ogre Strength, Lesser Moonstone (N), Coarse Grinding Stone (N), Medium Leather (N)` × 1
+- `Reagents: Iron Bar (N), Strong Flux (N), Heavy Grinding Stone (N), Jade (N), Heavy Leather (N)` × 1
+- `Reagents: Iron Bar (N), Strong Flux (N), Heavy Grinding Stone, Lesser Moonstone (N), Heavy Leather (N)` × 1
+- `Reagents: Iron Bar, Heavy Blasting Powder, Silk Cloth, EZ-Thro Fireproof Fuse` × 1
+- `Reagents: Khadgar's Whisker (N), Kingsblood, Leaded Vial` × 1
+- `Reagents: Khadgar's Whisker (N), Leaded Vial` × 1
+- `Reagents: Khadgar's Whisker, Fadeleaf, Leaded Vial` × 1
+- `Reagents: Khadgar's Whisker, Purple Lotus, Crystal Vial` × 1
+- `Reagents: Kingsblood (N), Liferoot (N), Leaded Vial` × 1
+- `Reagents: Kodo Meat, Mild Spices` × 1
+- `Reagents: Large Fang, Kingsblood, Leaded Vial` × 1
+- `Reagents: Large Raw Mightfish, Hot Spices, Soothing Spices` × 1
+- `Reagents: Large Venom Sac` × 1
+- `Reagents: Leaded Vial, Hot Spices (N), Liferoot` × 1
+- `Reagents: Leaded Vial, Kingsblood, Swiftthistle` × 1
+- `Reagents: Lean Wolf Flank (N), Mild Spices` × 1
+- `Reagents: Lich's Index Finger, Crystal Vial, Dreamfoil (N)` × 1
+- `Reagents: Liferoot, Bruiseweed, Leaded Vial` × 1
+- `Reagents: Light Leather (N), Coarse Thread (N), Bleach` × 1
+- `Reagents: Light Leather (N), Cured Light Hide (N), Black Whelp Scale (N)` × 1
+- `Reagents: Light Leather (N), Cured Light Hide (N), Cerulean Dye` × 1
+- `Reagents: Light Leather (N), Cured Light Hide (N), Deviate Scale` × 1
+- `Reagents: Light Leather (N), Cured Light Hide (N), Elixir of Minor Fortitude` × 1
+- `Reagents: Light Leather (N), Cured Light Hide (N), Gray Dye` × 1
+- `Reagents: Light Leather (N), Cured Light Hide (N), Shadowgem` × 1
+- `Reagents: Light Leather (N), Cured Light Hide (N), Slimy Murloc Scale (N)` × 1
+- `Reagents: Light Leather (N), Cured Light Hide (N), Sulfuric Acid` × 1
+- `Reagents: Light Leather (N), Cured Light Hide, Coarse Thread (N), Small Lustrous Pearl` × 1
+- `Reagents: Linen Cloak, Cerulean Dye` × 1
+- `Reagents: Lion Meat (N), Soothing Spices` × 1
+- `Reagents: Living Essence` × 1
+- `Reagents: Living Essence, Thorium Widget (N), Gold Power Core, Rugged Leather` × 1
+- `Reagents: Mageroyal (N), Empty Vial` × 1
+- `Reagents: Mageroyal (N), Wild Steelbloom, Empty Vial` × 1
+- `Reagents: Mageroyal, Silverleaf (N), Empty Vial` × 1
+- `Reagents: Mageweave Cloth` × 1
+- `Reagents: Maker's Spark, Large Brilliant Shard (N), Greater Eternal Essence (N)` × 1
+- `Reagents: Meaty Bat Wing (N), Soothing Spices (N)` × 1
+- `Reagents: Meaty Bat Wing, Mild Spices` × 1
+- `Reagents: Medium Armor Kit, Strange Dust (N), Elixir of Minor Strength (N)` × 1
+- `Reagents: Medium Armor Kit, Strange Dust (N), Minor Mana Potion (N)` × 1
+- `Reagents: Medium Leather (N), Black Whelp Scale (N), Cured Light Hide, Fine Thread (N)` × 1
+- `Reagents: Medium Leather (N), Bolt of Woolen Cloth, Fine Thread` × 1
+- `Reagents: Medium Leather (N), Cured Light Hide (N), Cerulean Dye (N)` × 1
+- `Reagents: Medium Leather (N), Cured Light Hide (N), Deviate Scale (N)` × 1
+- `Reagents: Medium Leather (N), Cured Light Hide (N), Elixir of Minor Fortitude (N)` × 1
+- `Reagents: Medium Leather (N), Cured Light Hide (N), Shadowgem (N)` × 1
+- `Reagents: Medium Leather (N), Cured Light Hide (N), Small Lustrous Pearl (N)` × 1
+- `Reagents: Medium Leather (N), Cured Light Hide (N), Sulfuric Acid (N)` × 1
+- `Reagents: Medium Leather (N), Cured Medium Hide (N), Cerulean Dye (N)` × 1
+- `Reagents: Medium Leather (N), Cured Medium Hide (N), Deviate Scale (N)` × 1
+- `Reagents: Medium Leather (N), Cured Medium Hide (N), Elixir of Minor Fortitude (N)` × 1
+- `Reagents: Medium Leather (N), Cured Medium Hide (N), Shadowgem (N)` × 1
+- `Reagents: Medium Leather (N), Cured Medium Hide (N), Small Lustrous Pearl (N)` × 1
+- `Reagents: Medium Leather (N), Cured Medium Hide (N), Sulfuric Acid (N)` × 1
+- `Reagents: Medium Leather (N), Elemental Earth (N), Bolt of Woolen Cloth (N), Fine Thread (N)` × 1
+- `Reagents: Medium Leather (N), Elixir of Lesser Agility, Gray Dye, Fine Thread (N)` × 1
+- `Reagents: Medium Leather (N), Elixir of Wisdom, Fine Thread (N)` × 1
+- `Reagents: Medium Leather (N), Fine Thread (N), Simple Wood (N)` × 1
+- `Reagents: Medium Leather (N), Fine Thread, Gray Dye` × 1
+- `Reagents: Medium Leather (N), Kingsblood (N), Fine Thread (N)` × 1
+- `Reagents: Medium Leather (N), Lucky Charm (N), Fine Thread (N)` × 1
+- `Reagents: Medium Leather (N), Shadowgem (N)` × 1
+- `Reagents: Medium Leather (N), Slimy Murloc Scale (N), Fine Thread` × 1
+- `Reagents: Mithril Bar (N), Aquamarine` × 1
+- `Reagents: Mithril Bar (N), Aquamarine (N), Solid Grinding Stone, Thick Leather (N)` × 1
+- `Reagents: Mithril Bar (N), Aquamarine, Lesser Moonstone (N), Moss Agate (N), Solid Grinding Stone, Mageweave Cloth (N)` × 1
+- `Reagents: Mithril Bar (N), Core of Earth (N), Solid Grinding Stone, Thick Leather (N)` × 1
+- `Reagents: Mithril Bar (N), Gold Bar, Truesilver Bar` × 1
+- `Reagents: Mithril Bar (N), Gyrochronatom (N), Snowball (N), Frost Oil` × 1
+- `Reagents: Mithril Bar (N), Heart of Fire (N), Truesilver Bar (N), Inlaid Mithril Cylinder (N), Goblin Rocket Fuel (N), Star Ruby (N)` × 1
+- `Reagents: Mithril Bar (N), Lesser Moonstone (N)` × 1
+- `Reagents: Mithril Bar (N), Solid Grinding Stone (N)` × 1
+- `Reagents: Mithril Bar (N), Thick Leather (N), Citrine (N)` × 1
+- `Reagents: Mithril Bar (N), Truesilver Bar (N), Solid Grinding Stone (N)` × 1
+- `Reagents: Mithril Casing, Heavy Leather` × 1
+- `Reagents: Mithril Casing, Thorium Widget (N), Gold Power Core, Unstable Trigger, Citrine` × 1
+- `Reagents: Mithril Casing, Unstable Trigger, Solid Blasting Powder, EZ-Thro Tru-Trigger` × 1
+- `Reagents: Mithril Mechanical Dragonling, Delicate Arcanite Converter (N), Enchanted Thorium Bar (N), Thorium Widget (N), Gold Power Core (N), Enchanted Leather (N)` × 1
+- `Reagents: Mithril Ore, Goldthorn, Leaded Vial` × 1
+- `Reagents: Mithril Tube (N), Mithril Casing (N), Thorium Widget (N), Thorium Bar (N), Deadly Scope` × 1
+- `Reagents: Mithril Tube (N), Unstable Trigger, Heavy Stock, Mithril Bar (N), Citrine (N)` × 1
+- `Reagents: Mithril Tube, Star Ruby, Truesilver Bar (N)` × 1
+- `Reagents: Mountain Silversage (N), Crystal Vial, Runecloth (N)` × 1
+- `Reagents: Mountain Silversage (N), Plaguebloom (N), Crystal Vial` × 1
+- `Reagents: Murloc Fin (N), Hot Spices` × 1
+- `Reagents: Murloc Fin, Soothing Spices, Thunder Ale` × 1
+- `Reagents: Mystery Meat (N), Heavy Kodo Meat, Soothing Spices` × 1
+- `Reagents: Mystery Meat, Small Flame Sac, Hot Spices` × 1
+- `Reagents: Pristine Leather (N), Enchanted Leather (N), Huge Emerald (N), Azerothian Diamond (N), Pristine Scale (N), Rune Thread (N)` × 1
+- `Reagents: Purple Lotus (N), Crystal Vial` × 1
+- `Reagents: Raptor Egg, Hot Spices` × 1
+- `Reagents: Raptor Flesh (N), Soothing Spices (N)` × 1
+- `Reagents: Raw Brilliant Smallfish` × 1
+- `Reagents: Raw Bristle Whisker Catfish` × 1
+- `Reagents: Raw Glossy Mightfish, Soothing Spices` × 1
+- `Reagents: Raw Greater Sagefish, Hot Spices` × 1
+- `Reagents: Raw Loch Frenzy, Mild Spices` × 1
+- `Reagents: Raw Longjaw Mud Snapper` × 1
+- `Reagents: Raw Mithril Head Trout` × 1
+- `Reagents: Raw Nightfin Snapper, Refreshing Spring Water` × 1
+- `Reagents: Raw Rainbow Fin Albacore` × 1
+- `Reagents: Raw Redgill` × 1
+- `Reagents: Raw Rockscale Cod` × 1
+- `Reagents: Raw Sagefish, Mild Spices` × 1
+- `Reagents: Raw Slitherskin Mackerel` × 1
+- `Reagents: Raw Spotted Yellowtail` × 1
+- `Reagents: Raw Summer Bass, Hot Spices (N)` × 1
+- `Reagents: Raw Sunscale Salmon` × 1
+- `Reagents: Raw Whitescale Salmon, Soothing Spices` × 1
+- `Reagents: Raw Winter Squid, Soothing Spices` × 1
+- `Reagents: Red Whelp Scale (N), Medium Leather (N), Fine Thread` × 1
+- `Reagents: Red Wolf Meat (N), Soothing Spices (N)` × 1
+- `Reagents: Rough Blasting Powder (N), Linen Cloth` × 1
+- `Reagents: Rugged Armor Kit, Dream Dust (N), Elixir of Greater Strength (N), Pristine Scale, Fel Hide` × 1
+- `Reagents: Rugged Leather (N), Black Dragonscale (N), Cured Rugged Hide, Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Black Dragonscale (N), Enchanted Leather (N), Cured Rugged Hide (N), Pristine Scale (N), Rune Thread (N), Fel Leather (N)` × 1
+- `Reagents: Rugged Leather (N), Black Dragonscale (N), Enchanted Leather (N), Cured Rugged Hide, Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Black Dragonscale (N), Enchanted Leather (N), Cured Rugged Hide, Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Black Dye (N), Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Black Pearl, Runecloth (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Blue Dragonscale (N), Cured Rugged Hide, Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Blue Dragonscale (N), Enchanted Leather (N), Cured Rugged Hide (N), Pristine Scale (N), Rune Thread (N), Fel Leather (N)` × 1
+- `Reagents: Rugged Leather (N), Blue Dragonscale (N), Enchanted Leather (N), Cured Rugged Hide, Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Brilliant Chromatic Scale (N), Black Dragonscale (N), Red Dragonscale (N), Cured Rugged Hide (N), Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Cured Rugged Hide (N), Felcloth (N), Black Dye (N), Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Cured Rugged Hide, Black Dye (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Devilsaur Leather (N), Cured Rugged Hide, Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Devilsaur Leather (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Enchanted Leather (N), Essence of Water (N), Blue Sapphire (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Enchanted Leather (N), Jet Black Feather (N), Large Opal (N), Huge Emerald (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Enchanted Leather (N), Living Essence (N), Wildvine (N), Huge Emerald, Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Essence of Air (N), Skin of Shadow (N), Guardian Stone (N), Cured Rugged Hide (N), Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Essence of Fire, Core of Earth, Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Essence of Fire, Essence of Earth, Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Essence of Fire, Essence of Earth, Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Essence of Water (N), Essence of Air (N), Cured Rugged Hide, Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Essence of Water (N), Essence of Air (N), Enchanted Leather (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Frostsaber Leather (N), Cured Rugged Hide, Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Green Dragonscale (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Green Dragonscale (N), Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Heavy Scorpid Scale (N), Cured Rugged Hide, Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Heavy Scorpid Scale (N), Enchanted Leather (N), Cured Rugged Hide (N), Pristine Scale (N), Rune Thread (N), Fel Leather (N)` × 1
+- `Reagents: Rugged Leather (N), Ironfeather (N), Jade (N), Cured Rugged Hide (N), Rune Thread (N), Pristine Scale (N), Fel Leather (N)` × 1
+- `Reagents: Rugged Leather (N), Ironfeather (N), Jade (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Ironfeather (N), Jade, Cured Rugged Hide, Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Living Essence (N), Cured Rugged Hide, Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Living Essence (N), Essence of Water (N), Larval Acid (N), Cured Rugged Hide (N), Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Living Essence (N), Essence of Water (N), Pristine Scale (N), Cured Rugged Hide (N), Rune Thread (N), Fel Leather (N)` × 1
+- `Reagents: Rugged Leather (N), Living Essence (N), Mooncloth (N), Cured Rugged Hide, Rune Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Living Essence (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Red Dragonscale (N), Enchanted Leather (N), Cured Rugged Hide (N), Pristine Scale (N), Rune Thread (N), Fel Leather (N)` × 1
+- `Reagents: Rugged Leather (N), Rune Thread, Black Dye` × 1
+- `Reagents: Rugged Leather (N), Rune Thread, Black Dye, Cured Rugged Hide` × 1
+- `Reagents: Rugged Leather (N), Rune Thread, Blue Dye (N), Cured Rugged Hide` × 1
+- `Reagents: Rugged Leather (N), Runecloth (N), Enchanted Leather (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Runecloth (N), Heavy Silken Thread (N)` × 1
+- `Reagents: Rugged Leather (N), Warbear Leather (N), Rune Thread` × 1
+- `Reagents: Rugged Leather (N), Warbear Leather (N), Rune Thread (N), Cured Rugged Hide (N), Pristine Scale (N), Fel Leather (N)` × 1
+- `Reagents: Scorpid Stinger` × 1
+- `Reagents: Shadow Oil, Dreamfoil, Crystal Vial` × 1
+- `Reagents: Sharp Claw, Briarthorn, Empty Vial` × 1
+- `Reagents: Silk Cloth (N)` × 1
+- `Reagents: Silver Contact, Pristine Hide` × 1
+- `Reagents: Silverleaf, Peacebloom, Empty Vial` × 1
+- `Reagents: Simple Flour (N), Refreshing Spring Water (N), Soothing Spices (N)` × 1
+- `Reagents: Simple Wood (N), Arthas' Tears, Purple Lotus` × 1
+- `Reagents: Simple Wood (N), Bolt of Runecloth (N), Seasonal Fish Steaks` × 1
+- `Reagents: Simple Wood (N), Bolt of Silk Cloth (N), Fine Thread (N)` × 1
+- `Reagents: Simple Wood (N), Crystal Vial, Raw Mithril Head Trout (N)` × 1
+- `Reagents: Simple Wood (N), Heavy Leather (N), Iron Bar` × 1
+- `Reagents: Simple Wood (N), Strong Anti-Venom (N), Heavy Runecloth Bandage (N)` × 1
+- `Reagents: Small Egg (N), Simple Flour` × 1
+- `Reagents: Small Egg, Holiday Spices` × 1
+- `Reagents: Small Egg, Ice Cold Milk, Holiday Spirits, Holiday Spices` × 1
+- `Reagents: Small Spider Leg` × 1
+- `Reagents: Soft Frenzy Flesh, Mild Spices` × 1
+- `Reagents: Solid Blasting Powder (N), Heavy Leather (N), Refreshing Spring Water` × 1
+- `Reagents: Soul Dust, Maple Seed (N), Leaded Vial` × 1
+- `Reagents: Spellpower Goggles Xtreme, Star Ruby (N), Enchanted Leather (N), Runecloth (N)` × 1
+- `Reagents: Star Wood` × 1
+- `Reagents: Steel Bar (N), Citrine, Lesser Moonstone, Heavy Grinding Stone (N)` × 1
+- `Reagents: Steel Bar (N), Frost Oil, Elemental Water (N), Elemental Air (N), Heavy Leather (N)` × 1
+- `Reagents: Steel Bar (N), Gold Bar (N), Elemental Fire (N), Heavy Leather (N)` × 1
+- `Reagents: Steel Bar (N), Gold Bar (N), Heavy Grinding Stone` × 1
+- `Reagents: Steel Bar (N), Gold Bar (N), Heavy Grinding Stone (N), Jade (N)` × 1
+- `Reagents: Steel Bar (N), Heavy Grinding Stone (N), Heavy Leather (N)` × 1
+- `Reagents: Steel Bar (N), Strong Flux (N), Heavy Grinding Stone (N), Citrine (N), Shadow Oil, Heavy Leather (N)` × 1
+- `Reagents: Steel Bar (N), Strong Flux (N), Heavy Grinding Stone (N), Jade (N), Frost Oil, Heavy Leather (N)` × 1
+- `Reagents: Stonescale Oil (N), Mountain Silversage (N), Black Lotus, Crystal Vial` × 1
+- `Reagents: Stonescale Oil (N), Sungrass, Crystal Vial` × 1
+- `Reagents: Stonescale Oil (N), Thorium Ore, Crystal Vial` × 1
+- `Reagents: Strange Dust, Maple Seed, Empty Vial` × 1
+- `Reagents: Strider Meat, Shiny Red Apple` × 1
+- `Reagents: Stringy Vulture Meat, Murloc Eye, Goretusk Snout` × 1
+- `Reagents: Sungrass (N), Arthas' Tears, Crystal Vial` × 1
+- `Reagents: Sungrass (N), Blindweed (N), Crystal Vial` × 1
+- `Reagents: Sungrass, Gromsblood, Crystal Vial` × 1
+- `Reagents: Swiftthistle, Briarthorn, Empty Vial` × 1
+- `Reagents: Swiftthistle, Silverleaf, Empty Vial` × 1
+- `Reagents: Swollen Venom Sac` × 1
+- `Reagents: Tender Crab Meat, Hot Spices (N)` × 1
+- `Reagents: Tender Crocolisk Meat (N), Soothing Spices` × 1
+- `Reagents: Tender Crocolisk Meat, Hot Spices` × 1
+- `Reagents: Tender Wolf Meat, Soothing Spices` × 1
+- `Reagents: Thick Leather (N), Aquamarine (N), Catseye Draught` × 1
+- `Reagents: Thick Leather (N), Cured Thick Hide (N), Citrine (N)` × 1
+- `Reagents: Thick Leather (N), Cured Thick Hide (N), Elemental Air (N)` × 1
+- `Reagents: Thick Leather (N), Cured Thick Hide (N), Elemental Earth (N)` × 1
+- `Reagents: Thick Leather (N), Cured Thick Hide (N), Jade (N)` × 1
+- `Reagents: Thick Leather (N), Cured Thick Hide (N), Spider's Silk (N)` × 1
+- `Reagents: Thick Leather (N), Shadowcat Hide (N), Black Pearl (N), Cured Heavy Hide (N), Shadowgem (N), Heavy Silken Thread` × 1
+- `Reagents: Thick Leather (N), Star Ruby (N)` × 1
+- `Reagents: Thick Logs` × 1
+- `Reagents: Thin Kodo Leather (N), Light Leather (N), Coarse Thread` × 1
+- `Reagents: Thorium Bar (N), Arcanite Bar (N), Demonic Rune (N), Essence of Undeath (N), Blue Sapphire (N), Dense Grinding Stone (N), Rugged Leather (N)` × 1
+- `Reagents: Thorium Bar (N), Arcanite Bar (N), Essence of Undeath (N), Huge Emerald (N), Dense Grinding Stone (N), Enchanted Leather (N)` × 1
+- `Reagents: Thorium Bar (N), Arcanite Bar (N), Guardian Stone (N), Enchanted Leather (N), Essence of Earth (N)` × 1
+- `Reagents: Thorium Bar (N), Arcanite Bar (N), Wicked Claw (N), Blue Sapphire (N), Azerothian Diamond (N)` × 1
+- `Reagents: Thorium Bar (N), Blue Power Crystal (N)` × 1
+- `Reagents: Thorium Bar (N), Blue Sapphire, Yellow Power Crystal (N)` × 1
+- `Reagents: Thorium Bar (N), Dark Rune (N), Truesilver Bar (N)` × 1
+- `Reagents: Thorium Bar (N), Dark Rune (N), Truesilver Bar (N), Black Diamond` × 1
+- `Reagents: Thorium Bar (N), Dark Rune (N), Truesilver Bar (N), Enchanted Leather (N)` × 1
+- `Reagents: Thorium Bar (N), Dense Blasting Powder` × 1
+- `Reagents: Thorium Bar (N), Dense Grinding Stone (N), Essence of Earth (N)` × 1
+- `Reagents: Thorium Bar (N), Dense Stone (N), Truesilver Bar` × 1
+- `Reagents: Thorium Bar (N), Enchanted Thorium Bar (N), Huge Emerald (N), Powerful Mojo (N), Rugged Leather (N)` × 1
+- `Reagents: Thorium Bar (N), Enchanted Thorium Bar (N), Star Ruby (N), Blue Sapphire (N), Dense Grinding Stone (N), Rugged Leather (N)` × 1
+- `Reagents: Thorium Bar (N), Enchanted Thorium Bar (N), Truesilver Bar (N), Gold Bar (N), Azerothian Diamond (N)` × 1
+- `Reagents: Thorium Bar (N), Heart of Fire (N), Star Ruby` × 1
+- `Reagents: Thorium Bar (N), Heart of Fire (N), Star Ruby (N), Rugged Leather (N)` × 1
+- `Reagents: Thorium Bar (N), Pristine Scale` × 1
+- `Reagents: Thorium Bar (N), Rugged Leather (N), Green Power Crystal (N)` × 1
+- `Reagents: Thorium Bar (N), Runecloth` × 1
+- `Reagents: Thorium Bar (N), Star Ruby, Yellow Power Crystal (N)` × 1
+- `Reagents: Thorium Bar (N), Thorium Widget (N), Rugged Leather (N), Star Ruby, Fused Wiring` × 1
+- `Reagents: Thorium Bar, Arcane Crystal` × 1
+- `Reagents: Thorium Bar, Azerothium Bar` × 1
+- `Reagents: Thorium Tube (N), Dark Iron Bar (N), Deadly Scope (N), Blue Sapphire (N), Large Opal (N), Rugged Leather (N)` × 1
+- `Reagents: Thorium Tube (N), Truesilver Transformer, Runecloth (N)` × 1
+- `Reagents: Thorium Widget (N), Dark Iron Bar, Dense Blasting Powder (N), Runecloth (N)` × 1
+- `Reagents: Thorium Widget (N), Dark Iron Bar, Dense Blasting Powder (N), Runecloth (N), EZ-Thro Shell` × 1
+- `Reagents: Thorium Widget (N), Dense Blasting Powder (N), Rugged Leather (N), Refreshing Spring Water` × 1
+- `Reagents: Thorium Widget (N), Truesilver Transformer (N), Fused Wiring (N), Ironweb Spider Silk (N), Star Ruby (N)` × 1
+- `Reagents: Thorium Widget, Thorium Bar (N), Dense Blasting Powder (N), Runecloth (N)` × 1
+- `Reagents: Thorium Widget, Thorium Bar (N), Dense Blasting Powder (N), Runecloth (N), EZ-Thro Shell` × 1
+- `Reagents: Thunder Lizard Tail, Hot Spices` × 1
+- `Reagents: Tiger Meat (N), Soothing Spices (N)` × 1
+- `Reagents: Truesilver Bar, Viridian Dye` × 1
+- `Reagents: Truesilver Transformer, Enchanted Thorium Bar (N), Dense Blasting Powder (N), Runecloth (N)` × 1
+- `Reagents: Turtle Meat (N), Soothing Spices (N)` × 1
+- `Reagents: Turtle Meat, Soothing Spices` × 1
+- `Reagents: Ultrasafe Transporter: Gadgetzan, EZ-Thro Shell` × 1
+- `Reagents: Undeath Engine, Rugged Leather (N), Rune Thread` × 1
+- `Reagents: Vision Dust (N), Lesser Nether Essence` × 1
+- `Reagents: Vision Dust, Stranglethorn Seed (N), Leaded Vial` × 1
+- `Reagents: Whimsyfin, Mild Spices` × 1
+- `Reagents: Whirring Bronze Gizmo (N), Bronze Tube, Heavy Leather` × 1
+- `Reagents: Whirring Bronze Gizmo (N), Silk Cloth (N), Jade, Bronze Tube` × 1
+- `Reagents: Whirring Bronze Gizmo, Small Flame Sac` × 1
+- `Reagents: Wild Steelbloom (N), Goldthorn, Leaded Vial` × 1
+- `Reagents: Wild Steelbloom, Goldthorn, Leaded Vial` × 1
+- `Reagents: Wild Steelbloom, Swiftthistle, Leaded Vial` × 1
+- `Reagents: Wildvine, Purple Lotus, Crystal Vial` × 1
+- `Reagents: Wintersbite (N), Firebloom (N), Leaded Vial` × 1
+- `Reagents: Wintersbite (N), Khadgar's Whisker (N), Leaded Vial` × 1
+- `Reagents: Wintersbite (N), Khadgar's Whisker, Leaded Vial` × 1
+- `Reagents: Wool Cloth, Sulfuric Acid` × 1
+- `Reagents: Zesty Clam Meat (N), Soothing Spices (N)` × 1
+
+## teaches (636 lines, 636 distinct)
+
+- `Teaches you how to bake a Gingerbread Cookie.` × 1
+- `Teaches you how to cook Baked Salmon.` × 1
+- `Teaches you how to cook Bat Hachee.` × 1
+- `Teaches you how to cook Bear Bruscitti.` × 1
+- `Teaches you how to cook Beer Basted Boar Ribs.` × 1
+- `Teaches you how to cook Brilliant Smallfish.` × 1
+- `Teaches you how to cook Bristle Whisker Catfish.` × 1
+- `Teaches you how to cook Clam Linguine.` × 1
+- `Teaches you how to cook Cooked Glossy Mightfish.` × 1
+- `Teaches you how to cook Dragonbreath Chili.` × 1
+- `Teaches you how to cook Filet of Redgill.` × 1
+- `Teaches you how to cook Flank au Poivre.` × 1
+- `Teaches you how to cook Grilled Squid.` × 1
+- `Teaches you how to cook Hot Smoked Bass.` × 1
+- `Teaches you how to cook Lobster Stew.` × 1
+- `Teaches you how to cook Loch Frenzy Delight.` × 1
+- `Teaches you how to cook Longjaw Mud Snapper.` × 1
+- `Teaches you how to cook Mightfish Steak.` × 1
+- `Teaches you how to cook Mithril Head Trout.` × 1
+- `Teaches you how to cook Nightfin Soup.` × 1
+- `Teaches you how to cook Pincer Bites.` × 1
+- `Teaches you how to cook Poached Sunscale Salmon.` × 1
+- `Teaches you how to cook Prehistoric Pulled Raptor.` × 1
+- `Teaches you how to cook Rainbow Fin Albacore.` × 1
+- `Teaches you how to cook Roasted Kodo Meat.` × 1
+- `Teaches you how to cook Rockscale Cod.` × 1
+- `Teaches you how to cook Sagefish Delight.` × 1
+- `Teaches you how to cook Savory Turtle Stew.` × 1
+- `Teaches you how to cook Skywall Souffle.` × 1
+- `Teaches you how to cook Slitherskin Mackerel.` × 1
+- `Teaches you how to cook Smoked Bear Meat.` × 1
+- `Teaches you how to cook Smoked Sagefish.` × 1
+- `Teaches you how to cook Spiced Chili Crab.` × 1
+- `Teaches you how to cook Spotted Yellowtail.` × 1
+- `Teaches you how to cook Succulent Pork Ribs.` × 1
+- `Teaches you how to cook Swiftstrike Steak.` × 1
+- `Teaches you how to cook Westfall Stew.` × 1
+- `Teaches you how to cook a Blood Sausage.` × 1
+- `Teaches you how to cook a Crab Claw.` × 1
+- `Teaches you how to cook a Crocolisk Gumbo.` × 1
+- `Teaches you how to cook a Crocolisk Steak.` × 1
+- `Teaches you how to cook a Curiously Tasty Omelet.  Don't ask, you don't want to know.` × 1
+- `Teaches you how to cook a Fillet of Frenzy.` × 1
+- `Teaches you how to cook a Gooey Spider Cake.` × 1
+- `Teaches you how to cook a Goretusk Liver Pie.` × 1
+- `Teaches you how to cook a Heavy Crocolisk Stew.` × 1
+- `Teaches you how to cook a Kaldorei Spider Kabob.` × 1
+- `Teaches you how to cook a Monster Omelet.` × 1
+- `Teaches you how to cook a Murloc Fin Soup.` × 1
+- `Teaches you how to cook a Scorpid Surprise.` × 1
+- `Teaches you how to cook a Seasoned Wolf Kabob.` × 1
+- `Teaches you how to cook a Soothing Turtle Bisque.` × 1
+- `Teaches you how to cook a Strider Stew.` × 1
+- `Teaches you how to cook a Tasty Lion Steak.` × 1
+- `Teaches you how to cook a Tender Wolf Steak.` × 1
+- `Teaches you how to cook a delicious Clam Chowder.` × 1
+- `Teaches you how to cook a delicious Giant Clam Scorcho.` × 1
+- `Teaches you how to cook a delicious Redridge Goulash.` × 1
+- `Teaches you how to cook a disgusting Dig Rat Stew.` × 1
+- `Teaches you how to cook up a Crispy Bat Wing.` × 1
+- `Teaches you how to cook up a Crispy Lizard Tail.` × 1
+- `Teaches you how to craft Barbaric Bracers.` × 1
+- `Teaches you how to craft Barbaric Gloves.` × 1
+- `Teaches you how to craft Big Voodoo Pants.` × 1
+- `Teaches you how to craft Black Cord.` × 1
+- `Teaches you how to craft Black Dragonscale Helm.` × 1
+- `Teaches you how to craft Black Dragonscale Leggings.` × 1
+- `Teaches you how to craft Black Dragonscale Shoulders.` × 1
+- `Teaches you how to craft Black Gloves.` × 1
+- `Teaches you how to craft Black Whelp Slippers.` × 1
+- `Teaches you how to craft Blue Dragonscale Helm.` × 1
+- `Teaches you how to craft Blue Dragonscale Shoulders.` × 1
+- `Teaches you how to craft Blue Suede Belt.` × 1
+- `Teaches you how to craft Blue Suede Bracers.` × 1
+- `Teaches you how to craft Blue Suede Gloves.` × 1
+- `Teaches you how to craft Blue Suede Hat.` × 1
+- `Teaches you how to craft Blue Suede Pants.` × 1
+- `Teaches you how to craft Blue Suede Shoes.` × 1
+- `Teaches you how to craft Blue Suede Shoulders.` × 1
+- `Teaches you how to craft Bottomless Reagent Bag.` × 1
+- `Teaches you how to craft Brawler's Leather Armor.` × 1
+- `Teaches you how to craft Brawler's Leather Helm.` × 1
+- `Teaches you how to craft Brawler's Leather Pants.` × 1
+- `Teaches you how to craft Charged Scorpid Belt.` × 1
+- `Teaches you how to craft Charged Scorpid Boots.` × 1
+- `Teaches you how to craft Charged Scorpid Bracers.` × 1
+- `Teaches you how to craft Charged Scorpid Gauntlets.` × 1
+- `Teaches you how to craft Charged Scorpid Helm.` × 1
+- `Teaches you how to craft Charged Scorpid Leggings.` × 1
+- `Teaches you how to craft Charged Scorpid Shoulders.` × 1
+- `Teaches you how to craft Charged Scorpid Vest.` × 1
+- `Teaches you how to craft Chimeric Boots.` × 1
+- `Teaches you how to craft Chimeric Leggings.` × 1
+- `Teaches you how to craft Cleric's Elixir.` × 1
+- `Teaches you how to craft Dark Leather Boots.` × 1
+- `Teaches you how to craft Dark Leather Gloves.` × 1
+- `Teaches you how to craft Dark Leather Shoulders.` × 1
+- `Teaches you how to craft Dawn Armor.` × 1
+- `Teaches you how to craft Defender's Leather Armor.` × 1
+- `Teaches you how to craft Defender's Leather Helm.` × 1
+- `Teaches you how to craft Defender's Leather Pants.` × 1
+- `Teaches you how to craft Deviate Scale Gloves.` × 1
+- `Teaches you how to craft Devilsaur Gauntlets.` × 1
+- `Teaches you how to craft Dusky Boots.` × 1
+- `Teaches you how to craft Dusky Leather Leggings.` × 1
+- `Teaches you how to craft Earthen Leggings.` × 1
+- `Teaches you how to craft Earthen Silk Cuffs.` × 1
+- `Teaches you how to craft Earthen Silk Gloves.` × 1
+- `Teaches you how to craft Earthen Silk Hood.` × 1
+- `Teaches you how to craft Earthen Silk Shoulders.` × 1
+- `Teaches you how to craft Earthen Silk Slippers.` × 1
+- `Teaches you how to craft Earthenweave Boots.` × 1
+- `Teaches you how to craft Earthenweave Cord.` × 1
+- `Teaches you how to craft Earthenweave Crown.` × 1
+- `Teaches you how to craft Earthenweave Cuffs.` × 1
+- `Teaches you how to craft Earthenweave Gloves.` × 1
+- `Teaches you how to craft Earthenweave Leggings.` × 1
+- `Teaches you how to craft Earthenweave Mantle.` × 1
+- `Teaches you how to craft Earthenweave Vest.` × 1
+- `Teaches you how to craft Elixir of Fortitude.` × 1
+- `Teaches you how to craft Elixir of Intellect.` × 1
+- `Teaches you how to craft Elixir of Minor Spirit.` × 1
+- `Teaches you how to craft Elixir of Spirit.` × 1
+- `Teaches you how to craft Elixir of Strength.` × 1
+- `Teaches you how to craft Fiery Cord.` × 1
+- `Teaches you how to craft Fiery Gloves.` × 1
+- `Teaches you how to craft Filigreed Flame Circlet.` × 1
+- `Teaches you how to craft Filigreed Flame Gown.` × 1
+- `Teaches you how to craft Filigreed Flame Leggings.` × 1
+- `Teaches you how to craft Filigreed Pearly Circlet.` × 1
+- `Teaches you how to craft Filigreed Pearly Gown.` × 1
+- `Teaches you how to craft Filigreed Pearly Leggings.` × 1
+- `Teaches you how to craft Filigreed Pristine Circlet.` × 1
+- `Teaches you how to craft Filigreed Pristine Gown.` × 1
+- `Teaches you how to craft Filigreed Pristine Leggings.` × 1
+- `Teaches you how to craft Filigreed Shadow Circlet.` × 1
+- `Teaches you how to craft Filigreed Shadow Gown.` × 1
+- `Teaches you how to craft Filigreed Shadow Leggings.` × 1
+- `Teaches you how to craft Filigreed Shining Circlet.` × 1
+- `Teaches you how to craft Filigreed Shining Gown.` × 1
+- `Teaches you how to craft Filigreed Shining Leggings.` × 1
+- `Teaches you how to craft Filigreed Silky Circlet.` × 1
+- `Teaches you how to craft Filigreed Silky Gown.` × 1
+- `Teaches you how to craft Filigreed Silky Leggings.` × 1
+- `Teaches you how to craft Fine Leather Boots.` × 1
+- `Teaches you how to craft Fine Leather Gloves.` × 1
+- `Teaches you how to craft Fine Leather Pants.` × 1
+- `Teaches you how to craft Forceful Heavy Armor Kit.` × 1
+- `Teaches you how to craft Forceful Medium Armor Kit.` × 1
+- `Teaches you how to craft Forceful Rugged Armor Kit.` × 1
+- `Teaches you how to craft Frostsaber Gloves.` × 1
+- `Teaches you how to craft Frostsaber Leggings.` × 1
+- `Teaches you how to craft Frothing Cord.` × 1
+- `Teaches you how to craft Frothing Gloves.` × 1
+- `Teaches you how to craft Ghostweave Boots.` × 1
+- `Teaches you how to craft Ghostweave Cord.` × 1
+- `Teaches you how to craft Ghostweave Hood.` × 1
+- `Teaches you how to craft Ghostweave Mantle.` × 1
+- `Teaches you how to craft Gilded Cord.` × 1
+- `Teaches you how to craft Gilded Gloves.` × 1
+- `Teaches you how to craft Gilded Handwraps.` × 1
+- `Teaches you how to craft Gloves of the Greatfather.` × 1
+- `Teaches you how to craft Golden Cord.` × 1
+- `Teaches you how to craft Golden Gloves.` × 1
+- `Teaches you how to craft Green Dragonscale Leggings.` × 1
+- `Teaches you how to craft Green Whelp Armor.` × 1
+- `Teaches you how to craft Guardian Armor.` × 1
+- `Teaches you how to craft Guardian Leather Bracers.` × 1
+- `Teaches you how to craft Heavy Earthen Gloves.` × 1
+- `Teaches you how to craft Heavy Scorpid Boots.` × 1
+- `Teaches you how to craft Heavy Scorpid Gauntlets.` × 1
+- `Teaches you how to craft Heavy Scorpid Leggings.` × 1
+- `Teaches you how to craft Heavy Scorpid Shoulders.` × 1
+- `Teaches you how to craft Herbalist's Gloves.` × 1
+- `Teaches you how to craft Hillman's Leather Boots.` × 1
+- `Teaches you how to craft Ironfeather Leggings.` × 1
+- `Teaches you how to craft Ironfeather Shoulders.` × 1
+- `Teaches you how to craft Lesser Frenzy Potion.` × 1
+- `Teaches you how to craft Lesser Mender's Potion.` × 1
+- `Teaches you how to craft Lesser Spellblasting Potion.` × 1
+- `Teaches you how to craft Linen Reagent Bag.` × 1
+- `Teaches you how to craft Living Crown.` × 1
+- `Teaches you how to craft Living Leggings.` × 1
+- `Teaches you how to craft Living Shoulders.` × 1
+- `Teaches you how to craft Mender's Leather Belt.` × 1
+- `Teaches you how to craft Mender's Leather Gauntlets.` × 1
+- `Teaches you how to craft Mender's Leather Shoes.` × 1
+- `Teaches you how to craft Mender's Mail Boots.` × 1
+- `Teaches you how to craft Mender's Mail Gauntlets.` × 1
+- `Teaches you how to craft Minor Cleric's Elixir.` × 1
+- `Teaches you how to craft Minor Frenzy Potion.` × 1
+- `Teaches you how to craft Minor Mageblood Elixir.` × 1
+- `Teaches you how to craft Minor Mender's Potion.` × 1
+- `Teaches you how to craft Minor Spellblasting Potion.` × 1
+- `Teaches you how to craft Moonglow Boots.` × 1
+- `Teaches you how to craft Murloc Scale Shoes.` × 1
+- `Teaches you how to craft Mystic Heavy Armor Kit.` × 1
+- `Teaches you how to craft Mystic Medium Armor Kit.` × 1
+- `Teaches you how to craft Pilferer's Gloves.` × 1
+- `Teaches you how to craft Potion of Predatory Senses.` × 1
+- `Teaches you how to craft Pristine Scorpid Leggings.` × 1
+- `Teaches you how to craft Prowler's Leather Belt.` × 1
+- `Teaches you how to craft Prowler's Leather Gauntlets.` × 1
+- `Teaches you how to craft Prowler's Leather Shoes.` × 1
+- `Teaches you how to craft Radiant Cord.` × 1
+- `Teaches you how to craft Radiant Gloves.` × 1
+- `Teaches you how to craft Red Dragonscale Leggings.` × 1
+- `Teaches you how to craft Red Whelp Gloves.` × 1
+- `Teaches you how to craft Rugged Leather Pants.` × 1
+- `Teaches you how to craft Runic Leather Armor.` × 1
+- `Teaches you how to craft Runic Leather Bracers.` × 1
+- `Teaches you how to craft Runic Leather Gauntlets.` × 1
+- `Teaches you how to craft Runic Leather Pants.` × 1
+- `Teaches you how to craft Runic Leather Shoulders.` × 1
+- `Teaches you how to craft Savory Deviate Delight.` × 1
+- `Teaches you how to craft Savory Whimsyfin Delight.` × 1
+- `Teaches you how to craft Shadowskin Gloves.` × 1
+- `Teaches you how to craft Skirmisher's Leather Belt.` × 1
+- `Teaches you how to craft Skirmisher's Mail Boots.` × 1
+- `Teaches you how to craft Skirmisher's Mail Gauntlets.` × 1
+- `Teaches you how to craft Skulker's Leather Belt.` × 1
+- `Teaches you how to craft Skulker's Leather Gauntlets.` × 1
+- `Teaches you how to craft Skulker's Leather Shoes.` × 1
+- `Teaches you how to craft Skycaller's Leather Belt.` × 1
+- `Teaches you how to craft Skycaller's Leather Gauntlets.` × 1
+- `Teaches you how to craft Skycaller's Leather Shoes.` × 1
+- `Teaches you how to craft Skycaller's Mail Boots.` × 1
+- `Teaches you how to craft Skycaller's Mail Gauntlets.` × 1
+- `Teaches you how to craft Stalker's Leather Belt.` × 1
+- `Teaches you how to craft Stalker's Mail Boots.` × 1
+- `Teaches you how to craft Stalker's Mail Gauntlets.` × 1
+- `Teaches you how to craft Stormcloth Boots.` × 1
+- `Teaches you how to craft Stormcloth Headband.` × 1
+- `Teaches you how to craft Stormcloth Pants.` × 1
+- `Teaches you how to craft Stormcloth Shoulders.` × 1
+- `Teaches you how to craft Stormrider's Leather Armor.` × 1
+- `Teaches you how to craft Stormrider's Leather Helm.` × 1
+- `Teaches you how to craft Stormrider's Leather Pants.` × 1
+- `Teaches you how to craft Stormshroud Armor.` × 1
+- `Teaches you how to craft Stormshroud Gloves.` × 1
+- `Teaches you how to craft Stormshroud Shoulders.` × 1
+- `Teaches you how to craft Superior Frenzy Potion.` × 1
+- `Teaches you how to craft Superior Mender's Potion.` × 1
+- `Teaches you how to craft Superior Spellblasting Potion.` × 1
+- `Teaches you how to craft Supple Scorpid Belt.` × 1
+- `Teaches you how to craft Supple Scorpid Boots.` × 1
+- `Teaches you how to craft Supple Scorpid Bracers.` × 1
+- `Teaches you how to craft Supple Scorpid Helm.` × 1
+- `Teaches you how to craft Supple Scorpid Leggings.` × 1
+- `Teaches you how to craft Supple Scorpid Sabatons.` × 1
+- `Teaches you how to craft Supple Scorpid Shoulders.` × 1
+- `Teaches you how to craft Swift Boots.` × 1
+- `Teaches you how to craft Timbermaw Tunic.` × 1
+- `Teaches you how to craft Tooled Leather Belt.` × 1
+- `Teaches you how to craft Tooled Leather Boots.` × 1
+- `Teaches you how to craft Tooled Leather Bracers.` × 1
+- `Teaches you how to craft Tooled Leather Crown.` × 1
+- `Teaches you how to craft Tooled Leather Epaulets.` × 1
+- `Teaches you how to craft Tooled Leather Gauntlets.` × 1
+- `Teaches you how to craft Tooled Leather Pants.` × 1
+- `Teaches you how to craft Totemic Leather Armor.` × 1
+- `Teaches you how to craft Totemic Leather Helm.` × 1
+- `Teaches you how to craft Totemic Leather Pants.` × 1
+- `Teaches you how to craft Tough Scorpid Boots.` × 1
+- `Teaches you how to craft Tough Scorpid Gloves.` × 1
+- `Teaches you how to craft Tough Scorpid Helm.` × 1
+- `Teaches you how to craft Tough Scorpid Leggings.` × 1
+- `Teaches you how to craft Tough Scorpid Shoulders.` × 1
+- `Teaches you how to craft Trapper's Leather Armor.` × 1
+- `Teaches you how to craft Trapper's Leather Helm.` × 1
+- `Teaches you how to craft Trapper's Leather Pants.` × 1
+- `Teaches you how to craft Volcanic Leggings.` × 1
+- `Teaches you how to craft Volcanic Shoulders.` × 1
+- `Teaches you how to craft Warbear Helm.` × 1
+- `Teaches you how to craft Warden's Leather Belt.` × 1
+- `Teaches you how to craft Warden's Leather Gauntlets.` × 1
+- `Teaches you how to craft Warden's Leather Shoes.` × 1
+- `Teaches you how to craft Wicked Leather Armor.` × 1
+- `Teaches you how to craft Wicked Leather Boots.` × 1
+- `Teaches you how to craft Wicked Leather Bracers.` × 1
+- `Teaches you how to craft Wicked Leather Pants.` × 1
+- `Teaches you how to craft Wicked Leather Shoulders.` × 1
+- `Teaches you how to craft Wisdom's Leather Armor.` × 1
+- `Teaches you how to craft Wisdom's Leather Helm.` × 1
+- `Teaches you how to craft Wisdom's Leather Pants.` × 1
+- `Teaches you how to craft Woolen Reagent Bag.` × 1
+- `Teaches you how to craft a Barbaric Belt.` × 1
+- `Teaches you how to craft a Big Voodoo Cloak.` × 1
+- `Teaches you how to craft a Big Voodoo Mask.` × 1
+- `Teaches you how to craft a Big Voodoo Robe.` × 1
+- `Teaches you how to craft a Black Dragonscale Breastplate.` × 1
+- `Teaches you how to craft a Black Whelp Cloak.` × 1
+- `Teaches you how to craft a Black Whelp Tunic.` × 1
+- `Teaches you how to craft a Blue Dragonscale Breastplate.` × 1
+- `Teaches you how to craft a Chimeric Vest.` × 1
+- `Teaches you how to craft a Chromatic Cloak.` × 1
+- `Teaches you how to craft a Comfortable Leather Hat.` × 1
+- `Teaches you how to craft a Dark Leather Tunic.` × 1
+- `Teaches you how to craft a Deviate Scale Belt.` × 1
+- `Teaches you how to craft a Deviate Scale Cloak.` × 1
+- `Teaches you how to craft a Devilsaur Leggings.` × 1
+- `Teaches you how to craft a Frostsaber Tunic.` × 1
+- `Teaches you how to craft a Gem-studded Leather Belt.` × 1
+- `Teaches you how to craft a Green Dragonscale Breastplate.` × 1
+- `Teaches you how to craft a Guardian Belt.` × 1
+- `Teaches you how to craft a Guardian Cloak.` × 1
+- `Teaches you how to craft a Heavy Leather Ball.` × 1
+- `Teaches you how to craft a Heavy Scorpid Belt.` × 1
+- `Teaches you how to craft a Heavy Scorpid Vest.` × 1
+- `Teaches you how to craft a Hide of the Wild.` × 1
+- `Teaches you how to craft a Hillman's Belt.` × 1
+- `Teaches you how to craft a Hillman's Leather Vest.` × 1
+- `Teaches you how to craft a Kodo Hide Bag.` × 1
+- `Teaches you how to craft a Living Breastplate.` × 1
+- `Teaches you how to craft a Moonglow Vest.` × 1
+- `Teaches you how to craft a Nightscape Cloak.` × 1
+- `Teaches you how to craft a Raptor Hide Belt.` × 1
+- `Teaches you how to craft a Raptor Hide Harness.` × 1
+- `Teaches you how to craft a Runic Leather Belt.` × 1
+- `Teaches you how to craft a Shifting Cloak.` × 1
+- `Teaches you how to craft a Tough Scorpid Bracers.` × 1
+- `Teaches you how to craft a Tough Scorpid Breastplate.` × 1
+- `Teaches you how to craft a Volcanic Breastplate.` × 1
+- `Teaches you how to craft a Warbear Harness.` × 1
+- `Teaches you how to craft a White Leather Jerkin.` × 1
+- `Teaches you how to craft a Wicked Leather Belt.` × 1
+- `Teaches you how to craft a Wicked Leather Headband.` × 1
+- `Teaches you how to craft an Ironfeather Breastplate.` × 1
+- `Teaches you how to make Barbaric Iron Boots.` × 1
+- `Teaches you how to make Barbaric Iron Gloves.` × 1
+- `Teaches you how to make Barbaric Iron Shoulders.` × 1
+- `Teaches you how to make Bright-Eye Goggles.` × 1
+- `Teaches you how to make Catseye Ultra Goggles.` × 1
+- `Teaches you how to make Corruption.` × 1
+- `Teaches you how to make Dark Iron Plate.` × 1
+- `Teaches you how to make Darkrune Gauntlets.` × 1
+- `Teaches you how to make Dawn's Edge.` × 1
+- `Teaches you how to make EZ and SAF Field Transporter: Mt. Hyjal.` × 1
+- `Teaches you how to make EZ-Thro Bronze Mortar.` × 1
+- `Teaches you how to make EZ-Thro Copper Bomb XL.` × 1
+- `Teaches you how to make EZ-Thro Dark Bomb.` × 1
+- `Teaches you how to make EZ-Thro Dynamite.` × 1
+- `Teaches you how to make EZ-Thro Field Transporter: Gadgetzan.` × 1
+- `Teaches you how to make EZ-Thro Fireproof Fuse.` × 1
+- `Teaches you how to make EZ-Thro Grenade.` × 1
+- `Teaches you how to make EZ-Thro Mana Bomb.` × 1
+- `Teaches you how to make EZ-Thro Shell.` × 1
+- `Teaches you how to make EZ-Thro Thorium Grenade.` × 1
+- `Teaches you how to make EZ-Thro Tru-Trigger.` × 1
+- `Teaches you how to make EZ-Thro Wrap.` × 1
+- `Teaches you how to make Egg Nog.` × 1
+- `Teaches you how to make Gemmed Copper Gauntlets.` × 1
+- `Teaches you how to make Goblin Rocket Boots.` × 1
+- `Teaches you how to make Goblin Rocket Fuel.` × 1
+- `Teaches you how to make Golden Scale Boots.` × 1
+- `Teaches you how to make Golden Scale Gauntlets.` × 1
+- `Teaches you how to make Golden Scale Leggings.` × 1
+- `Teaches you how to make Golden Scale Shoulders.` × 1
+- `Teaches you how to make Green Iron Boots.` × 1
+- `Teaches you how to make Green Iron Gauntlets.` × 1
+- `Teaches you how to make Green Iron Shoulders.` × 1
+- `Teaches you how to make Heartseeker.` × 1
+- `Teaches you how to make Heavy Mithril Pants.` × 1
+- `Teaches you how to make Invulnerable Mail.` × 1
+- `Teaches you how to make Master Engineer's Goggles.` × 1
+- `Teaches you how to make Mithril Plate Shoulders.` × 1
+- `Teaches you how to make Mithril Spurs.` × 1
+- `Teaches you how to make No Slip SAF-T Padding.` × 1
+- `Teaches you how to make Polished Steel Boots.` × 1
+- `Teaches you how to make Radiant Boots.` × 1
+- `Teaches you how to make Radiant Gloves.` × 1
+- `Teaches you how to make Radiant Leggings.` × 1
+- `Teaches you how to make SAF-T Bell.` × 1
+- `Teaches you how to make SAF-T Bomb.` × 1
+- `Teaches you how to make SAF-T Casing.` × 1
+- `Teaches you how to make SAF-T Clever Dynamite.` × 1
+- `Teaches you how to make SAF-T Dynamite.` × 1
+- `Teaches you how to make SAF-T Emergency Ripper: Everlook.` × 1
+- `Teaches you how to make SAF-T Jumbo Dynamite.` × 1
+- `Teaches you how to make SAF-T Tabs.` × 1
+- `Teaches you how to make SAF-T Tube.` × 1
+- `Teaches you how to make Serenity.` × 1
+- `Teaches you how to make Shadow Goggles.` × 1
+- `Teaches you how to make Shafety Sheep.` × 1
+- `Teaches you how to make Silvered Bronze Leggings.` × 1
+- `Teaches you how to make Silvered Bronze Shoulders.` × 1
+- `Teaches you how to make Spellpower Goggles Xtreme.` × 1
+- `Teaches you how to make Storm Gauntlets.` × 1
+- `Teaches you how to make Stronghold Gauntlets.` × 1
+- `Teaches you how to make Thorium Armor.` × 1
+- `Teaches you how to make Thorium Boots.` × 1
+- `Teaches you how to make Thorium Bracers.` × 1
+- `Teaches you how to make Thorium Leggings.` × 1
+- `Teaches you how to make Thorium Shells.` × 1
+- `Teaches you how to make Tru-Trigger Frag Bomb.` × 1
+- `Teaches you how to make Wildthorn Mail.` × 1
+- `Teaches you how to make a Barbaric Iron Breastplate.` × 1
+- `Teaches you how to make a Barbaric Iron Helm.` × 1
+- `Teaches you how to make a Blazing Rapier.` × 1
+- `Teaches you how to make a Blue Firework.` × 1
+- `Teaches you how to make a Blue Glittering Axe.` × 1
+- `Teaches you how to make a Clever Poultice.` × 1
+- `Teaches you how to make a Copper Chain Vest.` × 1
+- `Teaches you how to make a Craftsman's Monocle.` × 1
+- `Teaches you how to make a Dark Iron Bomb.` × 1
+- `Teaches you how to make a Dark Iron Pulverizer.` × 1
+- `Teaches you how to make a Dark Iron Rifle.` × 1
+- `Teaches you how to make a Dark Iron Sunderer.` × 1
+- `Teaches you how to make a Darkrune Breastplate.` × 1
+- `Teaches you how to make a Darkrune Helm.` × 1
+- `Teaches you how to make a Dazzling Mithril Rapier.` × 1
+- `Teaches you how to make a Deadly Bronze Poniard.` × 1
+- `Teaches you how to make a Discombobulator Ray.` × 1
+- `Teaches you how to make a Flame Deflector.` × 1
+- `Teaches you how to make a Flash Bomb.` × 1
+- `Teaches you how to make a Flask of Chromatic Resistance.` × 1
+- `Teaches you how to make a Flask of Distilled Wisdom.` × 1
+- `Teaches you how to make a Flask of Petrification.` × 1
+- `Teaches you how to make a Flask of Supreme Power.` × 1
+- `Teaches you how to make a Flask of the Titans.` × 1
+- `Teaches you how to make a Flawless Arcanite Rifle.` × 1
+- `Teaches you how to make a Free Action Potion.` × 1
+- `Teaches you how to make a Frost Tiger Blade.` × 1
+- `Teaches you how to make a Frostguard.` × 1
+- `Teaches you how to make a Gift of Arthas.` × 1
+- `Teaches you how to make a Goblin Jumper Cable XL.` × 1
+- `Teaches you how to make a Golden Iron Destroyer.` × 1
+- `Teaches you how to make a Golden Scale Cuirass.` × 1
+- `Teaches you how to make a Great Rage Potion.` × 1
+- `Teaches you how to make a Greater Arcane Elixir.` × 1
+- `Teaches you how to make a Greater Arcane Protection Potion.` × 1
+- `Teaches you how to make a Greater Fire Protection Potion.` × 1
+- `Teaches you how to make a Greater Frost Protection Potion.` × 1
+- `Teaches you how to make a Greater Healing Potion.` × 1
+- `Teaches you how to make a Greater Nature Protection Potion.` × 1
+- `Teaches you how to make a Greater Shadow Protection Potion.` × 1
+- `Teaches you how to make a Greater Stoneshield Potion.` × 1
+- `Teaches you how to make a Hammer of the Titans.` × 1
+- `Teaches you how to make a Hardened Iron Shortsword.` × 1
+- `Teaches you how to make a Heavy Mithril Helm.` × 1
+- `Teaches you how to make a Heavy Silk Bandage.` × 1
+- `Teaches you how to make a Helm of the Great Chief.` × 1
+- `Teaches you how to make a Hyper-Radiant Flame Reflector.` × 1
+- `Teaches you how to make a Jade Serpentblade.` × 1
+- `Teaches you how to make a Large Seaforium Charge.` × 1
+- `Teaches you how to make a Lesser Stoneshield Potion.` × 1
+- `Teaches you how to make a Lifelike Mechanical Toad.` × 1
+- `Teaches you how to make a Limited Invulnerability Potion.` × 1
+- `Teaches you how to make a Lionheart Helm.` × 1
+- `Teaches you how to make a Mageweave Bandage.` × 1
+- `Teaches you how to make a Magic Resistance Potion.` × 1
+- `Teaches you how to make a Major Healing Potion.` × 1
+- `Teaches you how to make a Major Recombobulator.` × 1
+- `Teaches you how to make a Major Rejuvenation Potion.` × 1
+- `Teaches you how to make a Masterwork Stormhammer.` × 1
+- `Teaches you how to make a Mechanical Dragonling.` × 1
+- `Teaches you how to make a Mechanical Squirrel.` × 1
+- `Teaches you how to make a Mighty Iron Hammer.` × 1
+- `Teaches you how to make a Mighty Rage Potion.` × 1
+- `Teaches you how to make a Minor Magic Resistance Potion.` × 1
+- `Teaches you how to make a Minor Recombobulator.` × 1
+- `Teaches you how to make a Mithril Heavy-bore Rifle.` × 1
+- `Teaches you how to make a Mithril Mechanical Dragonling.` × 1
+- `Teaches you how to make a Mithril Shield Spike.` × 1
+- `Teaches you how to make a Moonsight Rifle.` × 1
+- `Teaches you how to make a Parachute Cloak.` × 1
+- `Teaches you how to make a Philosophers' Stone.` × 1
+- `Teaches you how to make a Portable Bronze Mortar.` × 1
+- `Teaches you how to make a Potent Anti-Venom.` × 1
+- `Teaches you how to make a Powerful Poultice.` × 1
+- `Teaches you how to make a Powerful Seaforium Charge.` × 1
+- `Teaches you how to make a Radiant Belt.` × 1
+- `Teaches you how to make a Radiant Breastplate.` × 1
+- `Teaches you how to make a Radiant Circlet.` × 1
+- `Teaches you how to make a Rage Potion.` × 1
+- `Teaches you how to make a Red Firework.` × 1
+- `Teaches you how to make a Runed Copper Breastplate.` × 1
+- `Teaches you how to make a Runed Mithril Hammer.` × 1
+- `Teaches you how to make a SAF-T Bronze Bomb.` × 1
+- `Teaches you how to make a SAF-T Copper Bomb.` × 1
+- `Teaches you how to make a Sageblade.` × 1
+- `Teaches you how to make a Searing Golden Blade.` × 1
+- `Teaches you how to make a Shadow Crescent Axe.` × 1
+- `Teaches you how to make a Silvered Bronze Breastplate.` × 1
+- `Teaches you how to make a Sniper Scope.` × 1
+- `Teaches you how to make a Snowmaster N.` × 1
+- `Teaches you how to make a Spellpower Goggles Xtreme Plus.` × 1
+- `Teaches you how to make a Steel Weapon Chain to prevent you from being disarmed.` × 1
+- `Teaches you how to make a Superior Healing Potion.` × 1
+- `Teaches you how to make a Superior Mana Potion.` × 1
+- `Teaches you how to make a Superior Poultice.` × 1
+- `Teaches you how to make a Swiftness Potion.` × 1
+- `Teaches you how to make a Thorium Belt.` × 1
+- `Teaches you how to make a Thorium Grenade.` × 1
+- `Teaches you how to make a Thorium Helm.` × 1
+- `Teaches you how to make a Thorium Rifle.` × 1
+- `Teaches you how to make a Thorium Shield Spike.` × 1
+- `Teaches you how to make a Thorium Widget.` × 1
+- `Teaches you how to make a Troll's Blood Elixir.` × 1
+- `Teaches you how to make a Ultra-Flash Shadow Reflector.` × 1
+- `Teaches you how to make a Voice Amplification Modulator.` × 1
+- `Teaches you how to make a Volcanic Hammer.` × 1
+- `Teaches you how to make a Whitesoul Helm.` × 1
+- `Teaches you how to make a Wildvine Potion.` × 1
+- `Teaches you how to make a World Enlarger.` × 1
+- `Teaches you how to make a smoking heart of the mountain.` × 1
+- `Teaches you how to make an Alarm-O-Bot.` × 1
+- `Teaches you how to make an Annihilator.` × 1
+- `Teaches you how to make an Arcane Bomb.` × 1
+- `Teaches you how to make an Arcanite Champion.` × 1
+- `Teaches you how to make an Arcanite Dragonling.` × 1
+- `Teaches you how to make an Arcanite Reaper.` × 1
+- `Teaches you how to make an Draught of Dream Vision.` × 1
+- `Teaches you how to make an Elixir of Brute Force.` × 1
+- `Teaches you how to make an Elixir of Detect Lesser Invisibility.` × 1
+- `Teaches you how to make an Elixir of Fortitude.` × 1
+- `Teaches you how to make an Elixir of Frost Power.` × 1
+- `Teaches you how to make an Elixir of Giant Growth.` × 1
+- `Teaches you how to make an Elixir of Giants.` × 1
+- `Teaches you how to make an Elixir of Greater Firepower.` × 1
+- `Teaches you how to make an Elixir of Lesser Agility.` × 1
+- `Teaches you how to make an Elixir of Minor Agility.` × 1
+- `Teaches you how to make an Elixir of Ogre's Strength.` × 1
+- `Teaches you how to make an Elixir of Shadow Power.` × 1
+- `Teaches you how to make an Elixir of Superior Defense.` × 1
+- `Teaches you how to make an Elixir of the Mongoose.` × 1
+- `Teaches you how to make an Elixir of the Sages.` × 1
+- `Teaches you how to make an Enchanted Battlehammer.` × 1
+- `Teaches you how to make an Inlaid Mithril Cylinder.  This item is used by Gnomish Engineers.` × 1
+- `Teaches you how to make an Invisibility Potion.` × 1
+- `Teaches you how to make an Iridescent Hammer.` × 1
+- `Teaches you how to make an Iron Counterweight to help balance a two-handed weapon.` × 1
+- `Teaches you how to make an Iron Shield Spike.` × 1
+- `Teaches you how to make an Ironforge Breastplate.` × 1
+- `Teaches you how to make an Unsanctified Grenade.` × 1
+- `Teaches you how to make the Edge of Winter.` × 1
+- `Teaches you how to make the Persuader.` × 1
+- `Teaches you how to sew Azure Shoulders.` × 1
+- `Teaches you how to sew Blue Overalls.` × 1
+- `Teaches you how to sew Boots of the Enchanter.` × 1
+- `Teaches you how to sew Brightcloth Gloves.` × 1
+- `Teaches you how to sew Brightcloth Pants.` × 1
+- `Teaches you how to sew Cindercloth Gloves.` × 1
+- `Teaches you how to sew Cindercloth Pants.` × 1
+- `Teaches you how to sew Crimson Silk Shoulders.` × 1
+- `Teaches you how to sew Felcloth Boots.` × 1
+- `Teaches you how to sew Felcloth Shoulders.` × 1
+- `Teaches you how to sew Frostweave Gloves.` × 1
+- `Teaches you how to sew Frostweave Pants.` × 1
+- `Teaches you how to sew Ghostweave Gloves.` × 1
+- `Teaches you how to sew Ghostweave Pants.` × 1
+- `Teaches you how to sew Gloves of Spell Mastery.` × 1
+- `Teaches you how to sew Green Silk Armor.` × 1
+- `Teaches you how to sew Hands of Darkness.` × 1
+- `Teaches you how to sew Invoker's Cord.` × 1
+- `Teaches you how to sew Invoker's Mantle.` × 1
+- `Teaches you how to sew Mooncloth Leggings.` × 1
+- `Teaches you how to sew Mooncloth Shoulders.` × 1
+- `Teaches you how to sew Phoenix Gloves.` × 1
+- `Teaches you how to sew Phoenix Pants.` × 1
+- `Teaches you how to sew Red Mageweave Gloves.` × 1
+- `Teaches you how to sew Red Mageweave Pants.` × 1
+- `Teaches you how to sew Red Mageweave Shoulders.` × 1
+- `Teaches you how to sew Red Woolen Boots.` × 1
+- `Teaches you how to sew Reinforced Woolen Shoulders.` × 1
+- `Teaches you how to sew Robes of Arcana.` × 1
+- `Teaches you how to sew Runecloth Pants.` × 1
+- `Teaches you how to sew Runecloth Shoulders.` × 1
+- `Teaches you how to sew Runed Stygian Boots.` × 1
+- `Teaches you how to sew Runed Stygian Leggings.` × 1
+- `Teaches you how to sew Spider Silk Slippers.` × 1
+- `Teaches you how to sew Truefaith Gloves.` × 1
+- `Teaches you how to sew Truefaith Vestments.` × 1
+- `Teaches you how to sew Tuxedo Pants.` × 1
+- `Teaches you how to sew Wizardweave Leggings.` × 1
+- `Teaches you how to sew a  White Bandit Mask.` × 1
+- `Teaches you how to sew a  White Wedding Dress.` × 1
+- `Teaches you how to sew a Belt of the Archmage.` × 1
+- `Teaches you how to sew a Black Silk Pack.` × 1
+- `Teaches you how to sew a Blue Linen Robe.` × 1
+- `Teaches you how to sew a Blue Linen Vest.` × 1
+- `Teaches you how to sew a Bottomless Bag.` × 1
+- `Teaches you how to sew a Brightcloth Cloak.` × 1
+- `Teaches you how to sew a Brightcloth Robe.` × 1
+- `Teaches you how to sew a Cindercloth Cloak.` × 1
+- `Teaches you how to sew a Cindercloth Vest.` × 1
+- `Teaches you how to sew a Colorful Kilt.` × 1
+- `Teaches you how to sew a Felcloth Hood.` × 1
+- `Teaches you how to sew a Felcloth Robe.` × 1
+- `Teaches you how to sew a Frostweave Robe.` × 1
+- `Teaches you how to sew a Frostweave Tunic.` × 1
+- `Teaches you how to sew a Ghostweave Belt.` × 1
+- `Teaches you how to sew a Ghostweave Vest.` × 1
+- `Teaches you how to sew a Gray Woolen Robe.` × 1
+- `Teaches you how to sew a Greater Adept's Robe.` × 1
+- `Teaches you how to sew a Green Holiday Shirt.` × 1
+- `Teaches you how to sew a Green Silk Pack.` × 1
+- `Teaches you how to sew a Green Woolen Bag.` × 1
+- `Teaches you how to sew a Heavy Woolen Cloak.` × 1
+- `Teaches you how to sew a Lavender Mageweave Shirt.` × 1
+- `Teaches you how to sew a Mooncloth Bag.` × 1
+- `Teaches you how to sew a Mooncloth Circlet.` × 1
+- `Teaches you how to sew a Mooncloth Robe.` × 1
+- `Teaches you how to sew a Mooncloth Vest.` × 1
+- `Teaches you how to sew a Pink Mageweave Shirt.` × 1
+- `Teaches you how to sew a Red Linen Bag.` × 1
+- `Teaches you how to sew a Red Linen Robe.` × 1
+- `Teaches you how to sew a Red Linen Vest.` × 1
+- `Teaches you how to sew a Red Mageweave Headband.` × 1
+- `Teaches you how to sew a Red Mageweave Vest.` × 1
+- `Teaches you how to sew a Red Woolen Bag.` × 1
+- `Teaches you how to sew a Rich Purple Silk Shirt.` × 1
+- `Teaches you how to sew a Robe of the Archmage.` × 1
+- `Teaches you how to sew a Robe of the Void.` × 1
+- `Teaches you how to sew a Runecloth Bag.` × 1
+- `Teaches you how to sew a Runecloth Headband.` × 1
+- `Teaches you how to sew a Runecloth Tunic.` × 1
+- `Teaches you how to sew a Runed Stygian Belt.` × 1
+- `Teaches you how to sew a Shadow Hood.` × 1
+- `Teaches you how to sew a Shadoweave Mask.` × 1
+- `Teaches you how to sew a Soul Pouch.` × 1
+- `Teaches you how to sew a Spider Belt.` × 1
+- `Teaches you how to sew a Star Belt.` × 1
+- `Teaches you how to sew a Stylish Blue Shirt.` × 1
+- `Teaches you how to sew a Stylish Green Shirt.` × 1
+- `Teaches you how to sew a Tuxedo Jacket.` × 1
+- `Teaches you how to sew a Tuxedo Shirt.` × 1
+- `Teaches you how to sew a Wizardweave Robe.` × 1
+- `Teaches you how to sew a Wizardweave Turban.` × 1
+- `Teaches you how to sew an Admiral's Hat.` × 1
+- `Teaches you how to sew an Big Bag of Enchantment.` × 1
+- `Teaches you how to sew an Earthen Silk Belt.` × 1
+- `Teaches you how to sew an Enchanted Mageweave Pouch.` × 1
+- `Teaches you how to sew an Enchanted Runecloth Bag.` × 1
+- `Teaches you how to sew an Icy Cloak.` × 1
+- `Teaches you how to sew an Orange Martial Shirt.` × 1
+
+## use_effect (548 lines, 320 distinct)
+
+- `Use: Teaches you how to summon this companion.` × 52
+- `Use: Bind pages N-N into Chapter N of the Shredder Operating Manual.` × 12
+- `Use: Restores N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Stamina for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 9
+- `Use: Combine the Ace through Eight of Beasts to complete the set.` × 8
+- `Use: Combine the Ace through Eight of Elementals to complete the set.` × 8
+- `Use: Combine the Ace through Eight of Portals to complete the set.` × 8
+- `Use: Combine the Ace through Eight of Warlords to complete the set.` × 8
+- `Use: Inflicts N to N Fire damage and stuns targets in a N yd radius for N sec. Any damage will break the effect. (N Min Cooldown)` × 7
+- `Use: Adds this toy to your Toy Box.` × 6
+- `Use: Restores N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Intellect for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 6
+- `Use: While applied to target weapon it increases spell damage and healing by up to N. Lasts for N minutes. (N Sec Cooldown)` × 6
+- `Use: Restores N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Agility for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 5
+- `Use: Restores N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Strength for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 5
+- `Use: Dispels Polymorph effects on a friendly target.  Also restores N to N Health and N to N Mana. (N Min Cooldown)` × 4
+- `Use: Increases Attack Power by N for N sec. (N Min Cooldown)` × 4
+- `Use: Inflicts N to N Fire damage in a N yd radius. (N Min Cooldown)` × 4
+- `Use: Removes existing Immobilizing effects and makes you immune to Immobilizing effects for N sec. (N Min Cooldown)` × 4
+- `Use: Restores N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Attack Power for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 4
+- `Use: Restores N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Fishing Skill for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 4
+- `Use: Restores N,N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Spell Damage for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 4
+- `Use: Teaches you how to permanently enchant a bracer to give +N Spirit.` × 4
+- `Use: Increases Spell Damage by N for N sec. (N Min Cooldown)` × 3
+- `Use: Increases Spell Healing by N for N sec. (N Min Cooldown)` × 3
+- `Use: Increases run speed by N% for N sec. (N Min Cooldown)` × 3
+- `Use: Inflicts N to N Fire damage and stuns targets in a N yard radius for N sec. Any damage will break the effect. (N Min Cooldown)` × 3
+- `Use: Join together the Lower, Middle and Upper Map Fragments.` × 3
+- `Use: Jumper Cables will sometimes be able to shock a dead player back to life.  Cannot be used when in combat. (N Min Cooldown)` × 3
+- `Use: Reduces your fall speed for N sec. (N Min Cooldown)` × 3
+- `Use: Restores N health over N sec.  Must remain seated while eating. (N Sec Cooldown)` × 3
+- `Use: Restores N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Spell Damage for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 3
+- `Use: Restores N,N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Agility for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 3
+- `Use: Restores N,N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Attack Power for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 3
+- `Use: Rips the dimensional walls asunder and transports you to Everlook in Winterspring.   There are technical problems that sometimes occur, but that's what Goblin Engineering is all about! (N Hr Cooldown)` × 3
+- `Use: Rips the dimensional walls asunder and transports you to Kaylaena's Workshop on Mount Hyjal. Technical problems have a high chance to occur with this mad combination of goblin and gnomish engineering. (N Hr Cooldown)` × 3
+- `Use: Safely transport yourself to Gadgetzan in Tanaris!    Emphasis on Safe!   Yup, nothing bad could ever happen while using this device! (N Hr Cooldown)` × 3
+- `Use: Target is cured of diseases up to level N. Not usable in combat. (N Min Cooldown)` × 3
+- `Use: Teaches you how to permanently enchant a bracer to give +N Strength.` × 3
+- `Use: Teaches you how to permanently enchant a piece of chest armor to give +N Intellect.` × 3
+- `Use:` × 2
+- `Use: Absorbs N Fire damage. Lasts N min. (N Min Cooldown)` × 2
+- `Use: Activates your Arcanite Dragonling to fight for you for N min. (N Hr Cooldown)` × 2
+- `Use: Activates your Mechanical Dragonling to fight for you for N min. (N Hr Cooldown)` × 2
+- `Use: Activates your Mithril Mechanical Dragonling to fight for you for N min. (N Hr Cooldown)` × 2
+- `Use: An extremely potent alcoholic beverage. (N Sec Cooldown)` × 2
+- `Use: Combines the Top and Bottom Half of Advanced Armorsmithing: Volume I.` × 2
+- `Use: Combines the Top and Bottom Half of Advanced Armorsmithing: Volume II.` × 2
+- `Use: Combines the Top and Bottom Half of Advanced Armorsmithing: Volume III.` × 2
+- `Use: Drink to increase healing done by spells and effects by up to N. Lasts N min. (N Sec Cooldown)` × 2
+- `Use: Drink to increase your Spirit by N. Lasts for N min. (N Sec Cooldown)` × 2
+- `Use: Eat me. (N Sec Cooldown)` × 2
+- `Use: Gives N additional stamina to party members within N yards. (N Min Cooldown)` × 2
+- `Use: Heal yourself for N to N. (N Min Cooldown)` × 2
+- `Use: Heals N damage over N sec.` × 2
+- `Use: Increase Rage by N. (N Min Cooldown)` × 2
+- `Use: Increases Agility by N for N hour. (N Sec Cooldown)` × 2
+- `Use: Increases Rage by N to N. (N Min Cooldown)` × 2
+- `Use: Increases armor by N for N sec. (N Min Cooldown)` × 2
+- `Use: Increases armor by N,N for N min. (N Min Cooldown)` × 2
+- `Use: Increases your resistance to all schools of magic by N for N min. (N Min Cooldown)` × 2
+- `Use: Permanently increase the Attack Power value by N and armor value by N of an item worn on the chest, legs, hands, or feet. Only usable on items level N and above.` × 2
+- `Use: Reflects Fire spells back at their caster for N sec. (N Min Cooldown)` × 2
+- `Use: Reflects Shadow spells back at their caster for N sec. (N Min Cooldown)` × 2
+- `Use: Restores N to N health. (N Min Cooldown)` × 2
+- `Use: Restores N,N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Intellect for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 2
+- `Use: Restores N,N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Stamina for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 2
+- `Use: Restores N,N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N% Critical Strike chance for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 2
+- `Use: Summons an Alarm-O-Bot for N minutes that occasionally sends out a pulse that detects nearby stealthy or invisible enemies. (N Min Cooldown)` × 2
+- `Use: Target is cured of bleeds up to level N. Not usable in combat. (N Min Cooldown)` × 2
+- `Use: Target is cured of poisons up to level N. (N Min Cooldown)` × 2
+- `Use: Teaches Gift of the Wild (Rank N).` × 2
+- `Use: Teaches Prayer of Fortitude (Rank N).` × 2
+- `Use: Teaches you how to permanently enchant a bracer to give +N Stamina.` × 2
+- `Use: Teaches you how to permanently enchant a pair of boots to grant +N Agility.` × 2
+- `Use: Teaches you how to permanently enchant a pair of boots to grant +N Spirit.` × 2
+- `Use: Teaches you how to permanently enchant a two-handed weapon so it grants +N Spirit.` × 2
+- `Use: Teaches you how to permanently enchant gloves to give +N herbalism skill.` × 2
+- `Use: Teaches you how to permanently enchant gloves to give +N mining skill.` × 2
+- `Use: These dangerous looking boots significantly increase your run speed for N sec.  They are prone to explode however, so use with caution. (N Min Cooldown)` × 2
+- `Use: Transforms the target into a Leper Gnome, reducing its melee and spell damage by N and its movement rate by N% for N sec. (N Min Cooldown)` × 2
+- `Use: While applied to target weapon it restores N mana to the caster every N seconds and increases healing by up to N. Lasts for N minutes. (N Sec Cooldown)` × 2
+- `Use: While applied to target weapon it restores N mana to the caster every N seconds and increases healing done by up to N. Lasts for N minutes. (N Sec Cooldown)` × 2
+- `Use: A shield of force protects you from the next N damage done over the next N min. WARNING:  Force Field may overload when struck temporarily removing the wearer from this dimension. (N Hr Cooldown)` × 1
+- `Use: A strong alcoholic beverage. (N Sec Cooldown)` × 1
+- `Use: Absorbs N Shadow damage for N sec. (N Min Cooldown)` × 1
+- `Use: Absorbs N frost damage.  Lasts N min. (N Min Cooldown)` × 1
+- `Use: Absorbs N magical damage.  Lasts N min. (N Min Cooldown)` × 1
+- `Use: Absorbs N,N to N,N arcane damage.  Lasts N min. (N Min Cooldown)` × 1
+- `Use: Absorbs N,N to N,N fire damage.  Lasts N min. (N Min Cooldown)` × 1
+- `Use: Absorbs N,N to N,N frost damage.  Lasts N min. (N Min Cooldown)` × 1
+- `Use: Absorbs N,N to N,N nature damage.  Lasts N min. (N Min Cooldown)` × 1
+- `Use: Absorbs N,N to N,N shadow damage.  Lasts N min. (N Min Cooldown)` × 1
+- `Use: Allows an experienced leatherworker to turn Deeprock Salt into Refined Deeprock Salt.  Use of the device exposes the user to sub-core micro radiation and should not be used more than once every few days. (N Days N Hr Cooldown)` × 1
+- `Use: Allows control of a mechanical target for a short time.  It may not always work and may just root the machine or make it very very angry.  Gnomish engineering at its finest. (N Min Cooldown)` × 1
+- `Use: Allows you to look far into the distance.` × 1
+- `Use: Attach to the Gni'kiv Medallion.` × 1
+- `Use: Attach to the Shaft of Tsol.` × 1
+- `Use: Attaches a Mithril Spike to your shield that deals damage every time you block with it.` × 1
+- `Use: Attaches a Thorium Spike to your shield that deals damage every time you block with it.` × 1
+- `Use: Attaches a chain to your weapon, making it impossible to disarm.` × 1
+- `Use: Attaches a counterweight to a two-handed sword, mace, axe or polearm making it N% faster.` × 1
+- `Use: Attaches a permanent scope to a bow or gun that increases its damage by N.` × 1
+- `Use: Attaches an Iron Spike to your shield that deals damage every time you block with it.` × 1
+- `Use: Attaches spurs to your boots that increase your mounted movement speed slightly.` × 1
+- `Use: Attempts to cure N poison effects on the target, and N more poison effects every N seconds for N sec. (N Min Cooldown)` × 1
+- `Use: Beckon forth the being guarding the Mathystral Ruins at a Fathom Stone.` × 1
+- `Use: Blasts enemies in front of you with the power of wind, fire, all that kind of thing! (N Min Cooldown)` × 1
+- `Use: Blasts open difficult locked doors. (N Sec Cooldown)` × 1
+- `Use: Blasts open nearly any locked door. (N Sec Cooldown)` × 1
+- `Use: Blasts open simple locked doors. (N Sec Cooldown)` × 1
+- `Use: Bless the grenade with the Light.` × 1
+- `Use: Builds a journeyman campfire that allows cooking and the placement of up to N additional camp features. Players sitting or crafting nearby for N min will gain benefits from other camp features. (N Min Cooldown)` × 1
+- `Use: Builds an expert campfire that allows cooking and the placement of up to N additional camp features. Players sitting or crafting nearby for N min will gain benefits from other camp features. (N Min Cooldown)` × 1
+- `Use: Burns N to N,N mana from those in the blast radius and deals N% of the mana drained in damage to the target. Also Silences targets in the blast for N sec. (N Min Cooldown)` × 1
+- `Use: Burns N to N,N mana from those in the blast radius and does N% of the mana drained in damage to the target. Also Silences targets in the blast for N sec. (N Min Cooldown)` × 1
+- `Use: Captures the target in a net for N sec.  The net has a lot of hooks however and sometimes gets caught in the user's clothing when fired...... (N Min Cooldown)` × 1
+- `Use: Causes all Beasts in a N yard radius to run away for N sec. (N Min Cooldown)` × 1
+- `Use: Causes nearby players to dance. (N Min Cooldown)` × 1
+- `Use: Charge an enemy, knocking it silly for N seconds. Also knocks you down, stunning you for a short period of time. Any damage caused will revive the target. (N Min Cooldown)` × 1
+- `Use: Cloaks the user in a stealth field for up to N min. Cannot be used in combat. The field lasts for up to N sec after moving. (N Min Cooldown)` × 1
+- `Use: Conjures a Lily Root that restores health and mana when eaten. (N Min Cooldown)` × 1
+- `Use: Conjures food to eat. (N Min Cooldown)` × 1
+- `Use: Deals N Fire damage every N sec to all nearby enemies for N sec. (N Min Cooldown)` × 1
+- `Use: Disarm target's weapon for N sec. (N Min Cooldown)` × 1
+- `Use: Disguise yourself as one of the Gordok ogres, and maybe even fool a particular captain in the process!  The suit will only hold together for N min.` × 1
+- `Use: Drink to increase your Intellect by N. Lasts for N min. (N Sec Cooldown)` × 1
+- `Use: Drink to increase your Strength by N. Lasts for N min. (N Sec Cooldown)` × 1
+- `Use: Drink to increase your maximum health by N. Lasts for N min. (N Sec Cooldown)` × 1
+- `Use: Drink to regenerate N mana every N sec. Lasts for N min. (N Sec Cooldown)` × 1
+- `Use: Drink to slightly increase your stealth detection. While you are not moving for N sec, nearby moving stealthed enemies may reveal a heat trail. Lasts for N min. (N Min Cooldown)` × 1
+- `Use: Engage in mental combat with a humanoid target to try and control their mind.  If all works well, you will control the mind of the target for N sec ..... (N Min Cooldown)` × 1
+- `Use: Fire at a dragonkin Broodling in the Burning Steppes.` × 1
+- `Use: Gives invisibility for N sec. (N Hr Cooldown)` × 1
+- `Use: Gives the imbiber invisibility for N sec. (N Min Cooldown)` × 1
+- `Use: Gives you a dream vision that lets you explore areas that are too dangerous to explore in person. (N Sec Cooldown)` × 1
+- `Use: Glide downward through the air for N sec while controlling your direction of travel. (N Min Cooldown)` × 1
+- `Use: Grants detect lesser invisibility for N min. (N Sec Cooldown)` × 1
+- `Use: Heal friendly target for N to N. (N Min Cooldown)` × 1
+- `Use: Heal your pet for N to N. (N Min Cooldown)` × 1
+- `Use: Heal your target for N. (N Min Cooldown)` × 1
+- `Use: Heals N damage over N sec, assuming you don't bite down on a poison sac. (N Sec Cooldown)` × 1
+- `Use: Hurls a fiery ball that causes N to N Fire damage and an additional N damage over N sec. (N Min Cooldown)` × 1
+- `Use: Imbiber is immune to physical attacks for the next N sec. (N Min Cooldown)` × 1
+- `Use: Increases Agility by N and chance to get a critical hit by N%. Lasts for N min. (N Sec Cooldown)` × 1
+- `Use: Increases Fire resistance by N and absorbs N Fire damage.  Lasts N sec. (N Min Cooldown)` × 1
+- `Use: Increases Intellect and Spirit by N for N hour. (N Sec Cooldown)` × 1
+- `Use: Increases Rage by N to N and increases Strength by N for N sec. (N Min Cooldown)` × 1
+- `Use: Increases Strength and Stamina by N for N hour. (N Sec Cooldown)` × 1
+- `Use: Increases Strength by N for N hour. (N Sec Cooldown)` × 1
+- `Use: Increases armor by N for N hour. (N Sec Cooldown)` × 1
+- `Use: Increases armor by N for N sec but cannot cast spells or attack for the duration of the spell. (N Min Cooldown)` × 1
+- `Use: Increases damage done by magical spells and effects by up to N for N hrs. You can only have the effect of one flask at a time. This effect persists through death. (N Sec Cooldown)` × 1
+- `Use: Increases resistance to shadow by N.  If an enemy strikes the imbiber, the attacker has a N% chance of being inflicted with disease that increases their damage taken by N for N min.  Lasts for N min. (N Sec Cooldown)` × 1
+- `Use: Increases spell Holy damage by up to N for N min. (N Sec Cooldown)` × 1
+- `Use: Increases spell damage by up to N for N hour. (N Sec Cooldown)` × 1
+- `Use: Increases spell frost damage by up to N for N min. (N Sec Cooldown)` × 1
+- `Use: Increases spell shadow damage by up to N for N min. (N Sec Cooldown)` × 1
+- `Use: Increases the player's maximum Mana by N,N for N hrs. You can only have the effect of one flask at a time. This effect persists through death. (N Sec Cooldown)` × 1
+- `Use: Increases the player's maximum health by N for N hour. (N Sec Cooldown)` × 1
+- `Use: Increases the player's maximum health by N,N for N hrs. You can only have the effect of one flask at a time. This effect persists through death. (N Sec Cooldown)` × 1
+- `Use: Increases time between target's attacks by N% and reduces their movement speed by N% for N sec. (N Min Cooldown)` × 1
+- `Use: Increases your Strength by N for N hour. (N Sec Cooldown)` × 1
+- `Use: Increases your resistance to all schools of magic by N for N hrs. You can only have the effect of one flask at a time. This effect persists through death and stacks with all other resistance spells and items. (N Sec Cooldown)` × 1
+- `Use: Inflicts N to N Fire damage and stuns targets for N sec in a N yard radius. Any damage will break the effect. (N Min Cooldown)` × 1
+- `Use: Inflicts N to N Fire damage and stuns targets for N sec in a N yd radius. Any damage will break the effect. (N Min Cooldown)` × 1
+- `Use: Inflicts N to N Fire damage and stuns targets in an N yd radius for N sec. Any damage will break the effect. (N Min Cooldown)` × 1
+- `Use: Inflicts N to N Fire damage and stuns the targets in a N yard radius for N sec. (N Min Cooldown)` × 1
+- `Use: Lay out Cookie's Feast that contains Stamina-boosting food.` × 1
+- `Use: Lets you walk on water for N min. (N Sec Cooldown)` × 1
+- `Use: Makes you immune to Stun and Movement Impairing effects for the next N sec.   Does not remove effects already on the imbiber. (N Min Cooldown)` × 1
+- `Use: Occasionally belch flame at enemies struck in melee for the next N min.` × 1
+- `Use: Open locked bar door.` × 1
+- `Use: Opens the Kolkar Booty chest.` × 1
+- `Use: Permanently increase the Attack Power value by N and the armor value by N of an item worn on the chest, legs, hands, or feet.` × 1
+- `Use: Permanently increase the Spell Power value by N and armor value by N of an item worn on the chest, legs, hands, or feet. Only usable on items level N and above.` × 1
+- `Use: Permanently increase the Spell Power value by N and the armor value by N of an item worn on the chest, legs, hands, or feet.` × 1
+- `Use: Place upon the Seaworn Altar, if you dare...` × 1
+- `Use: Places a Field Guide that allows players to read it and gain Track Beasts, and provides all the benefits of a Camp Chair. Requires a Campfire nearby.` × 1
+- `Use: Places a Fishing Hut that grants the ability to catch rare fish for N hour, provides Fishing Skill lures, and provides all of the benefits of a Fish Bowl. Requires a Campfire nearby.` × 1
+- `Use: Places a Fishing Rack that grants the ability to catch uncommon fish for N hour, provides Fishing Skill lures, and provides all of the benefits of a Fish Bowl. Requires a Campfire nearby.` × 1
+- `Use: Places a Greenhouse that will grow herbs over time from seeds planted, and provides all of the benefits of an Incense Candle. Requires a Campfire nearby.` × 1
+- `Use: Places a Loom usable for recipes that require it, and provides all the benefits of a Faction Banner. Requires a Campfire nearby.` × 1
+- `Use: Places a Master Forge usable for recipes that require it, and provides all of the benefits of a Sharpening Wheel. Requires a Campfire nearby.` × 1
+- `Use: Places a Molten Foundry usable for recipes that require it, and provides all the benefits of a Lodestone. Requires a Campfire nearby.` × 1
+- `Use: Places a Plague Doctor's Laboratory that contains healing potions and poultices, and provides all of the benefits of a First Aid Kit. Requires a Campfire nearby.` × 1
+- `Use: Places a Rock Garden that spawns a common mining node over time, and provides all the benefits of a Lodestone. Requires a Campfire nearby.` × 1
+- `Use: Places a Seed Hybridizer that allows seeds to be multiplied or combined into rarer tiers, and provides all of the benefits of an Incense Candle. Requires a Campfire nearby.` × 1
+- `Use: Places a Sewing Machine usable for recipes that require it, and provides all of the benefits of a Camp Tent. Requires a Campfire nearby.` × 1
+- `Use: Places a Spinning Wheel that allows the creation of certain reagents, and provides all the benefits of a Faction Banner. Requires a Campfire nearby.` × 1
+- `Use: Places a Tanning Rack that allows the creation of certain reagents, and provides all of the benefits of a Camp Tent. Requires a Campfire nearby.` × 1
+- `Use: Places a Toxin Study that contains healing potions and anti-venom, and provides all of the benefits of a First Aid Kit. Requires a Campfire nearby.` × 1
+- `Use: Places a Trapper's Workbench containing N trap, and provides all the benefits of a Camp Chair. Requires a Campfire nearby.` × 1
+- `Use: Places a fermenter that allows the creation of certain reagents, and provides all of the benefits of a Mana Well. Requires a Campfire nearby.` × 1
+- `Use: Places an Alchemy Laboratory usable for recipes that require it, and provides all of the benefits of a Mana Well. Requires a Campfire nearby.` × 1
+- `Use: Places an Anarchist's Workbench usable for recipes that require it.` × 1
+- `Use: Places an Arcane Forge usable for recipes that require it, and provides all the benefits of an Enchanted Lute. Requires a Campfire nearby.` × 1
+- `Use: Places an Arcane Salvager that enables more efficient disenchanting, and provides all the benefits of an Enchanted Lute. Requires a Campfire nearby.` × 1
+- `Use: Places an Iron Oven required for the most advanced cooking recipes.` × 1
+- `Use: Places an anvil, and provides all of the benefits of a Sharpening Wheel. Requires a Campfire nearby.` × 1
+- `Use: Places the Goblin Land Mine on the ground. It will explode for N to N Fire damage the next time a hostile creature passes near it. The mine has a duration of N min. (N Min Cooldown)` × 1
+- `Use: Reduces the Mana cost of all spells by N for N sec. (N Min Cooldown)` × 1
+- `Use: Reflects Frost spells back at their caster for N sec. (N Min Cooldown)` × 1
+- `Use: Reforge the sword with N Steel Bars, N Strong Flux, N Elemental Fire and N Heavy Grinding Stones.` × 1
+- `Use: Regenerate N health every N sec for N hour. (N Sec Cooldown)` × 1
+- `Use: Release the imp near the Scholomance's alchemy lab.` × 1
+- `Use: Restores N Health, increased by N% for each N% of your Health missing. (N Min Cooldown)` × 1
+- `Use: Restores N Mana. (N Min Cooldown)` × 1
+- `Use: Restores N health over N sec.  Must remain seated while eating.  If you spend at least N seconds eating you will become well fed and gain N Stamina and Spirit for N min.  Also packs quite a kick... (N Sec Cooldown)` × 1
+- `Use: Restores N health over N sec.  Must remain seated while eating.  If you spend at least N seconds eating you will become well fed and gain N Stamina and Spirit for N min. (N Sec Cooldown)` × 1
+- `Use: Restores N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N% movement speed while in Westfall for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 1
+- `Use: Restores N to N mana. (N Min Cooldown)` × 1
+- `Use: Restores N to N,N health and N to N,N mana. (N Min Cooldown)` × 1
+- `Use: Restores N to N,N mana. (N Min Cooldown)` × 1
+- `Use: Restores N,N health over N sec.  Must remain seated while eating. (N Sec Cooldown)` × 1
+- `Use: Restores N,N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Fishing Skill for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 1
+- `Use: Restores N,N health over N sec.  Must remain seated while eating. If you spend at least N sec eating, you will become well fed and gain N Strength for N min. Additionally, experience gained from kills is increased by N%. (N Sec Cooldown)` × 1
+- `Use: Restores N,N to N,N health. (N Min Cooldown)` × 1
+- `Use: Restores N,N to N,N mana and health. (N Min Cooldown)` × 1
+- `Use: Shoots a firework into the air that bursts into a thousand blue stars. (N Sec Cooldown)` × 1
+- `Use: Shoots a firework into the air that bursts into a thousand red stars. (N Sec Cooldown)` × 1
+- `Use: Shrinks the target reducing their attack power by N.  Thats what it usually does anyway..... (N Min Cooldown)` × 1
+- `Use: Sift through an Un'Goro Dirt Pile. (N Min Cooldown)` × 1
+- `Use: Stealth to sneak around, but reduce your movement speed by N%. Can only be used when out of combat. Lasts N sec. (N Min Cooldown)` × 1
+- `Use: Strike the gong inside the Witherbark's den.` × 1
+- `Use: Summons a Repair Bot that allows you and others nearby to buy reagents and repair gear. Requires a Campfire nearby.` × 1
+- `Use: Summons an Explosive Sheep which will charge at a nearby enemy and explode for N to N damage. Lasts for N min or until it explodes. (N Min Cooldown)` × 1
+- `Use: Summons your pet fish.   He used to look healthier.... (N Min Cooldown)` × 1
+- `Use: Summons your pet stone.   It doesn't seem very active though... (N Min Cooldown)` × 1
+- `Use: Teaches Arcane Brilliance (Rank N).` × 1
+- `Use: Teaches Prayer of Shadow Protection (Rank N).` × 1
+- `Use: Teaches you how to be an Expert Cook, allowing a maximum of N cooking skill.` × 1
+- `Use: Teaches you how to be an Expert Fisherman, allowing a maximum of N fishing skill.` × 1
+- `Use: Teaches you how to be an expert in first aid, allowing a maximum of N first aid skill.` × 1
+- `Use: Teaches you how to create Lesser Mana Oil.` × 1
+- `Use: Teaches you how to create Lesser Wizard Oil.` × 1
+- `Use: Teaches you how to create Minor Mana Oil.` × 1
+- `Use: Teaches you how to create Minor Wizard Oil.` × 1
+- `Use: Teaches you how to create Wizard Oil.` × 1
+- `Use: Teaches you how to make Strong Anti-Venom.` × 1
+- `Use: Teaches you how to make a Goblin Land Mine.` × 1
+- `Use: Teaches you how to make a Leather Tourniquet.` × 1
+- `Use: Teaches you how to make a Small Seaforium Charge.` × 1
+- `Use: Teaches you how to make a Surgical Tourniquet.` × 1
+- `Use: Teaches you how to permanently enchant a bracer to give +N Defense.` × 1
+- `Use: Teaches you how to permanently enchant a bracer to give +N Intellect.` × 1
+- `Use: Teaches you how to permanently enchant a cloak so it adds N to all resistances.` × 1
+- `Use: Teaches you how to permanently enchant a cloak so it grants +N Agility.` × 1
+- `Use: Teaches you how to permanently enchant a cloak so it grants N shadow resistance.` × 1
+- `Use: Teaches you how to permanently enchant a cloak to give N additional armor.` × 1
+- `Use: Teaches you how to permanently enchant a melee weapon so it does +N damage to beasts.` × 1
+- `Use: Teaches you how to permanently enchant a pair of boots to grant +N Stamina.` × 1
+- `Use: Teaches you how to permanently enchant a piece of chest armor to give +N Stamina.` × 1
+- `Use: Teaches you how to permanently enchant a piece of chest armor to give +N to each of the five attributes.` × 1
+- `Use: Teaches you how to permanently enchant a shield to grant +N Spirit.` × 1
+- `Use: Teaches you how to permanently enchant a shield to grant +N Stamina.` × 1
+- `Use: Teaches you how to permanently enchant a shield to grant +N% blocking.` × 1
+- `Use: Teaches you how to permanently enchant a shield to grant N frost resistance.` × 1
+- `Use: Teaches you how to permanently enchant a shield with +N armor.` × 1
+- `Use: Teaches you how to permanently enchant a two-handed weapon so it grants +N Intellect.` × 1
+- `Use: Teaches you how to permanently enchant a two-handed weapon so it grants +N intellect.` × 1
+- `Use: Teaches you how to permanently enchant a two-handed weapon to do N additional damage.` × 1
+- `Use: Teaches you how to permanently enchant a weapon so that often when attacking in melee it heals for N to N and increases Strength by N for N sec.` × 1
+- `Use: Teaches you how to permanently enchant a weapon to do N additional damage to beasts.` × 1
+- `Use: Teaches you how to permanently enchant a weapon to do N additional damage to elementals.` × 1
+- `Use: Teaches you how to permanently enchant a weapon to do N additional damage.` × 1
+- `Use: Teaches you how to permanently enchant a weapon to give it an icy chill that sometimes slows its target.` × 1
+- `Use: Teaches you how to permanently enchant a weapon to grant up to N additional frost damage when casting frost spells.` × 1
+- `Use: Teaches you how to permanently enchant a weapon to have a chance of stunning and inflicting heavy damage on demons.` × 1
+- `Use: Teaches you how to permanently enchant a weapon to occasionally steal some of the health of the foe and give it to the wielder.` × 1
+- `Use: Teaches you how to permanently enchant a weapon to often inflict a curse on the target which reduces their melee damage.` × 1
+- `Use: Teaches you how to permanently enchant a weapon to regularly blast its target with fire.` × 1
+- `Use: Teaches you how to permanently enchant bracers to give +N Agility.` × 1
+- `Use: Teaches you how to permanently enchant gloves to give +N Agility.` × 1
+- `Use: Teaches you how to permanently enchant gloves to give +N Strength.` × 1
+- `Use: Teaches you how to permanently enchant gloves to give +N fishing skill.` × 1
+- `Use: Teaches you how to permanently enchant gloves to give +N skinning skill.` × 1
+- `Use: Teaches you how to permanently enchant gloves to give a minor bonus to riding speed.` × 1
+- `Use: Teaches you how to place Cookie's Feast at a campsite.` × 1
+- `Use: Teaches you how to place a Fermenter at a campsite.` × 1
+- `Use: Teaches you how to place a Field Guide at a campsite.` × 1
+- `Use: Teaches you how to place a Fishing Hut at a campsite.` × 1
+- `Use: Teaches you how to place a Fishing Rack at a campsite.` × 1
+- `Use: Teaches you how to place a Greenhouse at a campsite.` × 1
+- `Use: Teaches you how to place a Iron Oven at a campsite.` × 1
+- `Use: Teaches you how to place a Journeyman Campfire at a campsite.` × 1
+- `Use: Teaches you how to place a Loom at a campsite.` × 1
+- `Use: Teaches you how to place a Master Forge at a campsite.` × 1
+- `Use: Teaches you how to place a Molten Foundry at a campsite.` × 1
+- `Use: Teaches you how to place a Plague Doctor's Laboratory at a campsite.` × 1
+- `Use: Teaches you how to place a Repair Bot at a campsite.` × 1
+- `Use: Teaches you how to place a Rock Garden at a campsite.` × 1
+- `Use: Teaches you how to place a Seed Hybridizer at a campsite.` × 1
+- `Use: Teaches you how to place a Sewing Machine at a campsite.` × 1
+- `Use: Teaches you how to place a Spinning Wheel at a campsite.` × 1
+- `Use: Teaches you how to place a Tanning Rack at a campsite.` × 1
+- `Use: Teaches you how to place a Toxin Study at a campsite.` × 1
+- `Use: Teaches you how to place a Trapper's Workbench at a campsite.` × 1
+- `Use: Teaches you how to place an Alchemy Laboratory at a campsite.` × 1
+- `Use: Teaches you how to place an Anarchist's Workbench at a campsite.` × 1
+- `Use: Teaches you how to place an Anvil at a campsite.` × 1
+- `Use: Teaches you how to place an Arcane Forge at a campsite.` × 1
+- `Use: Teaches you how to place an Arcane Salvager at a campsite.` × 1
+- `Use: Teaches you how to place an Expert Campfire at a campsite.` × 1
+- `Use: Teaches you how to transmute Essence of Earth into Living Essence.` × 1
+- `Use: Teaches you how to transmute Essence of Undeath into Essence of Water.` × 1
+- `Use: Teaches you how to transmute Essence of Water into Essence of Undeath.` × 1
+- `Use: Teaches you how to transmute Heavy Thorium and Fel Crystals into Legionite.` × 1
+- `Use: Teaches you how to transmute Iron into Gold.` × 1
+- `Use: Teaches you how to transmute Living Essence into Essence of Earth.` × 1
+- `Use: Teaches you how to transmute Thorium and Arcane Crystals into Arcanite.` × 1
+- `Use: The dynamite for Non-Engineers that nearly always gets to the target! Inflicts N to N Fire damage in a N yard radius. (N Min Cooldown)` × 1
+- `Use: These boots significantly increase your run speed for N sec.  WARNING:  Their power supply and gyros do not always function as intended. (N Min Cooldown)` × 1
+- `Use: This dig rat is still struggling, why don't you let it go? (N Sec Cooldown)` × 1
+- `Use: Throw the ball to a friendly player.   If they have free room in their pack they will catch it! (N Sec Cooldown)` × 1
+- `Use: Transforms caster to look like a member of the opposing faction. (N Min Cooldown)` × 1
+- `Use: Unfolds into a Field Repair Bot that can repair damaged items and purchase unwanted goods.  After N minutes its internal motor fails.` × 1
+- `Use: Use on a Rookery Egg, then return to Tinkee. (N Sec Cooldown)` × 1
+- `Use: Use on the Dark Coffer in the Black Vault.` × 1
+- `Use: Use on unique fish to prepare them in a special way.` × 1
+- `Use: You turn to stone, protecting you from all physical attacks and spells for N min, but during that time you cannot attack, move or cast spells. You can only have the effect of one flask at a time. (N Sec Cooldown)` × 1
+- `Use: Your size is increased and your Strength goes up by N to match your new size.  Lasts N min. (N Sec Cooldown)` × 1
+
+## set_bonus / grey (gr) (399 lines, 54 distinct)
+
+- `(N) Set: +N All Resistances.` × 32
+- `(N) Set: Improves your chance to hit by N%.` × 28
+- `(N) Set: Increases damage and healing done by magical spells and effects by up to N.` × 27
+- `(N) Set: Restores N mana per N sec.` × 26
+- `(N) Set: +N Strength.` × 19
+- `(N) Set: +N Attack Power.` × 17
+- `(N) Set: +N Shadow Resistance.` × 16
+- `(N) Set: Increases your attack speed and casting speed by N%.` × 13
+- `(N) Set: +N Spirit.` × 12
+- `(N) Set: Increased Defense +N.` × 11
+- `(N) Set: Increases healing done by spells and effects by up to N and damage done by spells and effects by up to N.` × 9
+- `(N) Set: +N Attack Power against Humanoids.` × 8
+- `(N) Set: +N Attack Power against Undead.` × 8
+- `(N) Set: All party members within N yds are blessed, restoring N health every N sec.` × 8
+- `(N) Set: Imperial discipline prevents your movement speed from being reduced below N%.` × 8
+- `(N) Set: Improves your chance to get a critical strike by N%.` × 8
+- `(N) Set: Increased Spirit +N` × 8
+- `(N) Set: Increases damage done by Holy spells and effects by up to N.` × 8
+- `(N) Set: Increases healing done by up to N and damage done by up to N for all magical spells and effects.` × 8
+- `(N) Set: N% chance of dealing N to N Nature damage on a successful melee attack.` × 7
+- `(N) Set: N% chance on melee attack of restoring N energy.` × 7
+- `(N) Set: Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to N for N sec.` × 6
+- `(N) Set: Improves your chance to get a critical strike with melee attacks by N%.` × 6
+- `(N) Set: Increased Defense +N` × 6
+- `(N) Set: N% chance of dealing N to N Fire damage on a successful melee attack.` × 6
+- `(N) Set: Restores N health per N sec.` × 6
+- `(N) Set: Allows N% of your Mana regeneration to continue while casting.` × 5
+- `(N) Set: Increases damage done by your spells and effects by up to N when fighting Elementals.` × 5
+- `(N) Set: +N Arcane Resistance.` × 4
+- `(N) Set: +N Intellect.` × 4
+- `(N) Set: Increases damage done by your spells and effects by up to N when fighting Demons.` × 4
+- `(N) Set: Reduces the cost of your Eviscerate and Death Mark abilities by N Energy.` × 4
+- `(N) Set: +N Armor.` × 3
+- `(N) Set: +N Attack Power against Elementals.` × 3
+- `(N) Set: +N Fire Resistance.` × 3
+- `(N) Set: +N Stamina.` × 3
+- `(N) Set: Chance on block to heal for N. Healing is doubled in Strongholds and Cities.` × 3
+- `(N) Set: Chance on damaging spell to allow N% of your Mana regeneration to continue while casting for N sec. This Mana Regeneration is doubled in Strongholds and Cities.` × 3
+- `(N) Set: Chance on damaging spell to summon an Arcane elemental to aid you in combat.` × 3
+- `(N) Set: Grants your healing spells a chance to heal for an additional N Health every N sec for N sec.` × 3
+- `(N) Set: Increased Swords +N.` × 3
+- `(N) Set: Increases the radius of effect of your beneficial Air and Earth totems by N yds.` × 3
+- `(N) Set: Melee attacks have a chance to increase your Critical Strike chance by N% for N sec. This effect is doubled in swamps.` × 3
+- `(N) Set: Taking damage has a high chance to increase your Stamina by N for N sec, stacking up to N times.` × 3
+- `(N) Set: Your Frostfire Bolt spell has a N% increased chance to trigger Missile Barrage, gains N% increased critical strike chance while your Combustion spell is active, and has a N% increased chance to trigger Fingers of Frost.` × 3
+- `(N) Set: +N Attack Power against Beasts.` × 2
+- `(N) Set: +N Attack Power against Demons.` × 2
+- `(N) Set: Increases damage done by your spells and effects by up to N when fighting Undead.` × 2
+- `(N) Set: Increases the radius of effect of your beneficial Fire and Water totems by N yds.` × 2
+- `(N) Set: Reduces the cooldown of your Earthbind Totem spell by N sec.` × 2
+- `(N) Set: Reduces the cooldown of your Lava Burst spell by N sec.` × 2
+- `(N) Set: Your Life Tap generates N% more Mana at no additional Health cost.` × 2
+- `(N) Set: Grants your melee attacks a chance to inflict Dream Venom, stunning the target for N sec.` × 1
+- `(N) Set: Increased Daggers +N.` × 1
+
+## description_text (k=desc) (260 lines, 81 distinct)
+
+- `A pending crafting order. Acquire the requested items and deliver them to the customer for a reward.` × 150
+- `A Mage can decipher this with their Comprehension skill.` × 17
+- `Needed by Enchanters.` × 4
+- `Property of the Darkmoon Faire.` × 4
+- `The tome is magically sealed.` × 3
+- `A note encased in azsharite crystal.` × 2
+- `Not only combining Goblin and Gnome tech, but also combining plans from the EZ-Thro and SAF-T corporations. Who knows if this will even work?` × 2
+- `Only Gnomish Technology could invent a device that affects the entire world!` × 2
+- `Teaches you how to summon this companion.` × 2
+- `The faint magic within can be extracted with the Disenchanting skill.` × 2
+- `Thro mo mo tar!` × 2
+- `"Flecked with dried bits of insect carapace."` × 1
+- `"Its owner's keen grasp of battlefield tactics was matched only by her fearsome command of frost and flame."` × 1
+- `"Keep away from fire."` × 1
+- `"Not quite as good as the N Ring"` × 1
+- `"On the inside collar it reads, "Inspected by Earl Z. Moade.""` × 1
+- `"Passed down by a noble Lordaeron family. Once thought to be lost in the swamps around Kyross along with the last warrior to wield it."` × 1
+- `"Recovered from Theramore Isle where its owner was slain in battle against bloodthirsty orcish hordes."` × 1
+- `-By Drek'Thar` × 1
+- `-By Shadow Priest Allister` × 1
+- `-By Uther` × 1
+- `A Tale of a Female Troll and Her Tiger` × 1
+- `A compilation of the translated workings by Loremaster Dibbs, recounting the tale of the lost troll city, I'lalai the Drowned City.` × 1
+- `A compiled list of the translated workings from the tablets in the lost troll city of I'lalai the Drowned City.` × 1
+- `A compiled list of the workings from the tablets in the lost troll city of I'lalai the Drowned City, transcribed in modern Zandali by Kin'weelay.` × 1
+- `A dangerous amalgamation of Goblin and Gnome engineering techniques.` × 1
+- `A few nonsensical letters and numbers are scribbled onto the parchment.` × 1
+- `Alterac Old-and-Yellow` × 1
+- `An old, worthless tome.` × 1
+- `Anyone can use grenades with EZ-Thro!` × 1
+- `Completely inert and inactive.` × 1
+- `Do you know where your Sheep is?! SAF-T Knows.` × 1
+- `EZ to use and almost never misfires!` × 1
+- `Easy to throw, and SAF-T too!` × 1
+- `Encase your explosives in EZ to Thro thorium-plated shells.` × 1
+- `Extra padding for SAF-T!` × 1
+- `Fact or Carefully Planned Out Farce Perpetrated By My Brother -By Illidan` × 1
+- `Fel and Elemental, two great tastes...` × 1
+- `Guaranteed not to burn!` × 1
+- `Guaranteed to blow up only where it's SAF!` × 1
+- `If it's easy to throw, it's not SAF-T!` × 1
+- `It lifts AND supports!` × 1
+- `It looks happy.` × 1
+- `It's blue, wait, it's green!` × 1
+- `It's either a signature or someone spilled ink a dramatic fashion.` × 1
+- `Like new.` × 1
+- `Looks like someone didn't like this guy.` × 1
+- `Miners need a mining pick for digging.` × 1
+- `Needed by an Enchanter to make a runed copper rod.` × 1
+- `Peering inside may lead to unpleasant discoveries.` × 1
+- `Prevents accidental oxygen exposure. That wouldn't be SAF.` × 1
+- `Required for Alchemical Transmutation.` × 1
+- `S. A. F. T. B. O. M. B. SAF-T. Bomb.` × 1
+- `SAF-T Brand bombs *almost* never blow up in your hands (or your paws!)` × 1
+- `SAF-T Padding prevents those easy throwing accidents.` × 1
+- `SAF-T brand tabs make it SAF to hand out dynamite to all your friends!` × 1
+- `SAF-T in case you need to jump.` × 1
+- `SAF-T isn't dense. It's clever!` × 1
+- `Serves as a Mining Pick` × 1
+- `Several pages are blank.` × 1
+- `So E-Z, even your cat could throw it.` × 1
+- `So EZ, you can Thro it in the dark.` × 1
+- `Someone really loves to fish.` × 1
+- `Stone of the Tides` × 1
+- `Tales from the Blasted Lands as told by Lady Sevine.` × 1
+- `Tales of Stormpike Glory - By Vanndar Stormpike` × 1
+- `The How to Guide On Dismantling the Stormpike - By Drek'Thar` × 1
+- `The name 'Lasitor' is etched into the barrel.` × 1
+- `The waterlogged parchment is about to disintegrate.` × 1
+- `This barrel contains Dran's packaged ripple and his extra bottles.` × 1
+- `This book is missing every page but the last.` × 1
+- `Three empty sockets cover the face.` × 1
+- `Transmuted by alchemists.` × 1
+- `Tru-Trigger frags enemies, not in your hands.` × 1
+- `Used by Gnomish Engineers to reinforce their creations.` × 1
+- `Used by Goblin Engineers to power their creations.` × 1
+- `Used by real secret agents.` × 1
+- `Volume I` × 1
+- `Volume II` × 1
+- `Volume III` × 1
+- `Who needs safety when it's this easy to throw?` × 1
+
+## unique (153 lines, 4 distinct)
+
+- `Unique` × 104
+- `Unique-Equipped` × 46
+- `Unique-Equipped: Artisan's Tier (N)` × 2
+- `Unique (N)` × 1
+
+## colored_text (col) (152 lines, 4 distinct)
+
+- `Expert [col=#f5eb2e]` × 60
+- `Artisan [col=#f5eb2e]` × 45
+- `Journeyman [col=#f5eb2e]` × 45
+- `Crafted [col=#86f6f0]` × 2
+
+## layout_sp (150 lines, 1 distinct)
+
+- `(separator)` × 150
+
+## set_name (k=set) (150 lines, 44 distinct)
+
+- `Stormcloth Regalia (N/N)` × 9
+- `Blessed Plate (N/N)` × 8
+- `Imperial Plate (N/N)` × 8
+- `Stormshroud Armor (N/N)` × 7
+- `Black Dragon Mail (N/N)` × 6
+- `Volcanic Armor (N/N)` × 6
+- `Blue Dragon Mail (N/N)` × 5
+- `Chain of the Scarlet Crusade (N/N)` × 5
+- `Green Dragon Mail (N/N)` × 5
+- `Devilsaur Armor (N/N)` × 4
+- `Grimstitch Armor (N/N)` × 4
+- `Ironfeather Armor (N/N)` × 4
+- `Battlegear of Glory (N/N)` × 3
+- `Battlegear of Valor (N/N)` × 3
+- `Beaststalker Armor (N/N)` × 3
+- `Defias Enforcer's Garb (N/N)` × 3
+- `Dreadmist Raiment (N/N)` × 3
+- `Justice Battlegear (N/N)` × 3
+- `Krol'dok Battlegear (N/N)` × 3
+- `Lightforge Armor (N/N)` × 3
+- `Magister's Regalia (N/N)` × 3
+- `Manaflare Regalia (N/N)` × 3
+- `Rotmender's Raiment (N/N)` × 3
+- `Shadowcraft Armor (N/N)` × 3
+- `The Elements (N/N)` × 3
+- `The Spiritcaller's Rage (N/N)` × 3
+- `Vestments of the Devout (N/N)` × 3
+- `Violet Sorcerer's Vestments (N/N)` × 3
+- `Wildheart Raiment (N/N)` × 3
+- `Battleplate of Glory (N/N)` × 2
+- `Demonheart Raiment (N/N)` × 2
+- `Grovekeeper Eclipse (N/N)` × 2
+- `Grovekeeper Ferocity (N/N)` × 2
+- `Grovekeeper Rage (N/N)` × 2
+- `Grovekeeper Raiment (N/N)` × 2
+- `Justice Armor (N/N)` × 2
+- `Justice Battleplate (N/N)` × 2
+- `Raiments of Conviction (N/N)` × 2
+- `The Spiritcaller (N/N)` × 2
+- `The Spiritcaller's Storm (N/N)` × 2
+- `Vestments of Conviction (N/N)` × 2
+- `Wildstalker Armor (N/N)` × 2
+- `Defias Leather (N/N)` × 1
+- `Embrace of the Viper (N/N)` × 1
+
+## proc_effect (117 lines, 60 distinct)
+
+- `Chance on hit: Sends a shadowy bolt at the enemy causing N Shadow damage.` × 14
+- `Chance on hit: Wounds the target causing them to bleed for N damage over N sec.` × 8
+- `Chance on hit: Poisons target for N Nature damage every N sec for N sec.` × 7
+- `Chance on hit: Blasts a target for N Frost damage.` × 5
+- `Chance on hit: Hurls a fiery ball that causes N Fire damage and an additional N damage over N sec.` × 5
+- `Chance on hit: Stuns target for N sec.` × 4
+- `Chance on hit: Wounds the target for N damage.` × 4
+- `Chance on hit: Blasts a target for N Fire damage.` × 3
+- `Chance on hit: Blasts a target for N Nature damage.` × 3
+- `Chance on hit: Launches a bolt of frost at the enemy causing N to N Frost damage and slowing movement speed by N% for N sec.` × 3
+- `Chance on hit: Blasts up to N targets for N to N Nature damage.` × 2
+- `Chance on hit: Burns the enemy for N damage over N sec.` × 2
+- `Chance on hit: Corrupts the target, causing N damage over N sec.` × 2
+- `Chance on hit: Decrease the armor of the target by N for N sec.  While affected, the target cannot stealth or turn invisible.` × 2
+- `Chance on hit: Dispels a magic effect on the current foe.` × 2
+- `Chance on hit: Fires a Shadow Shot at the target for N to N Shadow damage.` × 2
+- `Chance on hit: Heal yourself for N to N and increase your Strength by N for N sec.` × 2
+- `Chance on hit: Hurls a fiery ball that causes N to N Fire damage and an additional N damage over N sec.` × 2
+- `Chance on hit: Punctures target's armor, lowering it by N.` × 2
+- `Chance on hit: Reduces an enemy's armor by N.  Stacks up to N times.` × 2
+- `Chance on hit: Reduces targets armor by N for N sec.` × 2
+- `Chance on hit: Blast the enemy, inflicting N Fire damage.` × 1
+- `Chance on hit: Blasts a target for N Fire damage and increases Fire damage done to target by N for N sec.` × 1
+- `Chance on hit: Bludgeon the target, dealing N Physical damage. Canines and Hyaenidae are stunned and sit for N sec.` × 1
+- `Chance on hit: Damage caused by the target is reduced by N for N min.` × 1
+- `Chance on hit: Defense +N for N sec.` × 1
+- `Chance on hit: Delivers a fatal wound for N Physical damage. Deals N% increased damage to targets below N% health` × 1
+- `Chance on hit: Delivers a fatal wound for N Physical damage. Deals N% increased damage to targets below N% health.` × 1
+- `Chance on hit: Disarm target's weapon for N sec.` × 1
+- `Chance on hit: Diseases a target for N Nature damage and an additional N damage over N min.` × 1
+- `Chance on hit: Dismember the target, inflicting N Physical damage.` × 1
+- `Chance on hit: Fires a Flaming Cannonball at your target for N Fire damage.` × 1
+- `Chance on hit: Fires a Searing Arrow at the target for N Fire damage.` × 1
+- `Chance on hit: Grants N extra attack on your next swing.` × 1
+- `Chance on hit: Heals wielder of N damage over N sec.` × 1
+- `Chance on hit: Increases Attack Power by N and melee attack speed by N% for N sec.` × 1
+- `Chance on hit: Increases Strength by N for N sec.` × 1
+- `Chance on hit: Increases your attack speed by N% for N sec.` × 1
+- `Chance on hit: Launches a bolt of frost at the enemy causing N Frost damage and slowing movement speed by N% for N sec.` × 1
+- `Chance on hit: Lowers the Attack Power of the target by N for N min.` × 1
+- `Chance on hit: Next spell cast within N sec will cast instantly.` × 1
+- `Chance on hit: Protects the caster with a holy shield.` × 1
+- `Chance on hit: Puncture the target, inflicting N Physical damage.` × 1
+- `Chance on hit: Reduces target enemy's attack power by N for N sec.` × 1
+- `Chance on hit: Reduces target's attack power by N for N sec.` × 1
+- `Chance on hit: Sends a shadowy bolt at the enemy, causing N Shadow damage.` × 1
+- `Chance on hit: Silences an enemy, preventing it from casting spells for N sec.` × 1
+- `Chance on hit: Slice the target's ankle, slowing movement speed by N% for N sec.` × 1
+- `Chance on hit: Slows the target's movement by N% for N sec.` × 1
+- `Chance on hit: Slows the target's movement speed by N% and increases the time between their attacks by N% for N sec.` × 1
+- `Chance on hit: Smash the target for N damage.` × 1
+- `Chance on hit: Smites an enemy for N Holy damage.` × 1
+- `Chance on hit: Strike the target with a Flaming Shell for N Fire damage.` × 1
+- `Chance on hit: Strike your ranged target with a Quill Shot for N Nature damage.` × 1
+- `Chance on hit: Strike your target with a Poisonous Sting, inflicting N damage every N sec for N sec.` × 1
+- `Chance on hit: Thunderstomp nearby enemies, inflicting N Nature damage.` × 1
+- `Chance on hit: Unleash a shadow bolt volley at all nearby targets, inflicting N damage to each enemy struck.` × 1
+- `Chance on hit: Wounds the target for N Physical damage.` × 1
+- `Chance on hit: Wounds the target's head, dealing N Physical damage, and increasing the casting time of all spells by N% for N sec.` × 1
+- `Chance on hit: Your attacks have a high chance to poison the target for N Nature damage every N sec for N sec.` × 1
+
+## class_restriction (92 lines, 14 distinct)
+
+- `Classes: Mage` × 24
+- `Classes: Druid` × 12
+- `Classes: Priest` × 9
+- `Classes: Paladin` × 8
+- `Classes: Shaman` × 8
+- `Classes: Warlock` × 8
+- `Classes: Warrior` × 7
+- `Classes: Rogue` × 5
+- `Classes: Hunter` × 3
+- `Classes: Warrior, Druid` × 3
+- `Classes: Priest, Mage, Warlock` × 2
+- `Classes: Paladin, Priest` × 1
+- `Classes: Shaman, Druid` × 1
+- `Classes: Warrior, Paladin` × 1
+
+## bag_slots (82 lines, 7 distinct)
+
+- `N Slot Bag` × 48
+- `N Slot Reagent Bag` × 11
+- `N Slot Enchanting Bag` × 6
+- `N Slot Quiver` × 6
+- `N Slot Ammo Pouch` × 5
+- `N Slot Soul Bag` × 4
+- `N Slot Herb Bag` × 2
+
+## equip_effect (76 lines, 56 distinct)
+
+- `Equip: Increases ranged attack speed by N%.` × 11
+- `Equip: Adds N Lightning damage to your melee attacks.` × 2
+- `Equip: Immune to Disarm.` × 2
+- `Equip: Impress others with your fashion sense.` × 2
+- `Equip: Increases movement speed while mounted by N%. This effect does not stack with similar effects.` × 2
+- `Equip: Increases your effective stealth detection level by N.` × 2
+- `Equip: Increases your lockpicking skill slightly.` × 2
+- `Equip: N% chance of dealing N to N Fire damage on a successful melee attack.` × 2
+- `Equip: Reduces the hit chance of Silence effects against you by N%.` × 2
+- `Equip: When struck by a melee attacker, that attacker has a N% chance of being put to sleep for N sec.  Only affects enemies level N and below.` × 2
+- `Equip: When struck in combat has a N% chance to make you invulnerable to melee damage for N sec. This effect can only occur once every N sec.` × 2
+- `Equip: Adds N Fire damage to your weapon attack.` × 1
+- `Equip: All ranged auto-attacks conjure an icy bolt to blast your current target, inflicting N Frost damage.` × 1
+- `Equip: Chance on hit to light the target ablaze, dealing N Fire damage over N sec.` × 1
+- `Equip: Chance to strike your ranged target with a Shadowbolt for N Shadow damage.` × 1
+- `Equip: Deals N Fire damage to anyone who strikes you with a melee attack.` × 1
+- `Equip: Deals N Nature damage every time you block. Damage is doubled in swamps.` × 1
+- `Equip: Each melee hit grants you a stack of Improving Form. At N stacks perfect your form, inflicting N Physical damage to your current target and increasing all your stats by N for N sec.` × 1
+- `Equip: Fire damage taken increased by N%.` × 1
+- `Equip: Increased Feral Combat +N.` × 1
+- `Equip: Increases damage done by Chain Lightning and Lightning Bolt by up to N.` × 1
+- `Equip: Increases intellect by N at night.` × 1
+- `Equip: Increases movement speed by N% in Dustwallow Marsh and Swamp of Sorrows.` × 1
+- `Equip: Increases movement speed by N% in Mount Hyjal.` × 1
+- `Equip: Increases movement speed while mounted by N% in Winterspring.` × 1
+- `Equip: Increases swim speed by N%.` × 1
+- `Equip: Increases the Block Value of your shield by N% while Holy Shield is active.` × 1
+- `Equip: Increases the critical strike chance of your Holy Shock spell by N%.` × 1
+- `Equip: Increases the critical strike chance of your Lesser Healing Wave spell by N%.` × 1
+- `Equip: Increases the damage of your Moonfire spell by up to N.` × 1
+- `Equip: Increases the melee attack power bonus of your Seal of the Crusader by N and the Holy damage increase of your Judgement of the Crusader by N.` × 1
+- `Equip: Increases your effective stealth level by N.` × 1
+- `Equip: Movement speed increased by N% in Forest and Grassland areas.` × 1
+- `Equip: N% chance when struck in melee to gain a holy shield, absorbing N damage for N sec. This chance is doubled in Wasteland and Haunted areas.` × 1
+- `Equip: Protects the wearer from being fully engulfed by Shadow Flame.` × 1
+- `Equip: Reduces damage from falling.` × 1
+- `Equip: Reduces the cast time of Disenchant by N%.` × 1
+- `Equip: Reduces the cooldown of your Fade ability by N sec.` × 1
+- `Equip: Reduces the cooldown of your Swiftmend spell by N sec.` × 1
+- `Equip: Reduces the target enemy's attack power by N for N sec.` × 1
+- `Equip: Smite your target with the power of the holy spring, inflicting N Holy damage.` × 1
+- `Equip: Underwater Breath lasts N% longer than normal.` × 1
+- `Equip: Underwater breath lasts N% longer than normal.` × 1
+- `Equip: Water breathing lasts N% longer than normal.` × 1
+- `Equip: When struck in combat has a N% chance of dealing N Fire damage to all targets around you.` × 1
+- `Equip: When struck in combat has a N% chance of inflicting N Frost damage to the attacker and freezing them for N sec.` × 1
+- `Equip: When struck in combat has a N% chance of raising a thorny shield that inflicts N Nature damage to attackers when hit and increases Nature resistance by N for N sec.` × 1
+- `Equip: When struck in combat has a N% chance to encase the caster in bone, increasing armor by N for N sec.` × 1
+- `Equip: When struck in combat has a N% chance to heal you for N to N.` × 1
+- `Equip: When struck in combat inflicts N Shadow damage to the attacker.` × 1
+- `Equip: When struck in combat, inflicts N Fire damage to the attacker.` × 1
+- `Equip: When struck in combat, inflicts N Physical damage to the attacker.` × 1
+- `Equip: When struck in melee combat, has a N% chance of stealing N life from target enemy.` × 1
+- `Equip: When the shield blocks, it releases an electrical charge that damages all nearby enemies. This also has a chance of damaging the shield.` × 1
+- `Equip: You gain an additional N Rage from activating Enrage and an additional N Energy from activating Shifting Power.` × 1
+- `Equip: Your Lacerate hits have a N% chance to reset the cooldown on Primal Bite.` × 1
+
+## green_other (g) (39 lines, 21 distinct)
+
+- `Dark runes skitter across the surface.` × 8
+- `N Parry` × 3
+- `Allows an experienced engineer to turn water into a snowball. The Snowmaster requires a day to build up enough chill to freeze another snowball. (N Hr Cooldown)` × 2
+- `Enlarges the entire world for N min or until you attack. (N Hr Cooldown)` × 2
+- `May be placed over a Camp Chair to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 2
+- `May be placed over a Camp Tent to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 2
+- `May be placed over a Faction Banner to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 2
+- `May be placed over a Fish Bowl to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 2
+- `May be placed over a Lodestone to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 2
+- `May be placed over a Sharpening Wheel to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 2
+- `May be placed over an Incense Candle to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 2
+- `-N Parry` × 1
+- `Deploy a banner representing your chosen faction in the Desolace centaur war for N min. (N Min Cooldown)` × 1
+- `May be placed over a First Aid Kit to replace it.
+All camping features share a cooldown of N hour. (N Hr Cooldown)` × 1
+- `May be placed over a First Aid Kit to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 1
+- `May be placed over a Mana Well to replace it.
+ All camping features share a cooldown of N hour. (N Hr Cooldown)` × 1
+- `May be placed over a Mana Well to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 1
+- `May be placed over a Reagent Bot to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 1
+- `May be placed over an Enchanted Lute to replace it.
+ All camping features share a cooldown of N hour. (N Hr Cooldown)` × 1
+- `May be placed over an Enchanted Lute to replace it. All camping features share a cooldown of N hour. (N Hr Cooldown)` × 1
+- `Summon and control your steam tonk. (N Min Cooldown)` × 1
+
+## crafting_reagent_flag (24 lines, 1 distinct)
+
+- `Crafting Reagent` × 24
