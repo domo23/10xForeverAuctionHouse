@@ -4,9 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.x10.auction_house.market.provider.blizzard.BlizzardAuctionHttpClient;
 import com.x10.auction_house.market.provider.blizzard.BlizzardAuctionProvider;
 import com.x10.auction_house.market.provider.blizzard.HttpBlizzardAuctionProvider;
-import com.x10.auction_house.market.provider.umbral.HttpUmbralMetadataProvider;
 import com.x10.auction_house.market.provider.umbral.UmbralMetadataHttpClient;
-import com.x10.auction_house.market.provider.umbral.UmbralMetadataProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import java.time.Duration;
@@ -112,14 +110,6 @@ public class MarketProviderConfiguration {
 				.defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
 				.build();
 		return proxy(restClient, UmbralMetadataHttpClient.class);
-	}
-
-	@Bean
-	UmbralMetadataProvider umbralMetadataProvider(
-			UmbralMetadataHttpClient httpClient,
-			ObjectMapper objectMapper,
-			MarketProperties properties) {
-		return new HttpUmbralMetadataProvider(httpClient, objectMapper, properties.umbral());
 	}
 
 	private static <T> T proxy(RestClient restClient, Class<T> serviceType) {

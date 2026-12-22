@@ -229,23 +229,23 @@ V7 is irreversible in production once applied; `refresh_attempts` history is dis
 
 #### Automated
 
-- [x] 1.1 Build and tests pass: `cd backend && ./mvnw test`
-- [x] 1.2 No references remain: `grep -rn RefreshAttempt backend/src` returns nothing
+- [x] 1.1 Build and tests pass: `cd backend && ./mvnw test` — 8be3c42
+- [x] 1.2 No references remain: `grep -rn RefreshAttempt backend/src` returns nothing — 8be3c42
 
 #### Manual
 
-- [x] 1.3 A failed refresh still logs status/code/message and keeps previous snapshot data
+- [x] 1.3 A failed refresh still logs status/code/message and keeps previous snapshot data — 8be3c42
 
 ### Phase 2: Remove the old Umbral lazy-cache path
 
 #### Automated
 
-- [ ] 2.1 Build and tests pass: `cd backend && ./mvnw test`
-- [ ] 2.2 Old classes gone: grep for old cache/provider classes returns nothing
+- [x] 2.1 Build and tests pass: `cd backend && ./mvnw test`
+- [x] 2.2 Old classes gone: grep for old cache/provider classes returns nothing
 
 #### Manual
 
-- [ ] 2.3 App starts and `UmbralMetadataFetchService` still backfills `item_variants`
+- [x] 2.3 App starts and `UmbralMetadataFetchService` still backfills `item_variants`
 
 ### Phase 3: V7 migration
 
