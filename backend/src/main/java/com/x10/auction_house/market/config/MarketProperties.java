@@ -25,7 +25,16 @@ public record MarketProperties(
 			String userAgent,
 			String attributionText,
 			String attributionUrl,
-			String itemUrlTemplate) {
+			String itemUrlTemplate,
+			FetchProperties fetch) {
+	}
+
+	public record FetchProperties(boolean enabled, int requestsPerMinute, int house) {
+		public FetchProperties {
+			if (requestsPerMinute <= 0) {
+				throw new IllegalArgumentException("market.umbral.fetch.requests-per-minute must be positive");
+			}
+		}
 	}
 
 	public record PollingProperties(

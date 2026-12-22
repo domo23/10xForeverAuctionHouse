@@ -1,0 +1,59 @@
+{
+ "id": 862,
+ "bkey": "13029",
+ "name": "Runed Ring of the Whale",
+ "q": 3,
+ "icon": "inv_belt_34",
+ "lines": [
+  {
+   "t": "Item Level 50",
+   "c": "y"
+  },
+  {
+   "t": "Binds when equipped"
+  },
+  {
+   "t": "Finger"
+  },
+  {
+   "t": "+7 Spell Power",
+   "c": "g"
+  },
+  {
+   "t": "+8 Spirit",
+   "c": "g"
+  },
+  {
+   "t": "+8 Stamina",
+   "c": "g"
+  },
+  {
+   "t": "Requires Level 45"
+  },
+  {
+   "k": "money",
+   "t": "Sell Price:",
+   "m": 11217
+  }
+ ],
+ "meta": {
+  "ilvl": 50,
+  "binding": "ON_EQUIP",
+  "class": 4,
+  "inv": 11,
+  "cls": 4,
+  "sub": 0
+ },
+ "src": "client",
+ "notes": [
+  "Suffix values computed from the client's stat budget",
+  "Estimated from the WoW Forever client data, stats can be a few points off"
+ ],
+ "crafted": false,
+ "teaches": false,
+ "credit": "Data by Umbral Market",
+ "home": "https://umbralmarket.com/forever",
+ "url": "https://umbralmarket.com/forever/item/862",
+ "attribution": "Required: wherever these prices are shown, show a visible link \"Data by Umbral Market\" to https://umbralmarket.com/forever (HTML: <a href=\"https://umbralmarket.com/forever\">Data by Umbral Market</a>). Free to use on that condition.",
+ "terms": "https://umbralmarket.com/forever/developers#terms"
+}

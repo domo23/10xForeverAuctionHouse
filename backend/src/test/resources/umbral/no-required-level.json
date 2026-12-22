@@ -1,0 +1,55 @@
+{
+ "id": 25,
+ "bkey": "",
+ "name": "Worn Shortsword",
+ "q": 1,
+ "icon": "inv_sword_04",
+ "lines": [
+  {
+   "t": "Item Level 2",
+   "c": "y"
+  },
+  {
+   "t": "Main Hand",
+   "r": "Sword"
+  },
+  {
+   "t": "1 - 3 Damage",
+   "r": "Speed 1.90"
+  },
+  {
+   "t": "(1.1 damage per second)"
+  },
+  {
+   "t": "Durability 20 / 20"
+  },
+  {
+   "k": "money",
+   "t": "Sell Price:",
+   "m": 7
+  }
+ ],
+ "meta": {
+  "ilvl": 2,
+  "binding": null,
+  "class": 2,
+  "inv": 21,
+  "cls": 2,
+  "sub": 7
+ },
+ "src": "api",
+ "notes": [],
+ "crafted": false,
+ "teaches": false,
+ "price": {
+  "minp": 602,
+  "mkt": 602,
+  "qty": 7,
+  "ts": 1797876000
+ },
+ "credit": "Data by Umbral Market",
+ "home": "https://umbralmarket.com/forever",
+ "url": "https://umbralmarket.com/forever/item/25",
+ "attribution": "Required: wherever these prices are shown, show a visible link \"Data by Umbral Market\" to https://umbralmarket.com/forever (HTML: <a href=\"https://umbralmarket.com/forever\">Data by Umbral Market</a>). Free to use on that condition.",
+ "terms": "https://umbralmarket.com/forever/developers#terms"
+}

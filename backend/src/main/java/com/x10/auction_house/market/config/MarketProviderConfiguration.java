@@ -9,7 +9,9 @@ import com.x10.auction_house.market.provider.umbral.UmbralMetadataHttpClient;
 import com.x10.auction_house.market.provider.umbral.UmbralMetadataProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import java.time.Duration;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.security.oauth2.client.AuthorizedClientServiceOAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.InMemoryOAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
@@ -102,7 +104,10 @@ public class MarketProviderConfiguration {
 	@Bean
 	UmbralMetadataHttpClient umbralMetadataHttpClient(
 			RestClient.Builder builder, MarketProperties properties) {
+		var requestFactory = new JdkClientHttpRequestFactory();
+		requestFactory.setReadTimeout(Duration.ofSeconds(30));
 		var restClient = builder.clone().baseUrl(properties.umbral().baseUrl())
+				.requestFactory(requestFactory)
 				.defaultHeader("User-Agent", properties.umbral().userAgent())
 				.defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
 				.build();

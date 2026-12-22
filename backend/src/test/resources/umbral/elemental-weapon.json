@@ -1,0 +1,58 @@
+{
+ "id": 5208,
+ "bkey": "",
+ "name": "Smoldering Wand",
+ "q": 1,
+ "icon": "inv_wand_06",
+ "lines": [
+  {
+   "t": "Item Level 20",
+   "c": "y"
+  },
+  {
+   "t": "Ranged",
+   "r": "Wand"
+  },
+  {
+   "t": "15 - 28 Fire Damage",
+   "r": "Speed 1.60"
+  },
+  {
+   "t": "(13.4 damage per second)"
+  },
+  {
+   "t": "Durability 40 / 40"
+  },
+  {
+   "t": "Requires Level 15"
+  },
+  {
+   "k": "money",
+   "t": "Sell Price:",
+   "m": 668
+  }
+ ],
+ "meta": {
+  "ilvl": 20,
+  "binding": null,
+  "class": 2,
+  "inv": 26,
+  "cls": 2,
+  "sub": 19
+ },
+ "src": "api",
+ "notes": [],
+ "crafted": false,
+ "teaches": false,
+ "price": {
+  "minp": 4900,
+  "mkt": 4900,
+  "qty": 1,
+  "ts": 1797876000
+ },
+ "credit": "Data by Umbral Market",
+ "home": "https://umbralmarket.com/forever",
+ "url": "https://umbralmarket.com/forever/item/5208",
+ "attribution": "Required: wherever these prices are shown, show a visible link \"Data by Umbral Market\" to https://umbralmarket.com/forever (HTML: <a href=\"https://umbralmarket.com/forever\">Data by Umbral Market</a>). Free to use on that condition.",
+ "terms": "https://umbralmarket.com/forever/developers#terms"
+}

@@ -1,0 +1,58 @@
+{
+ "id": 3186,
+ "bkey": "",
+ "name": "Viking Sword",
+ "q": 2,
+ "icon": "inv_sword_33",
+ "lines": [
+  {
+   "t": "Item Level 30",
+   "c": "y"
+  },
+  {
+   "t": "Binds when equipped"
+  },
+  {
+   "t": "Main Hand",
+   "r": "Sword"
+  },
+  {
+   "t": "29 - 55 Damage",
+   "r": "Speed 2.70"
+  },
+  {
+   "t": "(15.6 damage per second)"
+  },
+  {
+   "t": "Durability 75 / 75"
+  },
+  {
+   "t": "Requires Level 25"
+  },
+  {
+   "k": "money",
+   "t": "Sell Price:",
+   "m": 4436
+  }
+ ],
+ "meta": {
+  "ilvl": 30,
+  "binding": "ON_EQUIP",
+  "class": 2,
+  "inv": 21,
+  "cls": 2,
+  "sub": 7
+ },
+ "src": "client",
+ "notes": [
+  "Estimated from the WoW Forever client data, stats can be a few points off",
+  "Weapon damage estimated from client tables"
+ ],
+ "crafted": false,
+ "teaches": false,
+ "credit": "Data by Umbral Market",
+ "home": "https://umbralmarket.com/forever",
+ "url": "https://umbralmarket.com/forever/item/3186",
+ "attribution": "Required: wherever these prices are shown, show a visible link \"Data by Umbral Market\" to https://umbralmarket.com/forever (HTML: <a href=\"https://umbralmarket.com/forever\">Data by Umbral Market</a>). Free to use on that condition.",
+ "terms": "https://umbralmarket.com/forever/developers#terms"
+}

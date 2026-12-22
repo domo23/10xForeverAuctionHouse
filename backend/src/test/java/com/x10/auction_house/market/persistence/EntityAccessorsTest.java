@@ -24,7 +24,7 @@ class EntityAccessorsTest {
 
 	@Test
 	void snapshotAccessorsPreserveValues() {
-		var auction = new NormalizedAuction(1, 2, "variant", 3, 4L, 5L, "SHORT", List.of(6L));
+		var auction = new NormalizedAuction(1, 2, 3, 4L, 5L, "SHORT", 6);
 		var commodity = new CommodityLevel(8, 10, 9, 2);
 		var snapshot = new MarketSnapshot(Region.EU, 11, "ruleset", 12, "house", "source",
 				Instant.EPOCH, null, 13L, FreshnessStatus.FRESH, List.of(auction), List.of(commodity));

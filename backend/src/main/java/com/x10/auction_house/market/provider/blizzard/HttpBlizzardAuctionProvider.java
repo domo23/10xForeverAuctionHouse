@@ -24,10 +24,12 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClientResponseException;
 
+@Slf4j
 @RequiredArgsConstructor
 public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 
@@ -113,14 +115,31 @@ public class HttpBlizzardAuctionProvider implements BlizzardAuctionProvider {
 
 	private static List<NormalizedAuction> parseAuctions(List<Auction> rows) {
 		var result = new ArrayList<NormalizedAuction>();
+		int multiBonus = 0;
+		Long firstMultiBonusAuction = null;
 		for (var row : orEmpty(rows)) {
 			var item = required(row.item(), "item");
-			var bonuses = new ArrayList<>(orEmpty(item.bonusLists()));
-			var variant = NormalizedAuction.variantKeyOf(bonuses);
-			result.add(new NormalizedAuction(required(row.id(), "id"), required(item.id(), "item.id"), variant,
-					required(row.quantity(), "quantity"), row.buyout(), row.bid(), row.timeLeft(), bonuses));
+			var auctionId = required(row.id(), "id");
+			if (item.bonusLists() != null && item.bonusLists().size() > 1) {
+				multiBonus++;
+				if (firstMultiBonusAuction == null) firstMultiBonusAuction = auctionId;
+			}
+			result.add(new NormalizedAuction(auctionId, required(item.id(), "item.id"),
+					required(row.quantity(), "quantity"), row.buyout(), row.bid(), row.timeLeft(),
+					bonusIdOf(item.bonusLists())));
+		}
+		if (multiBonus > 0) {
+			log.warn("{} auction(s) have more than one bonus list (first: auction {}); using the first bonus of each",
+					multiBonus, firstMultiBonusAuction);
 		}
 		return result;
+	}
+
+	// The first bonus is the variant; 0 when the item has none or the value is unusable.
+	static int bonusIdOf(List<Long> bonusLists) {
+		if (bonusLists == null || bonusLists.isEmpty()) return 0;
+		var first = bonusLists.getFirst();
+		return first == null || first < 0 || first > Integer.MAX_VALUE ? 0 : first.intValue();
 	}
 
 	// Listings with the same item and unit price collapse into one level.

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.x10.auction_house.market.config.MarketProperties;
 import com.x10.auction_house.market.config.MarketProperties.UmbralProperties;
 import com.x10.auction_house.market.domain.Region;
 import com.sun.net.httpserver.HttpExchange;
@@ -44,7 +45,7 @@ class UmbralHttpProviderFixtureTest {
 				.createClient(UmbralMetadataHttpClient.class);
 		provider = new HttpUmbralMetadataProvider(httpClient, new ObjectMapper(),
 				new UmbralProperties(baseUrl, "auction-house-test/1.0", "Auction House", "https://example.test",
-						"https://example.test/items/{id}"));
+						"https://example.test/items/{id}", new MarketProperties.FetchProperties(false, 120, 111)));
 	}
 
 	@AfterEach
