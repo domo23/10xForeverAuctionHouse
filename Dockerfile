@@ -11,6 +11,7 @@ WORKDIR /app/backend
 COPY backend/mvnw backend/pom.xml ./
 COPY backend/.mvn .mvn
 COPY backend/checkstyle.xml ./
+COPY backend/pmd-ruleset.xml ./
 RUN chmod +x mvnw && ./mvnw -q dependency:go-offline
 COPY backend/src src
 COPY --from=frontend /app/frontend/dist src/main/resources/static
