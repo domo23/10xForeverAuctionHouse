@@ -272,10 +272,10 @@ V6 clears `market_snapshots` and resets house validators, as V5 did; the next po
 
 #### Automated
 
-- [x] 4.1 Endpoint tests for joined fields, null metadata, pagination and errors: `cd backend && ./mvnw test -Dtest=MarketItemsEndpointTest`
-- [x] 4.2 Full suite: `cd backend && ./mvnw test`
+- [x] 4.1 Endpoint tests for joined fields, null metadata, pagination and errors: `cd backend && ./mvnw test -Dtest=MarketItemsEndpointTest` — 914a017
+- [x] 4.2 Full suite: `cd backend && ./mvnw test` — 914a017
 
 #### Manual
 
-- [x] 4.3 With a populated local DB, the curl call returns names, categories and stats and responds quickly
-- [x] 4.4 Confirm the attribution text and link match Umbral's required wording
+- [x] 4.3 With a populated local DB, the curl call returns names, categories and stats and responds quickly — 914a017
+- [x] 4.4 Confirm the attribution text and link match Umbral's required wording — 914a017
