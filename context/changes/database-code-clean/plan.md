@@ -261,9 +261,9 @@ V7 is irreversible in production once applied; `refresh_attempts` history is dis
 
 #### Automated
 
-- [x] 4.1 PMD passes: `cd backend && ./mvnw validate`
-- [x] 4.2 Full suite passes: `cd backend && ./mvnw test`
+- [x] 4.1 PMD passes: `cd backend && ./mvnw validate` — 46e6d57
+- [x] 4.2 Full suite passes: `cd backend && ./mvnw test` — 46e6d57
 
 #### Manual
 
-- [x] 4.3 Introducing an unused private method locally makes `./mvnw validate` fail
+- [x] 4.3 Introducing an unused private method locally makes `./mvnw validate` fail — 46e6d57
