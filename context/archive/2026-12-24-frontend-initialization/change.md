@@ -1,10 +1,10 @@
 ---
 change_id: frontend-initialization
 title: Frontend initialization
-status: impl_reviewed
+status: archived
 created: 2026-12-24
 updated: 2026-12-24
-archived_at: null
+archived_at: 2026-12-24T16:49:14Z
 ---
 
 ## Notes
