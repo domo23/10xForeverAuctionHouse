@@ -253,25 +253,25 @@ There are no database, API, authentication, or deployment migrations. The only m
 
 #### Automated
 
-- [x] 1.1 `frontend/package-lock.json` is updated consistently with the selected dependencies and `npm install` completes without dependency resolution errors.
-- [x] 1.2 `components.json` contains the selected style direction, CSS-variable theme configuration, stylesheet path, and `@` aliases.
-- [x] 1.3 `npm run build` from `frontend/` passes TypeScript checking and Vite bundling after the foundation changes.
+- [x] 1.1 `frontend/package-lock.json` is updated consistently with the selected dependencies and `npm install` completes without dependency resolution errors. — 0f3eecd
+- [x] 1.2 `components.json` contains the selected style direction, CSS-variable theme configuration, stylesheet path, and `@` aliases. — 0f3eecd
+- [x] 1.3 `npm run build` from `frontend/` passes TypeScript checking and Vite bundling after the foundation changes. — 0f3eecd
 
 #### Manual
 
-- [x] 1.4 The frontend loads without the Vite starter CSS, and the supplied warm semantic tokens visibly control the page background, foreground, borders, and interactive surfaces.
+- [x] 1.4 The frontend loads without the Vite starter CSS, and the supplied warm semantic tokens visibly control the page background, foreground, borders, and interactive surfaces. — 0f3eecd
 
 ### Phase 2: Generate Dashboard UI Primitives
 
 #### Automated
 
-- [ ] 2.1 Every generated UI module is included by the application TypeScript project and has no unused-local or unused-parameter errors.
-- [ ] 2.2 `npm run lint` from `frontend/` passes without broad rule suppression.
-- [ ] 2.3 `npm run build` from `frontend/` passes with all generated primitives type-checking and bundling successfully.
+- [x] 2.1 Every generated UI module is included by the application TypeScript project and has no unused-local or unused-parameter errors.
+- [x] 2.2 `npm run lint` from `frontend/` passes without broad rule suppression.
+- [x] 2.3 `npm run build` from `frontend/` passes with all generated primitives type-checking and bundling successfully.
 
 #### Manual
 
-- [ ] 2.4 A small local render or the dashboard implementation can import each selected primitive through the configured `@/` alias without runtime resolution errors.
+- [x] 2.4 A small local render or the dashboard implementation can import each selected primitive through the configured `@/` alias without runtime resolution errors.
 
 ### Phase 3: Build Static Auction Dashboard
 
