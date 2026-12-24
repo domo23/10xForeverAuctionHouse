@@ -1,7 +1,7 @@
 ---
 change_id: frontend-initialization
 title: Frontend initialization
-status: implementing
+status: implemented
 created: 2026-12-24
 updated: 2026-12-24
 archived_at: null

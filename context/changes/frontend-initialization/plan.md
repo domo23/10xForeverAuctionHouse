@@ -291,12 +291,12 @@ There are no database, API, authentication, or deployment migrations. The only m
 
 #### Automated
 
-- [x] 4.1 `npm run lint` from `frontend/` passes.
-- [x] 4.2 `npm run build` from `frontend/` passes.
-- [x] 4.3 The final working tree contains the expected frontend configuration, stylesheet, primitive, and dashboard files with no accidental edits under `context/archive/`.
+- [x] 4.1 `npm run lint` from `frontend/` passes. — e411165
+- [x] 4.2 `npm run build` from `frontend/` passes. — e411165
+- [x] 4.3 The final working tree contains the expected frontend configuration, stylesheet, primitive, and dashboard files with no accidental edits under `context/archive/`. — e411165
 
 #### Manual
 
-- [x] 4.4 A fresh browser load shows the static auction dashboard with no console errors, no Vite demo content, and consistent semantic styling.
-- [x] 4.5 Keyboard navigation can reach the visible controls and browser focus remains apparent.
-- [x] 4.6 The dashboard's static nature is clear and no later-scope auth, watchlist, notification, or live-data behavior is represented as complete.
+- [x] 4.4 A fresh browser load shows the static auction dashboard with no console errors, no Vite demo content, and consistent semantic styling. — e411165
+- [x] 4.5 Keyboard navigation can reach the visible controls and browser focus remains apparent. — e411165
+- [x] 4.6 The dashboard's static nature is clear and no later-scope auth, watchlist, notification, or live-data behavior is represented as complete. — e411165
