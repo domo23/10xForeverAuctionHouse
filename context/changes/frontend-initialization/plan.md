@@ -45,7 +45,7 @@ Generate only the core primitives needed to demonstrate the selected design syst
 
 ## Critical Implementation Details
 
-The supplied theme must be copied into an application-owned stylesheet before the starter CSS is removed; importing a file from `context/changes/frontend-initialization/` would make a change artifact part of the runtime source graph. The `.dark` tokens remain available as theme infrastructure, but this change must not add a theme toggle or system-preference state because the agreed behavior is system-only and the initial scope excludes theme interaction.
+The supplied theme must be copied into an application-owned stylesheet before the starter CSS is removed; importing a file from `context/changes/frontend-initialization/` would make a change artifact part of the runtime source graph. The `.dark` tokens remain available as theme infrastructure, and dark mode is intentionally the default for this initialization via the root HTML class. This change must not add a theme toggle or system-preference state because theme interaction remains out of scope.
 
 ## Phase 1: Integrate Frontend Styling Foundation
 
