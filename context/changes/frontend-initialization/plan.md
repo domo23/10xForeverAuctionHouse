@@ -277,26 +277,26 @@ There are no database, API, authentication, or deployment migrations. The only m
 
 #### Automated
 
-- [x] 3.1 `npm run build` from `frontend/` passes with the dashboard composition and representative data.
-- [x] 3.2 `npm run lint` from `frontend/` passes with no new warnings or errors caused by the dashboard.
+- [x] 3.1 `npm run build` from `frontend/` passes with the dashboard composition and representative data. — 5d62cb0
+- [x] 3.2 `npm run lint` from `frontend/` passes with no new warnings or errors caused by the dashboard. — 5d62cb0
 
 #### Manual
 
-- [x] 3.3 Opening the app shows the auction-house dashboard rather than the Vite demo.
-- [x] 3.4 The page visibly includes search, category selection, summary metrics, tabs, badges, and auction rows using the supplied semantic palette.
-- [x] 3.5 The layout remains usable at the repository's desktop target width, and native focus indication remains visible when keyboarding through controls.
-- [x] 3.6 No dashboard control implies working authentication, watchlists, live data, or realtime notifications.
+- [x] 3.3 Opening the app shows the auction-house dashboard rather than the Vite demo. — 5d62cb0
+- [x] 3.4 The page visibly includes search, category selection, summary metrics, tabs, badges, and auction rows using the supplied semantic palette. — 5d62cb0
+- [x] 3.5 The layout remains usable at the repository's desktop target width, and native focus indication remains visible when keyboarding through controls. — 5d62cb0
+- [x] 3.6 No dashboard control implies working authentication, watchlists, live data, or realtime notifications. — 5d62cb0
 
 ### Phase 4: Verify the Initialized Frontend
 
 #### Automated
 
-- [ ] 4.1 `npm run lint` from `frontend/` passes.
-- [ ] 4.2 `npm run build` from `frontend/` passes.
-- [ ] 4.3 The final working tree contains the expected frontend configuration, stylesheet, primitive, and dashboard files with no accidental edits under `context/archive/`.
+- [x] 4.1 `npm run lint` from `frontend/` passes.
+- [x] 4.2 `npm run build` from `frontend/` passes.
+- [x] 4.3 The final working tree contains the expected frontend configuration, stylesheet, primitive, and dashboard files with no accidental edits under `context/archive/`.
 
 #### Manual
 
-- [ ] 4.4 A fresh browser load shows the static auction dashboard with no console errors, no Vite demo content, and consistent semantic styling.
-- [ ] 4.5 Keyboard navigation can reach the visible controls and browser focus remains apparent.
-- [ ] 4.6 The dashboard's static nature is clear and no later-scope auth, watchlist, notification, or live-data behavior is represented as complete.
+- [x] 4.4 A fresh browser load shows the static auction dashboard with no console errors, no Vite demo content, and consistent semantic styling.
+- [x] 4.5 Keyboard navigation can reach the visible controls and browser focus remains apparent.
+- [x] 4.6 The dashboard's static nature is clear and no later-scope auth, watchlist, notification, or live-data behavior is represented as complete.
