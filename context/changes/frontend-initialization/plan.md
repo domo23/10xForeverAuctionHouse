@@ -265,27 +265,27 @@ There are no database, API, authentication, or deployment migrations. The only m
 
 #### Automated
 
-- [x] 2.1 Every generated UI module is included by the application TypeScript project and has no unused-local or unused-parameter errors.
-- [x] 2.2 `npm run lint` from `frontend/` passes without broad rule suppression.
-- [x] 2.3 `npm run build` from `frontend/` passes with all generated primitives type-checking and bundling successfully.
+- [x] 2.1 Every generated UI module is included by the application TypeScript project and has no unused-local or unused-parameter errors. — b497fc9
+- [x] 2.2 `npm run lint` from `frontend/` passes without broad rule suppression. — b497fc9
+- [x] 2.3 `npm run build` from `frontend/` passes with all generated primitives type-checking and bundling successfully. — b497fc9
 
 #### Manual
 
-- [x] 2.4 A small local render or the dashboard implementation can import each selected primitive through the configured `@/` alias without runtime resolution errors.
+- [x] 2.4 A small local render or the dashboard implementation can import each selected primitive through the configured `@/` alias without runtime resolution errors. — b497fc9
 
 ### Phase 3: Build Static Auction Dashboard
 
 #### Automated
 
-- [ ] 3.1 `npm run build` from `frontend/` passes with the dashboard composition and representative data.
-- [ ] 3.2 `npm run lint` from `frontend/` passes with no new warnings or errors caused by the dashboard.
+- [x] 3.1 `npm run build` from `frontend/` passes with the dashboard composition and representative data.
+- [x] 3.2 `npm run lint` from `frontend/` passes with no new warnings or errors caused by the dashboard.
 
 #### Manual
 
-- [ ] 3.3 Opening the app shows the auction-house dashboard rather than the Vite demo.
-- [ ] 3.4 The page visibly includes search, category selection, summary metrics, tabs, badges, and auction rows using the supplied semantic palette.
-- [ ] 3.5 The layout remains usable at the repository's desktop target width, and native focus indication remains visible when keyboarding through controls.
-- [ ] 3.6 No dashboard control implies working authentication, watchlists, live data, or realtime notifications.
+- [x] 3.3 Opening the app shows the auction-house dashboard rather than the Vite demo.
+- [x] 3.4 The page visibly includes search, category selection, summary metrics, tabs, badges, and auction rows using the supplied semantic palette.
+- [x] 3.5 The layout remains usable at the repository's desktop target width, and native focus indication remains visible when keyboarding through controls.
+- [x] 3.6 No dashboard control implies working authentication, watchlists, live data, or realtime notifications.
 
 ### Phase 4: Verify the Initialized Frontend
 
