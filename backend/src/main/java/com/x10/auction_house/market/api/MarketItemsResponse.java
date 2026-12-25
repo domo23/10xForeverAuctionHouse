@@ -21,6 +21,8 @@ public record MarketItemsResponse(
 		int size,
 		long totalElements,
 		long totalPages,
+		boolean hasNext,
+		List<String> categories,
 		Attribution attribution,
 		List<Item> items) {
 

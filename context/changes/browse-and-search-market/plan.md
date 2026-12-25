@@ -241,24 +241,24 @@ No database migration is expected. The change evolves the existing public endpoi
 
 #### Automated
 
-- [x] 1.1 `cd frontend && npm run build-storybook` passes for the mockup.
-- [x] 1.2 `cd frontend && npm run build` passes with the Storybook additions and strict TypeScript checking.
+- [x] 1.1 `cd frontend && npm run build-storybook` passes for the mockup. — 20dda53
+- [x] 1.2 `cd frontend && npm run build` passes with the Storybook additions and strict TypeScript checking. — 20dda53
 
 #### Manual
 
-- [x] 1.3 Storybook shows the populated market mockup, search/category interactions, lowest-buyout ordering, Load more behavior, and all defined loading/empty/stale/error states.
-- [x] 1.4 Storybook prices display zero, sub-silver, sub-gold, exact-boundary, and mixed values such as `1g 23s 90c` without rounding or raw copper.
+- [x] 1.3 Storybook shows the populated market mockup, search/category interactions, lowest-buyout ordering, Load more behavior, and all defined loading/empty/stale/error states. — 20dda53
+- [x] 1.4 Storybook prices display zero, sub-silver, sub-gold, exact-boundary, and mixed values such as `1g 23s 90c` without rounding or raw copper. — 20dda53
 
 ### Phase 2: Define the Public Browse/Search Contract
 
 #### Automated
 
-- [ ] 2.1 Backend endpoint tests verify search, provider-category filtering, lowest-buyout ordering, continuation metadata, empty results, and freshness fields.
-- [ ] 2.2 `cd backend && ./mvnw test -Dtest=MarketItemsEndpointTest` passes.
+- [x] 2.1 Backend endpoint tests verify search, provider-category filtering, lowest-buyout ordering, continuation metadata, empty results, and freshness fields.
+- [x] 2.2 `cd backend && ./mvnw test -Dtest=MarketItemsEndpointTest` passes.
 
 #### Manual
 
-- [ ] 2.3 A direct request to the public endpoint returns real rows for the configured market and produces the expected result set for a name query, category query, and a page continuation.
+- [x] 2.3 A direct request to the public endpoint returns real rows for the configured market and produces the expected result set for a name query, category query, and a page continuation.
 
 ### Phase 3: Wire the Dashboard to Live Market Data
 

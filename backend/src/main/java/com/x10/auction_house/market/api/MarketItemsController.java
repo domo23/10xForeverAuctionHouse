@@ -12,10 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Public, paginated listing of the latest snapshot's auctions joined with Umbral item metadata.
- * This is a testing endpoint: its shape will be replaced by S-01.
- */
+/** Public, paginated listing of the latest snapshot's auctions and item metadata. */
 @RestController
 @Validated
 @RequiredArgsConstructor
@@ -28,8 +25,17 @@ public class MarketItemsController {
 			@RequestParam("rulesetId") @Min(1) long rulesetId,
 			@RequestParam("houseId") @Min(1) long houseId,
 			@RequestParam(value = "page", defaultValue = "0") @Min(0) int page,
-			@RequestParam(value = "size", defaultValue = "50") @Min(1) @Max(200) int size) {
-		return ResponseEntity.ok(queryService.getItems(parseRegion(region), rulesetId, houseId, page, size));
+			@RequestParam(value = "size", defaultValue = "50") @Min(1) @Max(200) int size,
+			@RequestParam(value = "name", required = false) String name,
+			@RequestParam(value = "category", required = false) String category) {
+		return ResponseEntity.ok(queryService.getItems(parseRegion(region), rulesetId, houseId, page, size,
+				optionalFilter(name), optionalFilter(category)));
+	}
+
+	private static String optionalFilter(String value) {
+		if (value == null) return null;
+		var trimmed = value.trim();
+		return trimmed.isEmpty() ? null : trimmed;
 	}
 
 	private static Region parseRegion(String value) {
