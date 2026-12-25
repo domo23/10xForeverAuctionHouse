@@ -264,23 +264,23 @@ No database migration is expected. The change evolves the existing public endpoi
 
 #### Automated
 
-- [x] 3.1 `cd frontend && npm run build` passes with strict TypeScript checking and the production bundle.
-- [x] 3.2 `cd frontend && npm run lint` passes without new diagnostics.
+- [x] 3.1 `cd frontend && npm run build` passes with strict TypeScript checking and the production bundle. — c3ca6d2
+- [x] 3.2 `cd frontend && npm run lint` passes without new diagnostics. — c3ca6d2
 
 #### Manual
 
-- [x] 3.3 The dashboard loads real rows, submits name searches, changes provider categories, orders visible rows by lowest buyout, and appends the next page without duplicating or clearing existing rows.
-- [x] 3.4 Initial loading, no results, initial request failure/retry, next-page failure, and stale-source messaging are distinguishable and preserve the expected rows.
-- [x] 3.5 Listing and summary prices retain the Storybook-approved gold/silver/copper notation rather than raw copper.
+- [x] 3.3 The dashboard loads real rows, submits name searches, changes provider categories, orders visible rows by lowest buyout, and appends the next page without duplicating or clearing existing rows. — c3ca6d2
+- [x] 3.4 Initial loading, no results, initial request failure/retry, next-page failure, and stale-source messaging are distinguishable and preserve the expected rows. — c3ca6d2
+- [x] 3.5 Listing and summary prices retain the Storybook-approved gold/silver/copper notation rather than raw copper. — c3ca6d2
 
 ### Phase 4: Verify the Public Vertical Slice
 
 #### Automated
 
-- [ ] 4.1 `cd backend && ./mvnw test` passes.
-- [ ] 4.2 `cd frontend && npm run build && npm run lint` passes.
+- [x] 4.1 `cd backend && ./mvnw test` passes.
+- [x] 4.2 `cd frontend && npm run build && npm run lint` passes.
 
 #### Manual
 
-- [ ] 4.3 A human can open the dashboard, browse the configured market, search by partial item name, choose a provider category, load more results, and understand freshness or failure messaging without sign-in.
-- [ ] 4.4 Existing backend market endpoint tests and the frontend dashboard retain their intended behavior outside the new live-data path.
+- [x] 4.3 A human can open the dashboard, browse the configured market, search by partial item name, choose a provider category, load more results, and understand freshness or failure messaging without sign-in.
+- [x] 4.4 Existing backend market endpoint tests and the frontend dashboard retain their intended behavior outside the new live-data path.
