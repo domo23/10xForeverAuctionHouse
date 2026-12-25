@@ -3,7 +3,7 @@ project: 10xForeverAuctionHouse
 version: 1
 status: draft
 created: 2026-12-11
-updated: 2026-12-22
+updated: 2026-12-25
 prd_version: 1
 main_goal: speed
 top_blocker: external
@@ -45,7 +45,7 @@ Players can already browse WoW Forever auction-house data outside the game, but 
 | F-02 | establish-authenticated-identity | (foundation) establish the minimal authenticated identity contract needed for personal watchlists | — | Access Control, FR-005 | ready |
 | F-03 | verify-live-notification-delivery | (foundation) establish a verifiable in-browser event-delivery path for watched-item alerts | — | Non-Functional Requirements (live delivery), FR-008–FR-011 | ready |
 | S-07 | enrich-market-items-with-metadata | see item names, categories, variants, and Umbral attribution joined onto market rows | F-01 | US-01, FR-002, FR-003 | done |
-| S-01 | browse-and-search-market | browse, search, and select auction-house items with fresh basic market data | F-01, S-07 | US-01, FR-001, FR-002 | proposed |
+| S-01 | browse-and-search-market | browse, search, and select auction-house items with fresh basic market data | F-01, S-07 | US-01, FR-001, FR-002 | done |
 | S-02 | filter-equipment-by-properties | filter equipment by statistics and enchants | S-01 | US-02, FR-003 | proposed |
 | S-03 | inspect-item-market-statistics | inspect an item's stock, demand, prices, sell rate, and favorable/unfavorable status | S-01 | US-03, FR-004 | proposed |
 | S-04 | create-item-watchlist | sign in and add a searched item to a personal watchlist | S-01, F-02 | US-04, FR-005, FR-006 | proposed |
@@ -144,7 +144,7 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 - **Unknowns:**
   - What category taxonomy is available from the selected data source? — Owner: user. Block: no. (Item-metadata join is delivered by S-07.)
 - **Risk:** This is the first public vertical slice, but it cannot be planned responsibly until the external data path is confirmed.
-- **Status:** proposed
+- **Status:** done
 
 ### S-02: Filter equipment by properties
 
@@ -249,4 +249,5 @@ What's already in place in the codebase as of `2026-12-11` (auto-researched + us
 
 (Empty on first generation. `/10x-archive` appends entries here.)
 - **F-01: (foundation) establish the smallest market-data contract and hourly upstream-refresh verification needed for user-facing discovery.** — Archived 2026-12-21 → `context/archive/2026-12-11-establish-market-data-freshness/`. Lesson: —.
+- **S-01: user can browse auction-house items (with names and categories from S-07), search by name, select a category, and see fresh basic market data.** — Archived 2026-12-25 → `context/archive/2026-12-25-browse-and-search-market/`. Lesson: —.
 - **S-07: market rows are joined with cached Umbral item metadata (name, category, variants/bonus properties), with unresolved IDs preserved and the required Umbral attribution and item link attached, so downstream slices can search by name and category.** — Archived 2026-12-22 → `context/archive/2026-12-21-enrich-market-items-with-metadata/`. Lesson: —.
