@@ -277,10 +277,10 @@ No database migration is expected. The change evolves the existing public endpoi
 
 #### Automated
 
-- [x] 4.1 `cd backend && ./mvnw test` passes.
-- [x] 4.2 `cd frontend && npm run build && npm run lint` passes.
+- [x] 4.1 `cd backend && ./mvnw test` passes. — 86a88bd
+- [x] 4.2 `cd frontend && npm run build && npm run lint` passes. — 86a88bd
 
 #### Manual
 
-- [x] 4.3 A human can open the dashboard, browse the configured market, search by partial item name, choose a provider category, load more results, and understand freshness or failure messaging without sign-in.
-- [x] 4.4 Existing backend market endpoint tests and the frontend dashboard retain their intended behavior outside the new live-data path.
+- [x] 4.3 A human can open the dashboard, browse the configured market, search by partial item name, choose a provider category, load more results, and understand freshness or failure messaging without sign-in. — 86a88bd
+- [x] 4.4 Existing backend market endpoint tests and the frontend dashboard retain their intended behavior outside the new live-data path. — 86a88bd
