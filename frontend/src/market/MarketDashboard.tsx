@@ -50,7 +50,6 @@ function MarketDashboard({
   const isInitialError = state === 'initial-error'
   const isLoading = state === 'loading'
   const isEmpty = state === 'empty' || (!isLoading && !isInitialError && visibleListings.length === 0)
-  const showStale = state === 'stale'
   const showLoadMoreError = state === 'load-more-error'
 
   useEffect(() => {
@@ -114,12 +113,6 @@ function MarketDashboard({
             <Button type="submit" size="lg" className="h-11 px-6">Search market</Button>
           </form>
         </section>
-
-        {showStale && (
-          <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            Showing the last usable snapshot from 1 hour ago. The latest refresh failed, so these rows may be out of date.
-          </div>
-        )}
 
         <section aria-labelledby="auction-listings-heading">
           <div className="mb-5 flex items-end justify-between border-b pb-4">

@@ -42,9 +42,51 @@ function sortByBuyout(listings: Listing[]) {
     })
 }
 
-function formatFreshness(response: MarketItemsResponse | null) {
-  if (!response?.sourceLastModifiedAt) return 'Freshness unavailable'
-  return `Updated ${new Date(response.sourceLastModifiedAt).toLocaleString()}`
+function formatFreshness(response: MarketItemsResponse | null, now: number) {
+  if (!response?.fetchedAt) return 'Refresh time unavailable'
+
+  const fetchedAt = Date.parse(response.fetchedAt)
+  if (Number.isNaN(fetchedAt)) return 'Refresh time unavailable'
+
+  const elapsedMinutes = Math.max(0, Math.floor((now - fetchedAt) / 60_000))
+  if (elapsedMinutes === 0) return 'Updated just now'
+  if (elapsedMinutes < 60) return `Updated ${elapsedMinutes} minute${elapsedMinutes === 1 ? '' : 's'} ago`
+
+  const elapsedHours = Math.floor(elapsedMinutes / 60)
+  const remainingMinutes = elapsedMinutes % 60
+  const hoursLabel = `${elapsedHours} hour${elapsedHours === 1 ? '' : 's'}`
+  const minutesLabel = `${remainingMinutes} minute${remainingMinutes === 1 ? '' : 's'}`
+  return `Updated ${remainingMinutes === 0 ? hoursLabel : `${hoursLabel} ${minutesLabel}`} ago`
+}
+
+function formatTimeLeft(timeLeft: string) {
+  switch (timeLeft) {
+    case 'SHORT':
+      return 'Short'
+    case 'MEDIUM':
+      return 'Medium'
+    case 'LONG':
+      return 'Long'
+    case 'VERY_LONG':
+      return 'Very long'
+    default:
+      return timeLeft.replaceAll('_', ' ').toLowerCase()
+  }
+}
+
+function timeLeftClassName(timeLeft: string) {
+  switch (timeLeft) {
+    case 'SHORT':
+      return 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:border-amber-400/50 dark:bg-amber-400/10 dark:text-amber-200'
+    case 'MEDIUM':
+      return 'border-blue-500/50 bg-blue-500/10 text-blue-700 dark:border-blue-400/50 dark:bg-blue-400/10 dark:text-blue-200'
+    case 'LONG':
+      return 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/50 dark:bg-emerald-400/10 dark:text-emerald-200'
+    case 'VERY_LONG':
+      return 'border-slate-500/50 bg-slate-500/10 text-slate-700 dark:border-slate-400/50 dark:bg-slate-400/10 dark:text-slate-200'
+    default:
+      return 'border-border bg-muted text-muted-foreground'
+  }
 }
 
 function App() {
@@ -57,15 +99,17 @@ function App() {
   const [initialError, setInitialError] = useState<MarketRequestError | null>(null)
   const [loadMoreError, setLoadMoreError] = useState<MarketRequestError | null>(null)
   const [retry, setRetry] = useState(0)
+  const [now, setNow] = useState(() => Date.now())
   const loadMoreSentinel = useRef<HTMLDivElement>(null)
   const loadingMoreRef = useRef(false)
+  const requestGenerationRef = useRef(0)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const loadInitialPage = useCallback(async (signal: AbortSignal) => {
-    setLoading(true)
-    setInitialError(null)
-    setLoadMoreError(null)
-    setResponse(null)
-    setListings([])
     try {
       const nextResponse = await fetchMarketItems({ name: submittedQuery, page: 0, size: pageSize }, signal)
       setResponse(nextResponse)
@@ -83,9 +127,18 @@ function App() {
     }
   }, [submittedQuery])
 
+  function resetRequestState() {
+    setLoading(true)
+    setInitialError(null)
+    setLoadMoreError(null)
+    setResponse(null)
+    setListings([])
+  }
+
   useEffect(() => {
     const controller = new AbortController()
-    void loadInitialPage(controller.signal)
+    requestGenerationRef.current += 1
+    queueMicrotask(() => void loadInitialPage(controller.signal))
     return () => controller.abort()
   }, [loadInitialPage, retry])
 
@@ -94,6 +147,7 @@ function App() {
 
   const loadNextPage = useCallback(async () => {
     if (!response || !hasNext || loadingMoreRef.current || loading) return
+    const generationAtRequest = requestGenerationRef.current
     loadingMoreRef.current = true
     setLoadingMore(true)
     setLoadMoreError(null)
@@ -103,10 +157,11 @@ function App() {
         page: response.page + 1,
         size: pageSize,
       })
+      if (generationAtRequest !== requestGenerationRef.current) return
       setResponse(nextResponse)
       setListings((current) => [...current, ...nextResponse.items.map(toListing)])
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) {
+      if (generationAtRequest === requestGenerationRef.current && !(error instanceof DOMException && error.name === 'AbortError')) {
         setLoadMoreError(error instanceof MarketRequestError ? error : new MarketRequestError({
           code: 'REQUEST_FAILED',
           message: 'Could not load more listings.',
@@ -115,8 +170,10 @@ function App() {
         }))
       }
     } finally {
-      loadingMoreRef.current = false
-      setLoadingMore(false)
+      if (generationAtRequest === requestGenerationRef.current) {
+        loadingMoreRef.current = false
+        setLoadingMore(false)
+      }
     }
   }, [hasNext, loading, response, submittedQuery])
 
@@ -131,8 +188,6 @@ function App() {
   }, [hasNext, loadMoreError, loading, loadingMore, loadNextPage])
 
   const isEmpty = !loading && !initialError && sortedListings.length === 0
-  const isStale = response?.freshnessStatus === 'STALE'
-
   return (
     <main className="min-h-screen bg-background">
       <header className="border-b bg-card/80">
@@ -161,6 +216,7 @@ function App() {
             className="flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-sm sm:flex-row"
             onSubmit={(event) => {
               event.preventDefault()
+              resetRequestState()
               setSubmittedQuery(query.trim())
             }}
           >
@@ -179,12 +235,6 @@ function App() {
           </form>
         </section>
 
-        {isStale && (
-          <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            Showing the last usable market snapshot. The source may be out of date.
-          </div>
-        )}
-
         <section aria-labelledby="auction-listings-heading">
           <div className="mb-5 flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -193,7 +243,7 @@ function App() {
             </div>
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <Clock3 className="size-3.5" aria-hidden="true" />
-              {formatFreshness(response)}
+              {formatFreshness(response, now)}
             </span>
           </div>
 
@@ -209,7 +259,16 @@ function App() {
             <Card className="p-8 text-center">
               <p className="font-medium">The market could not be loaded.</p>
               <p className="mt-1 text-sm text-muted-foreground">{initialError.message}</p>
-              <Button type="button" className="mt-5" onClick={() => setRetry((current) => current + 1)}>Retry</Button>
+              <Button
+                type="button"
+                className="mt-5"
+                onClick={() => {
+                  resetRequestState()
+                  setRetry((current) => current + 1)
+                }}
+              >
+                Retry
+              </Button>
             </Card>
           )}
 
@@ -242,7 +301,13 @@ function App() {
                       <TableCell>{listing.quantity}</TableCell>
                       <TableCell className="font-medium">{listing.bidCopper === null ? '—' : formatCopper(listing.bidCopper)}</TableCell>
                       <TableCell className="font-medium">{listing.buyoutCopper === null ? 'No buyout' : formatCopper(listing.buyoutCopper)}</TableCell>
-                      <TableCell className="pr-6 text-muted-foreground">{listing.timeLeft ?? '—'}</TableCell>
+                      <TableCell className="pr-6">
+                        {listing.timeLeft ? (
+                          <Badge variant="outline" className={timeLeftClassName(listing.timeLeft)}>
+                            {formatTimeLeft(listing.timeLeft)}
+                          </Badge>
+                        ) : '—'}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
