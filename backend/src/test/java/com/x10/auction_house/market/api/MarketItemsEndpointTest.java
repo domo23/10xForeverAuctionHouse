@@ -18,6 +18,7 @@ import com.x10.auction_house.market.support.FakeBlizzardProvider;
 import com.x10.auction_house.market.support.FakeProviderConfiguration;
 import com.x10.auction_house.market.support.TestPostgres;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,6 +70,9 @@ class MarketItemsEndpointTest {
 				.andExpect(jsonPath("$.houseName").value("House One"))
 				.andExpect(jsonPath("$.attribution.text").exists())
 				.andExpect(jsonPath("$.attribution.url").exists())
+				.andExpect(jsonPath("$.freshnessStatus").value("FRESH"))
+				.andExpect(jsonPath("$.fetchedAt").exists())
+				.andExpect(jsonPath("$.sourceLastModifiedAt").exists())
 				.andExpect(jsonPath("$.items.length()").value(3))
 				.andExpect(jsonPath("$.items[0].auctionId").value(1))
 				.andExpect(jsonPath("$.items[0].bonusId").value(13029))
@@ -95,15 +99,68 @@ class MarketItemsEndpointTest {
 				.andExpect(jsonPath("$.size").value(2))
 				.andExpect(jsonPath("$.totalElements").value(5))
 				.andExpect(jsonPath("$.totalPages").value(3))
+				.andExpect(jsonPath("$.hasNext").value(true))
 				.andExpect(jsonPath("$.items[0].auctionId").value(1))
 				.andExpect(jsonPath("$.items[1].auctionId").value(2));
 		mvc.perform(get(URL + "&page=2&size=2"))
 				.andExpect(jsonPath("$.items.length()").value(1))
+				.andExpect(jsonPath("$.hasNext").value(false))
 				.andExpect(jsonPath("$.items[0].auctionId").value(5));
 		mvc.perform(get(URL + "&page=3&size=2"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.items.length()").value(0))
-				.andExpect(jsonPath("$.totalElements").value(5));
+				.andExpect(jsonPath("$.totalElements").value(5))
+				.andExpect(jsonPath("$.hasNext").value(false));
+	}
+
+	@Test
+	void searchesByNameFiltersByCategoryAndOrdersBuyoutsDeterministically() throws Exception {
+		variants.upsertVariant(variant(862, 0, "Viking Sword", null));
+		variants.upsertVariant(variant(1000, 0, "Viking Shield", null));
+		seed(List.of(
+				auction(40, 862, 0, 500L),
+				auction(10, 862, 0, 500L),
+				auction(30, 862, 0, null),
+				auction(20, 1000, 0, 100L)));
+
+		mvc.perform(get(URL).queryParam("name", "VIKING SWORD").queryParam("category", "two-hand sword")
+				.queryParam("size", "10"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(3))
+				.andExpect(jsonPath("$.categories[0]").value("Two-Hand Sword"))
+				.andExpect(jsonPath("$.items[0].auctionId").value(10))
+				.andExpect(jsonPath("$.items[1].auctionId").value(40))
+				.andExpect(jsonPath("$.items[2].auctionId").value(30));
+	}
+
+	@Test
+	void emptyFiltersBehaveAsUnfilteredAndUnknownSearchReturnsEmptyPage() throws Exception {
+		seed(List.of(auction(1, 999, 0, 100L)));
+
+		mvc.perform(get(URL + "&name=&category=&size=1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.items.length()").value(1));
+		mvc.perform(get(URL + "&name=missing"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(0))
+				.andExpect(jsonPath("$.totalPages").value(0))
+				.andExpect(jsonPath("$.hasNext").value(false))
+				.andExpect(jsonPath("$.items.length()").value(0));
+	}
+
+	@Test
+	void exposesLastGoodSnapshotWhenSourceIsStale() throws Exception {
+		seed(List.of(auction(1, 999, 0, 100L)));
+		jdbc.update("UPDATE market_snapshots SET source_last_modified_at = ?",
+				Timestamp.from(Instant.now().minusSeconds(3 * 60 * 60)));
+
+		mvc.perform(get(URL))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.freshnessStatus").value("STALE"))
+				.andExpect(jsonPath("$.fetchedAt").exists())
+				.andExpect(jsonPath("$.sourceLastModifiedAt").exists())
+				.andExpect(jsonPath("$.items[0].auctionId").value(1));
 	}
 
 	@Test
@@ -124,7 +181,11 @@ class MarketItemsEndpointTest {
 	}
 
 	private static NormalizedAuction auction(long id, long itemId, int bonusId) {
-		return new NormalizedAuction(id, itemId, 1, 1000L, null, "LONG", bonusId);
+		return auction(id, itemId, bonusId, null);
+	}
+
+	private static NormalizedAuction auction(long id, long itemId, int bonusId, Long buyoutCopper) {
+		return new NormalizedAuction(id, itemId, 1, buyoutCopper, null, "LONG", bonusId);
 	}
 
 	private void seed(List<NormalizedAuction> auctions) {

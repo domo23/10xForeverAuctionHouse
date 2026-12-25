@@ -77,12 +77,60 @@ public class MarketRowJdbcRepository {
 		return jdbc.queryForObject("SELECT count(*) FROM auction_rows WHERE snapshot_id = ?", Long.class, snapshotId);
 	}
 
-	public List<NormalizedAuction> findAuctionsPage(long snapshotId, int limit, long offset) {
+	public long countAuctions(long snapshotId, String name, String category) {
+		return jdbc.queryForObject("""
+				SELECT count(*)
+				FROM auction_rows a
+				LEFT JOIN item_variants exact_variant
+				    ON exact_variant.item_id = a.item_id AND exact_variant.bonus_id = a.bonus_id
+				LEFT JOIN item_variants base_variant
+				    ON base_variant.item_id = a.item_id AND base_variant.bonus_id = 0
+				LEFT JOIN item_categories c
+				    ON c.item_class = COALESCE(exact_variant.item_class, base_variant.item_class)
+				   AND c.item_subclass = COALESCE(exact_variant.item_subclass, base_variant.item_subclass)
+				   AND c.inventory_type = COALESCE(exact_variant.inventory_type, base_variant.inventory_type)
+				WHERE a.snapshot_id = ?
+				  AND (CAST(? AS text) IS NULL OR COALESCE(exact_variant.name, base_variant.name) ILIKE '%' || ? || '%')
+				  AND (CAST(? AS text) IS NULL OR lower(c.label) = lower(?))
+				""", Long.class, snapshotId, name, name, category, category);
+	}
+
+	public List<NormalizedAuction> findAuctionsPage(long snapshotId, String name, String category,
+			int limit, long offset) {
 		return jdbc.query("""
-				SELECT auction_id, item_id, quantity, buyout_copper, bid_copper, time_left, bonus_id
-				FROM auction_rows WHERE snapshot_id = ?
-				ORDER BY auction_id LIMIT ? OFFSET ?
-				""", (rs, rowNum) -> auction(rs), snapshotId, limit, offset);
+				SELECT a.auction_id, a.item_id, a.quantity, a.buyout_copper, a.bid_copper, a.time_left, a.bonus_id
+				FROM auction_rows a
+				LEFT JOIN item_variants exact_variant
+				    ON exact_variant.item_id = a.item_id AND exact_variant.bonus_id = a.bonus_id
+				LEFT JOIN item_variants base_variant
+				    ON base_variant.item_id = a.item_id AND base_variant.bonus_id = 0
+				LEFT JOIN item_categories c
+				    ON c.item_class = COALESCE(exact_variant.item_class, base_variant.item_class)
+				   AND c.item_subclass = COALESCE(exact_variant.item_subclass, base_variant.item_subclass)
+				   AND c.inventory_type = COALESCE(exact_variant.inventory_type, base_variant.inventory_type)
+				WHERE a.snapshot_id = ?
+				  AND (CAST(? AS text) IS NULL OR COALESCE(exact_variant.name, base_variant.name) ILIKE '%' || ? || '%')
+				  AND (CAST(? AS text) IS NULL OR lower(c.label) = lower(?))
+				ORDER BY a.buyout_copper ASC NULLS LAST, a.auction_id ASC
+				LIMIT ? OFFSET ?
+				""", (rs, rowNum) -> auction(rs), snapshotId, name, name, category, category, limit, offset);
+	}
+
+	public List<String> findCategories(long snapshotId) {
+		return jdbc.queryForList("""
+				SELECT DISTINCT c.label
+				FROM auction_rows a
+				LEFT JOIN item_variants exact_variant
+				    ON exact_variant.item_id = a.item_id AND exact_variant.bonus_id = a.bonus_id
+				LEFT JOIN item_variants base_variant
+				    ON base_variant.item_id = a.item_id AND base_variant.bonus_id = 0
+				JOIN item_categories c
+				    ON c.item_class = COALESCE(exact_variant.item_class, base_variant.item_class)
+				   AND c.item_subclass = COALESCE(exact_variant.item_subclass, base_variant.item_subclass)
+				   AND c.inventory_type = COALESCE(exact_variant.inventory_type, base_variant.inventory_type)
+				WHERE a.snapshot_id = ? AND c.label IS NOT NULL
+				ORDER BY c.label
+				""", String.class, snapshotId);
 	}
 
 	public List<CommodityLevel> findCommodityLevels(long snapshotId) {

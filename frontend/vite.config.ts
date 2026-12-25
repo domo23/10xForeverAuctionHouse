@@ -15,4 +15,9 @@ export default defineConfig({
       '@': path.resolve(srcDir),
     },
   },
+  server: {
+    proxy: {
+      '/api': 'http://localhost:8080',
+    },
+  },
 })

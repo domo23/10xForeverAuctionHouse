@@ -28,7 +28,8 @@ public class MarketItemsQueryService {
 	private final MarketProperties properties;
 
 	@Transactional(readOnly = true)
-	public MarketItemsResponse getItems(Region region, long rulesetId, long houseId, int page, int size) {
+	public MarketItemsResponse getItems(Region region, long rulesetId, long houseId, int page, int size,
+			String name, String category) {
 		var snapshots = snapshotRepository.findLatestByMarketKey(
 				region, rulesetId, houseId, PageRequest.of(0, 1));
 		if (snapshots.isEmpty()) {
@@ -38,9 +39,9 @@ public class MarketItemsQueryService {
 
 		var snapshot = snapshots.getFirst();
 		var freshness = refreshState.classify(snapshot.getSourceLastModifiedAt(), Instant.now());
-		var total = rowRepository.countAuctions(snapshot.getId());
+		var total = rowRepository.countAuctions(snapshot.getId(), name, category);
 		var totalPages = (total + size - 1) / size;
-		var auctions = rowRepository.findAuctionsPage(snapshot.getId(), size, (long) page * size);
+		var auctions = rowRepository.findAuctionsPage(snapshot.getId(), name, category, size, (long) page * size);
 
 		// Exact variants plus base items (bonus 0) for the fallback, in one batched lookup for the page.
 		var keys = new HashSet<VariantKey>();
@@ -69,6 +70,8 @@ public class MarketItemsQueryService {
 				freshness.freshnessSeconds(),
 				freshness.status(),
 				page, size, total, totalPages,
+				(page + 1L) * size < total,
+				rowRepository.findCategories(snapshot.getId()),
 				new MarketItemsResponse.Attribution(umbral.attributionText(), umbral.attributionUrl()),
 				items);
 	}
