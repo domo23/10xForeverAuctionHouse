@@ -1,107 +1,138 @@
-import { ArrowUpRight, ChevronDown, Clock3, Search, ShieldCheck } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Clock3, LoaderCircle, Search, ShieldCheck } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Select } from '@/components/ui/select'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { fetchMarketItems, MarketRequestError, type MarketApiItem, type MarketItemsResponse } from '@/market/api'
+import { formatCopper } from '@/market/price'
 
-type Auction = {
-  item: string
+const pageSize = 50
+
+type Listing = MarketApiItem & {
+  category: string
   details: string
-  seller: string
-  quantity: number
-  price: string
-  buyout: string
-  status: 'Good value' | 'Popular' | 'New listing'
-  updated: string
+  itemName: string
 }
 
-const auctions: Auction[] = [
-  {
-    item: 'Moonberry Juice',
-    details: 'Consumable · 20 charges',
-    seller: 'Ironforge Market',
-    quantity: 42,
-    price: '12g 40s',
-    buyout: '14g 00s',
-    status: 'Good value',
-    updated: '2 min ago',
-  },
-  {
-    item: 'Glowing Brightwood Staff',
-    details: 'Weapon · Item level 42',
-    seller: 'Silverpine Traders',
-    quantity: 1,
-    price: '184g 00s',
-    buyout: '220g 00s',
-    status: 'Popular',
-    updated: '4 min ago',
-  },
-  {
-    item: 'Runecloth',
-    details: 'Trade good · 20 pieces',
-    seller: 'The Copper Kettle',
-    quantity: 85,
-    price: '8g 75s',
-    buyout: '10g 00s',
-    status: 'New listing',
-    updated: '6 min ago',
-  },
-  {
-    item: 'Greater Arcane Elixir',
-    details: 'Consumable · 5 minutes',
-    seller: 'Alchemist Row',
-    quantity: 16,
-    price: '31g 50s',
-    buyout: '36g 00s',
-    status: 'Good value',
-    updated: '8 min ago',
-  },
-  {
-    item: 'Black Dragonscale',
-    details: 'Trade good · 12 pieces',
-    seller: 'Dustwallow Exchange',
-    quantity: 12,
-    price: '76g 00s',
-    buyout: '90g 00s',
-    status: 'New listing',
-    updated: '11 min ago',
-  },
-  {
-    item: 'Gloves of the Dawn',
-    details: 'Armor · Plate · Item level 38',
-    seller: 'Northwatch Goods',
-    quantity: 1,
-    price: '96g 25s',
-    buyout: '125g 00s',
-    status: 'Popular',
-    updated: '14 min ago',
-  },
-]
+function toListing(item: MarketApiItem): Listing {
+  const metadata = item.metadata
+  const details = [
+    metadata?.itemLevel ? `Item level ${metadata.itemLevel}` : null,
+    metadata?.requiredLevel ? `Requires level ${metadata.requiredLevel}` : null,
+  ].filter(Boolean).join(' · ')
 
-const statusVariant = {
-  'Good value': 'default',
-  Popular: 'secondary',
-  'New listing': 'outline',
-} as const
+  return {
+    ...item,
+    category: metadata?.category?.label ?? 'Uncategorized',
+    itemName: metadata?.name ?? `Item ${item.itemId}`,
+    metadata: metadata ? { ...metadata, category: metadata.category } : null,
+    details,
+  }
+}
+
+function sortByBuyout(listings: Listing[]) {
+  return [...new Map(listings.map((listing) => [listing.auctionId, listing])).values()]
+    .sort((left, right) => {
+      if (left.buyoutCopper === null) return right.buyoutCopper === null ? left.auctionId - right.auctionId : 1
+      if (right.buyoutCopper === null) return -1
+      return left.buyoutCopper - right.buyoutCopper || left.auctionId - right.auctionId
+    })
+}
+
+function formatFreshness(response: MarketItemsResponse | null) {
+  if (!response?.sourceLastModifiedAt) return 'Freshness unavailable'
+  return `Updated ${new Date(response.sourceLastModifiedAt).toLocaleString()}`
+}
 
 function App() {
+  const [query, setQuery] = useState('')
+  const [submittedQuery, setSubmittedQuery] = useState('')
+  const [response, setResponse] = useState<MarketItemsResponse | null>(null)
+  const [listings, setListings] = useState<Listing[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [initialError, setInitialError] = useState<MarketRequestError | null>(null)
+  const [loadMoreError, setLoadMoreError] = useState<MarketRequestError | null>(null)
+  const [retry, setRetry] = useState(0)
+  const loadMoreSentinel = useRef<HTMLDivElement>(null)
+  const loadingMoreRef = useRef(false)
+
+  const loadInitialPage = useCallback(async (signal: AbortSignal) => {
+    setLoading(true)
+    setInitialError(null)
+    setLoadMoreError(null)
+    setResponse(null)
+    setListings([])
+    try {
+      const nextResponse = await fetchMarketItems({ name: submittedQuery, page: 0, size: pageSize }, signal)
+      setResponse(nextResponse)
+      setListings(nextResponse.items.map(toListing))
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      setInitialError(error instanceof MarketRequestError ? error : new MarketRequestError({
+        code: 'REQUEST_FAILED',
+        message: 'The market could not be loaded.',
+        retryable: true,
+        requestId: null,
+      }))
+    } finally {
+      if (!signal.aborted) setLoading(false)
+    }
+  }, [submittedQuery])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void loadInitialPage(controller.signal)
+    return () => controller.abort()
+  }, [loadInitialPage, retry])
+
+  const sortedListings = useMemo(() => sortByBuyout(listings), [listings])
+  const hasNext = response?.hasNext ?? false
+
+  const loadNextPage = useCallback(async () => {
+    if (!response || !hasNext || loadingMoreRef.current || loading) return
+    loadingMoreRef.current = true
+    setLoadingMore(true)
+    setLoadMoreError(null)
+    try {
+      const nextResponse = await fetchMarketItems({
+        name: submittedQuery,
+        page: response.page + 1,
+        size: pageSize,
+      })
+      setResponse(nextResponse)
+      setListings((current) => [...current, ...nextResponse.items.map(toListing)])
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) {
+        setLoadMoreError(error instanceof MarketRequestError ? error : new MarketRequestError({
+          code: 'REQUEST_FAILED',
+          message: 'Could not load more listings.',
+          retryable: true,
+          requestId: null,
+        }))
+      }
+    } finally {
+      loadingMoreRef.current = false
+      setLoadingMore(false)
+    }
+  }, [hasNext, loading, response, submittedQuery])
+
+  useEffect(() => {
+    const sentinel = loadMoreSentinel.current
+    if (!sentinel || !hasNext || loadingMore || loading || loadMoreError) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void loadNextPage()
+    }, { rootMargin: '240px' })
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [hasNext, loadMoreError, loading, loadingMore, loadNextPage])
+
+  const isEmpty = !loading && !initialError && sortedListings.length === 0
+  const isStale = response?.freshnessStatus === 'STALE'
+
   return (
     <main className="min-h-screen bg-background">
       <header className="border-b bg-card/80">
@@ -115,9 +146,7 @@ function App() {
               <p className="text-xs text-muted-foreground">A clearer view of the market</p>
             </div>
           </div>
-          <Badge variant="outline" className="hidden sm:inline-flex">
-            Illustrative market snapshot
-          </Badge>
+          <Badge variant="outline" className="hidden sm:inline-flex">Live market</Badge>
         </div>
       </header>
 
@@ -125,143 +154,115 @@ function App() {
         <section className="space-y-5">
           <div className="max-w-2xl space-y-2">
             <p className="text-sm font-medium text-primary">Browse the market</p>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              Find your next great deal.
-            </h1>
-            <p className="text-muted-foreground">
-              Search a representative selection of auctions and compare prices at a glance.
-            </p>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Find your next great deal.</h1>
+            <p className="text-muted-foreground">Search the latest usable market snapshot and compare buyouts at a glance.</p>
           </div>
-
-          <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-sm md:flex-row">
+          <form
+            className="flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-sm sm:flex-row"
+            onSubmit={(event) => {
+              event.preventDefault()
+              setSubmittedQuery(query.trim())
+            }}
+          >
             <div className="relative flex-1">
-              <Search
-                className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <Input
-                aria-label="Search auctions"
-                placeholder="Search items, materials, or equipment"
+                aria-label="Search market items"
+                placeholder="Search item names"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                disabled={loading}
                 className="h-11 border-0 pl-10 shadow-none focus-visible:ring-0"
               />
             </div>
-            <div className="relative min-w-52">
-              <Select aria-label="Choose a category" defaultValue="all" className="h-11 pr-9">
-                <option value="all">All categories</option>
-                <option value="consumables">Consumables</option>
-                <option value="equipment">Equipment</option>
-                <option value="trade-goods">Trade goods</option>
-              </Select>
-              <ChevronDown
-                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-            </div>
-            <Button type="button" size="lg" className="h-11 px-6">
-              Search market
-            </Button>
-          </div>
+            <Button type="submit" size="lg" className="h-11 px-6" disabled={loading}>Search market</Button>
+          </form>
         </section>
 
-        <section aria-labelledby="market-summary-heading" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 id="market-summary-heading" className="font-semibold">
-                Market at a glance
-              </h2>
-              <p className="text-sm text-muted-foreground">Sample metrics for this dashboard preview</p>
-            </div>
-            <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
-              <Clock3 className="size-3.5" aria-hidden="true" />
-              Example data
-            </span>
+        {isStale && (
+          <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            Showing the last usable market snapshot. The source may be out of date.
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ['12,480', 'Sample listings', '+8.2% vs. prior sample'],
-              ['86g 40s', 'Sample median price', 'Across tracked items'],
-              ['324', 'Sample new today', 'Illustrative activity'],
-              ['72%', 'Sample sell-through', 'Based on sample rows'],
-            ].map(([value, label, detail]) => (
-              <Card key={label}>
-                <CardHeader className="pb-3">
-                  <CardDescription>{label}</CardDescription>
-                  <CardTitle className="text-2xl">{value}</CardTitle>
-                </CardHeader>
-                <CardContent className="text-xs text-muted-foreground">{detail}</CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
+        )}
 
         <section aria-labelledby="auction-listings-heading">
-          <Tabs defaultValue="all">
-            <div className="mb-5 flex flex-col gap-4 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2 id="auction-listings-heading" className="font-semibold">Auction listings</h2>
-                <p className="text-sm text-muted-foreground">Representative rows, ordered by recent activity</p>
-              </div>
-              <TabsList>
-                <TabsTrigger value="all" data-state="active">All auctions</TabsTrigger>
-                <TabsTrigger value="equipment">Equipment</TabsTrigger>
-                <TabsTrigger value="materials">Materials</TabsTrigger>
-              </TabsList>
+          <div className="mb-5 flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 id="auction-listings-heading" className="font-semibold">Auction listings</h2>
+              <p className="text-sm text-muted-foreground">Ordered by lowest buyout</p>
             </div>
-            <TabsContent className="mt-0">
-              <Card className="overflow-hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-muted/40 hover:bg-muted/40">
-                      <TableHead className="w-[32%] pl-6">Item</TableHead>
-                      <TableHead>Seller</TableHead>
-                      <TableHead>Quantity</TableHead>
-                      <TableHead>Current bid</TableHead>
-                      <TableHead>Buyout</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="pr-6 text-right">Updated</TableHead>
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Clock3 className="size-3.5" aria-hidden="true" />
+              {formatFreshness(response)}
+            </span>
+          </div>
+
+          {loading && (
+            <Card className="flex min-h-56 flex-col items-center justify-center gap-3 p-8 text-center">
+              <LoaderCircle className="size-7 animate-spin text-primary" aria-hidden="true" />
+              <p className="font-medium">Loading market listings…</p>
+              <p className="text-sm text-muted-foreground">Fetching the latest usable snapshot.</p>
+            </Card>
+          )}
+
+          {initialError && !loading && (
+            <Card className="p-8 text-center">
+              <p className="font-medium">The market could not be loaded.</p>
+              <p className="mt-1 text-sm text-muted-foreground">{initialError.message}</p>
+              <Button type="button" className="mt-5" onClick={() => setRetry((current) => current + 1)}>Retry</Button>
+            </Card>
+          )}
+
+          {isEmpty && (
+            <Card className="p-8 text-center">
+              <p className="font-medium">No listings match this search.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Try a different item name.</p>
+            </Card>
+          )}
+
+          {!loading && !initialError && !isEmpty && (
+            <Card className="overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/40 hover:bg-muted/40">
+                    <TableHead className="w-[42%] pl-6">Item</TableHead>
+                    <TableHead>Qty</TableHead>
+                    <TableHead>Bid</TableHead>
+                    <TableHead>Buyout</TableHead>
+                    <TableHead className="pr-6">Time left</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sortedListings.map((listing) => (
+                    <TableRow key={listing.auctionId}>
+                      <TableCell className="py-4 pl-6">
+                        <div className="font-medium">{listing.itemName}</div>
+                        <div className="text-xs text-muted-foreground">{listing.category}{listing.details ? ` · ${listing.details}` : ''}</div>
+                      </TableCell>
+                      <TableCell>{listing.quantity}</TableCell>
+                      <TableCell className="font-medium">{listing.bidCopper === null ? '—' : formatCopper(listing.bidCopper)}</TableCell>
+                      <TableCell className="font-medium">{listing.buyoutCopper === null ? 'No buyout' : formatCopper(listing.buyoutCopper)}</TableCell>
+                      <TableCell className="pr-6 text-muted-foreground">{listing.timeLeft ?? '—'}</TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {auctions.map((auction) => (
-                      <TableRow key={`${auction.item}-${auction.seller}`}>
-                        <TableCell className="py-4 pl-6">
-                          <div className="font-medium">{auction.item}</div>
-                          <div className="text-xs text-muted-foreground">{auction.details}</div>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">{auction.seller}</TableCell>
-                        <TableCell>{auction.quantity}</TableCell>
-                        <TableCell className="font-medium">{auction.price}</TableCell>
-                        <TableCell>{auction.buyout}</TableCell>
-                        <TableCell>
-                          <Badge variant={statusVariant[auction.status]}>{auction.status}</Badge>
-                        </TableCell>
-                        <TableCell className="pr-6 text-right text-xs text-muted-foreground">
-                          {auction.updated}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                <div className="flex items-center justify-between border-t bg-muted/20 px-6 py-4 text-sm">
-                  <span className="text-muted-foreground">Showing 6 of 12,480 sample listings</span>
-                  <Button type="button" variant="ghost" size="sm" className="gap-1">
-                    View all
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </Button>
-                </div>
-              </Card>
-            </TabsContent>
-            <TabsContent className="mt-0">
-              <Card className="p-8 text-center text-sm text-muted-foreground">
-                Equipment filters are represented in this static preview.
-              </Card>
-            </TabsContent>
-            <TabsContent className="mt-0">
-              <Card className="p-8 text-center text-sm text-muted-foreground">
-                Material filters are represented in this static preview.
-              </Card>
-            </TabsContent>
-          </Tabs>
+                  ))}
+                </TableBody>
+              </Table>
+              <div className="flex flex-col gap-3 border-t bg-muted/20 px-6 py-4 text-sm">
+                {loadMoreError ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p role="alert" className="text-destructive">{loadMoreError.message} Your current rows are still available.</p>
+                    <Button type="button" variant="outline" size="sm" onClick={() => void loadNextPage()}>Try again</Button>
+                  </div>
+                ) : (
+                  <span className="text-muted-foreground">
+                    Showing {sortedListings.length} of {response?.totalElements ?? sortedListings.length} matching listings{hasNext ? ' · Scroll to load more' : ''}
+                  </span>
+                )}
+                {loadingMore && <span className="flex items-center gap-2 text-muted-foreground"><LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Loading more listings…</span>}
+              </div>
+              <div ref={loadMoreSentinel} aria-hidden="true" className="h-px" />
+            </Card>
+          )}
         </section>
       </div>
     </main>

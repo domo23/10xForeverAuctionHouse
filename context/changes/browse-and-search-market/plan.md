@@ -253,25 +253,25 @@ No database migration is expected. The change evolves the existing public endpoi
 
 #### Automated
 
-- [x] 2.1 Backend endpoint tests verify search, provider-category filtering, lowest-buyout ordering, continuation metadata, empty results, and freshness fields.
-- [x] 2.2 `cd backend && ./mvnw test -Dtest=MarketItemsEndpointTest` passes.
+- [x] 2.1 Backend endpoint tests verify search, provider-category filtering, lowest-buyout ordering, continuation metadata, empty results, and freshness fields. — 4398397
+- [x] 2.2 `cd backend && ./mvnw test -Dtest=MarketItemsEndpointTest` passes. — 4398397
 
 #### Manual
 
-- [x] 2.3 A direct request to the public endpoint returns real rows for the configured market and produces the expected result set for a name query, category query, and a page continuation.
+- [x] 2.3 A direct request to the public endpoint returns real rows for the configured market and produces the expected result set for a name query, category query, and a page continuation. — 4398397
 
 ### Phase 3: Wire the Dashboard to Live Market Data
 
 #### Automated
 
-- [ ] 3.1 `cd frontend && npm run build` passes with strict TypeScript checking and the production bundle.
-- [ ] 3.2 `cd frontend && npm run lint` passes without new diagnostics.
+- [x] 3.1 `cd frontend && npm run build` passes with strict TypeScript checking and the production bundle.
+- [x] 3.2 `cd frontend && npm run lint` passes without new diagnostics.
 
 #### Manual
 
-- [ ] 3.3 The dashboard loads real rows, submits name searches, changes provider categories, orders visible rows by lowest buyout, and appends the next page without duplicating or clearing existing rows.
-- [ ] 3.4 Initial loading, no results, initial request failure/retry, next-page failure, and stale-source messaging are distinguishable and preserve the expected rows.
-- [ ] 3.5 Listing and summary prices retain the Storybook-approved gold/silver/copper notation rather than raw copper.
+- [x] 3.3 The dashboard loads real rows, submits name searches, changes provider categories, orders visible rows by lowest buyout, and appends the next page without duplicating or clearing existing rows.
+- [x] 3.4 Initial loading, no results, initial request failure/retry, next-page failure, and stale-source messaging are distinguishable and preserve the expected rows.
+- [x] 3.5 Listing and summary prices retain the Storybook-approved gold/silver/copper notation rather than raw copper.
 
 ### Phase 4: Verify the Public Vertical Slice
 
