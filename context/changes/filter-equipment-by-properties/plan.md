@@ -348,14 +348,14 @@ Apply the canonical metadata and index migration through Flyway. Existing item v
 
 #### Automated
 
-- [x] 1.1 OpenAPI specification validates and documents the JSON search, metadata, response, and structured-error schemas.
-- [x] 1.2 Flyway applies the new canonical metadata/index migration against the embedded PostgreSQL test database.
-- [x] 1.3 Backend metadata tests verify stable codes/labels, canonical stats, material mapping, and chest-category matching.
+- [x] 1.1 OpenAPI specification validates and documents the JSON search, metadata, response, and structured-error schemas. — 62fafb9
+- [x] 1.2 Flyway applies the new canonical metadata/index migration against the embedded PostgreSQL test database. — 62fafb9
+- [x] 1.3 Backend metadata tests verify stable codes/labels, canonical stats, material mapping, and chest-category matching. — 62fafb9
 
 #### Manual
 
-- [x] 1.4 Review the API specification and confirm every requirement field uses the agreed units and inclusive-bound semantics.
-- [x] 1.5 Open the metadata endpoint and verify the returned options are sufficient to render filters without frontend constants.
+- [x] 1.4 Review the API specification and confirm every requirement field uses the agreed units and inclusive-bound semantics. — 62fafb9
+- [x] 1.5 Open the metadata endpoint and verify the returned options are sufficient to render filters without frontend constants. — 62fafb9
 
 ### Phase 2: Produce the Storybook Filter Mockup
 
