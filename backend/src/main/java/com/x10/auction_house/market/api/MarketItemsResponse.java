@@ -37,7 +37,8 @@ public record MarketItemsResponse(
 			Long buyoutCopper,
 			Long bidCopper,
 			String timeLeft,
-			Metadata metadata) {
+			Metadata metadata,
+			BigDecimal weightedScore) {
 	}
 
 	public record Metadata(

@@ -79,7 +79,7 @@ public class MarketItemsQueryService {
 	private static MarketItemsResponse.Item item(NormalizedAuction auction, ItemVariantView view) {
 		return new MarketItemsResponse.Item(auction.auctionId(), auction.itemId(), auction.bonusId(),
 				auction.quantity(), auction.buyoutCopper(), auction.bidCopper(), auction.timeLeft(),
-				view == null ? null : metadata(view));
+				view == null ? null : metadata(view), null);
 	}
 
 	private static MarketItemsResponse.Metadata metadata(ItemVariantView view) {

@@ -1,0 +1,472 @@
+openapi: 3.1.0
+info:
+  title: 10x Forever Auction House Market API
+  version: 1.0.0
+  license:
+    name: Proprietary
+security: []
+servers:
+  - url: /
+paths:
+  /api/market/items:
+    get:
+      operationId: getMarketItems
+      summary: Browse the latest market snapshot
+      parameters:
+        - $ref: "#/components/parameters/Region"
+        - $ref: "#/components/parameters/RulesetId"
+        - $ref: "#/components/parameters/HouseId"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - name: name
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          description: Canonical item_categories label.
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/MarketItems"
+        "400":
+          $ref: "#/components/responses/StructuredError"
+        "502":
+          $ref: "#/components/responses/StructuredError"
+  /api/market/items/search:
+    post:
+      operationId: searchMarketItems
+      summary: Search the latest market snapshot with advanced filters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarketSearchRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/MarketItems"
+        "400":
+          $ref: "#/components/responses/StructuredError"
+        "502":
+          $ref: "#/components/responses/StructuredError"
+  /api/market/filters/metadata:
+    get:
+      operationId: getMarketFilterMetadata
+      summary: Load backend-owned filter options
+      description: Does not require market identity or a market snapshot.
+      responses:
+        "200":
+          description: Canonical filter metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketFilterMetadata"
+        default:
+          $ref: "#/components/responses/StructuredError"
+components:
+  parameters:
+    Region:
+      name: region
+      in: query
+      required: true
+      schema:
+        type: string
+        enum: [eu, us]
+    RulesetId:
+      name: rulesetId
+      in: query
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    HouseId:
+      name: houseId
+      in: query
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    MarketItems:
+      description: Latest snapshot, pagination, attribution and auction listings.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/MarketItemsResponse"
+    StructuredError:
+      description: Structured validation or market query error.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/MarketErrorResponse"
+  schemas:
+    MarketSearchRequest:
+      type: object
+      additionalProperties: false
+      required: [region, rulesetId, houseId]
+      properties:
+        region:
+          type: string
+          enum: [eu, us]
+        rulesetId:
+          type: integer
+          format: int64
+          minimum: 1
+        houseId:
+          type: integer
+          format: int64
+          minimum: 1
+        page:
+          type: integer
+          minimum: 0
+          default: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+        name:
+          type: [string, "null"]
+        category:
+          type: [string, "null"]
+          description: One canonical label returned by filter metadata.
+        equipment:
+          $ref: "#/components/schemas/EquipmentFilters"
+        common:
+          $ref: "#/components/schemas/CommonFilters"
+        statGroups:
+          type: array
+          description: All groups are combined with AND and may occur multiple times.
+          default: []
+          items:
+            $ref: "#/components/schemas/StatGroup"
+        primaryWeightedGroupId:
+          type: [string, "null"]
+          description: ID of a WEIGHTED_SUM group whose score is selected for sorting and response.
+        sortDirection:
+          $ref: "#/components/schemas/SortDirection"
+      description: Page and size are zero-based API pagination; page and all ranges are inclusive.
+    EquipmentFilters:
+      type: object
+      additionalProperties: false
+      properties:
+        attackSpeed:
+          allOf:
+            - $ref: "#/components/schemas/DecimalRange"
+          description: Inclusive weapon speed in seconds. Weapon-only predicates require a non-null value.
+        weaponDamage:
+          allOf:
+            - $ref: "#/components/schemas/IntegerRange"
+          description: Inclusive weapon damage range in integer damage points.
+        dps:
+          allOf:
+            - $ref: "#/components/schemas/DecimalRange"
+          description: Inclusive weapon DPS range, represented to two decimal places.
+        materials:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+          description: Material API codes from metadata; unmapped variants do not match this filter.
+    CommonFilters:
+      type: object
+      additionalProperties: false
+      properties:
+        priceCopper:
+          allOf:
+            - $ref: "#/components/schemas/LongRange"
+          description: Inclusive buyout range in copper.
+        itemLevel:
+          allOf:
+            - $ref: "#/components/schemas/IntegerRange"
+          description: Inclusive item-level range in integer levels.
+        requiredLevel:
+          allOf:
+            - $ref: "#/components/schemas/IntegerRange"
+          description: Inclusive required-level range in integer levels.
+        bindTypes:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+          description: Stable bind codes returned by metadata.
+        qualities:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+          description: Stable quality codes returned by metadata.
+    LongRange:
+      type: object
+      additionalProperties: false
+      properties:
+        min:
+          type: [integer, "null"]
+          format: int64
+        max:
+          type: [integer, "null"]
+          format: int64
+    IntegerRange:
+      type: object
+      additionalProperties: false
+      properties:
+        min:
+          type: [integer, "null"]
+          format: int32
+        max:
+          type: [integer, "null"]
+          format: int32
+    DecimalRange:
+      type: object
+      additionalProperties: false
+      properties:
+        min:
+          type: [number, "null"]
+        max:
+          type: [number, "null"]
+    StatGroup:
+      type: object
+      additionalProperties: false
+      required: [id, type, conditions]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum: [AND, NOT, WEIGHTED_SUM]
+        conditions:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/StatCondition"
+        minimumScore:
+          type: [number, "null"]
+          description: Inclusive minimum score; only applicable to WEIGHTED_SUM.
+        maximumScore:
+          type: [number, "null"]
+          description: Inclusive maximum score; only applicable to WEIGHTED_SUM.
+    StatCondition:
+      type: object
+      additionalProperties: false
+      required: [statCode]
+      properties:
+        statCode:
+          type: string
+          description: Stable canonical stat code from metadata.
+        min:
+          type: [number, "null"]
+          description: Inclusive condition minimum. Missing stats fail bounded conditions.
+        max:
+          type: [number, "null"]
+          description: Inclusive condition maximum. Missing stats fail bounded conditions.
+        weight:
+          type: [number, "null"]
+          description: Finite WEIGHTED_SUM multiplier; omitted values default to 1.
+    SortDirection:
+      type: [string, "null"]
+      enum: [ASC, DESC, null]
+      description: Required when primaryWeightedGroupId selects a weighted group.
+    MarketItemsResponse:
+      type: object
+      required:
+        - region
+        - rulesetId
+        - rulesetName
+        - houseId
+        - houseName
+        - source
+        - fetchedAt
+        - freshnessStatus
+        - page
+        - size
+        - totalElements
+        - totalPages
+        - hasNext
+        - categories
+        - attribution
+        - items
+      properties:
+        region: { type: string }
+        rulesetId: { type: integer, format: int64 }
+        rulesetName: { type: string }
+        houseId: { type: integer, format: int64 }
+        houseName: { type: string }
+        source: { type: string }
+        fetchedAt: { type: string, format: date-time }
+        sourceLastModifiedAt: { type: [string, "null"], format: date-time }
+        freshnessSeconds: { type: [integer, "null"], format: int64 }
+        freshnessStatus:
+          type: string
+          enum: [FRESH, STALE, UNKNOWN]
+        page: { type: integer, minimum: 0 }
+        size: { type: integer, minimum: 1 }
+        totalElements: { type: integer, format: int64, minimum: 0 }
+        totalPages: { type: integer, format: int64, minimum: 0 }
+        hasNext: { type: boolean }
+        categories:
+          type: array
+          items: { type: string }
+        attribution:
+          $ref: "#/components/schemas/Attribution"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MarketItem"
+    Attribution:
+      type: object
+      required: [text, url]
+      properties:
+        text: { type: string }
+        url: { type: string, format: uri }
+    MarketItem:
+      type: object
+      required: [auctionId, itemId, bonusId, quantity, timeLeft, metadata]
+      properties:
+        auctionId: { type: integer, format: int64 }
+        itemId: { type: integer, format: int64 }
+        bonusId: { type: integer, format: int32 }
+        quantity: { type: integer, format: int64 }
+        buyoutCopper: { type: [integer, "null"], format: int64 }
+        bidCopper: { type: [integer, "null"], format: int64 }
+        timeLeft: { type: [string, "null"] }
+        metadata:
+          oneOf:
+            - $ref: "#/components/schemas/ItemMetadata"
+            - { type: "null" }
+        weightedScore:
+          type: [number, "null"]
+          description: Score for the selected primary weighted group, or null when none is selected.
+    ItemMetadata:
+      type: object
+      required: [name, suffixName, quality, category, binding, stats]
+      properties:
+        name: { type: string }
+        suffixName: { type: [string, "null"] }
+        quality: { type: integer, format: int32 }
+        icon: { type: [string, "null"] }
+        itemLevel: { type: [integer, "null"], format: int32 }
+        requiredLevel: { type: [integer, "null"], format: int32 }
+        category:
+          $ref: "#/components/schemas/Category"
+        binding: { type: [string, "null"] }
+        armor: { type: [integer, "null"], format: int32 }
+        weapon:
+          oneOf:
+            - $ref: "#/components/schemas/Weapon"
+            - { type: "null" }
+        stats:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemStat"
+        itemUrl: { type: [string, "null"], format: uri }
+    Category:
+      type: object
+      required: [itemClass, itemSubclass, inventoryType, label]
+      properties:
+        itemClass: { type: integer, format: int32 }
+        itemSubclass: { type: integer, format: int32 }
+        inventoryType: { type: [integer, "null"], format: int32 }
+        label: { type: [string, "null"] }
+    Weapon:
+      type: object
+      properties:
+        speed:
+          type: [number, "null"]
+          description: Weapon speed in seconds.
+        minDamage:
+          type: [integer, "null"]
+          format: int32
+          description: Integer damage points.
+        maxDamage:
+          type: [integer, "null"]
+          format: int32
+          description: Integer damage points.
+        dps:
+          type: [number, "null"]
+          multipleOf: 0.01
+    ItemStat:
+      type: object
+      required: [code, label, value]
+      properties:
+        code: { type: string }
+        label: { type: string }
+        value: { type: integer, format: int32 }
+    MarketFilterMetadata:
+      type: object
+      required: [categories, materials, bindTypes, qualities, stats]
+      properties:
+        categories:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+          description: Distinct canonical item_categories labels.
+        materials:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetadataOption"
+        bindTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetadataOption"
+        qualities:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetadataOption"
+        stats:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetadataOption"
+    MetadataOption:
+      type: object
+      required: [code, label]
+      properties:
+        code:
+          type: string
+          description: Stable public API code, never a raw database implementation value.
+        label:
+          type: string
+    MarketErrorResponse:
+      type: object
+      required: [code, message, retryable, providerStatus, requestId, errors]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        retryable: { type: boolean }
+        providerStatus: { type: [integer, "null"], format: int32 }
+        requestId: { type: string }
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldError"
+    FieldError:
+      type: object
+      required: [field, code, message]
+      properties:
+        field:
+          type: string
+          description: Request JSON path, for example common.priceCopper.min.
+        code:
+          type: string
+        message:
+          type: string

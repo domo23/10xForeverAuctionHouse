@@ -3,6 +3,7 @@ package com.x10.auction_house.market.persistence;
 import com.x10.auction_house.market.domain.ItemStat;
 import com.x10.auction_house.market.domain.ItemVariantRecord;
 import com.x10.auction_house.market.domain.ItemVariantView;
+import com.x10.auction_house.market.domain.MarketFilterDefinitions;
 import com.x10.auction_house.market.domain.UmbralFetchStatus;
 import com.x10.auction_house.market.domain.VariantKey;
 import java.sql.ResultSet;
@@ -62,7 +63,7 @@ public class ItemVariantJdbcRepository {
 
 		jdbc.update("DELETE FROM item_variant_stats WHERE item_id = ? AND bonus_id = ?", variant.itemId(),
 				variant.bonusId());
-		for (var stat : variant.stats()) {
+		for (var stat : MarketFilterDefinitions.normalizeStats(variant.stats())) {
 			jdbc.update("""
 					INSERT INTO stat_types (id, code, label)
 					SELECT COALESCE(MAX(id), 0) + 1, ?, ? FROM stat_types
@@ -133,6 +134,7 @@ public class ItemVariantJdbcRepository {
 					key -> new ArrayList<>())
 					.add(new ItemStat(rs.getString("code"), rs.getString("label"), rs.getInt("value")));
 		});
+		statsByKey.replaceAll((key, stats) -> MarketFilterDefinitions.normalizeStats(stats));
 
 		var variants = new HashMap<VariantKey, ItemVariantView>();
 		jdbc.query(con -> {
@@ -163,4 +165,5 @@ public class ItemVariantJdbcRepository {
 				rs.getObject("weapon_min_dmg", Integer.class), rs.getObject("weapon_max_dmg", Integer.class),
 				rs.getBigDecimal("weapon_dps"), rs.getString("item_url"), stats);
 	}
+
 }

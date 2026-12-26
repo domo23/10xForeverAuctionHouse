@@ -67,6 +67,16 @@ class ItemVariantJdbcRepositoryTest {
 	}
 
 	@Test
+	void normalizesStatAliasesOnWriteAndRead() {
+		repository.upsertVariant(variant("Spell Weapon",
+				List.of(new ItemStat("SPELL_DAMAGE", "Spell Damage", 4))));
+
+		var view = repository.findVariants(List.of(KEY)).get(KEY);
+
+		assertEquals(List.of(new ItemStat("SPELL_POWER", "Spell Power", 4)), view.stats());
+	}
+
+	@Test
 	void recordStateIsIdempotentAndUpdatesStatus() {
 		repository.recordState(862, 13029, UmbralFetchStatus.FAILED, 429);
 		repository.recordState(862, 13029, UmbralFetchStatus.RESOLVED, 200);
